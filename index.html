@@ -810,6 +810,220 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
     }
+
+    /* ---- PAGE JEUX : 100 QUESTIONS ---- */
+    .btn.game-launch {
+      background: linear-gradient(120deg, var(--blue), #58d1ff);
+      border-color: var(--blue);
+      color: #02121a;
+      box-shadow: 0 0 22px rgba(40, 191, 255, 0.28);
+    }
+    .btn.game-launch:hover { box-shadow: 0 0 32px rgba(40, 191, 255, 0.5); }
+
+    .game-hud {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      margin: 22px 0 18px;
+    }
+    .game-hud-card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .game-hud-lbl { font-size: 9px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+    .game-hud-val { font-size: 20px; font-weight: 900; color: var(--green); display: flex; align-items: center; gap: 8px; }
+    .game-hud-val.blue { color: var(--blue); }
+    .game-hud-val.score-bump { animation: scorePop 0.45s var(--ease); }
+    .game-hud-sub { font-size: 10px; color: var(--muted); }
+
+    .game-global-bar {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px 18px; margin-bottom: 24px;
+    }
+    .game-global-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 10px; font-size: 12px;
+    }
+    .game-q-counter { font-weight: 900; color: var(--green); letter-spacing: 0.08em; }
+    .game-track { height: 10px; border-radius: 99px; background: var(--bg2); border: 1px solid var(--line); overflow: hidden; }
+    .game-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      box-shadow: 0 0 14px var(--green-glow);
+      transition: width 0.45s var(--ease);
+    }
+    .game-mod-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+    .game-mod-chip {
+      font-size: 10px; font-weight: 800; padding: 5px 10px; border-radius: 99px;
+      border: 1px solid var(--line); background: var(--bg2); color: var(--muted);
+    }
+    .game-mod-chip.unlocked { color: var(--green); border-color: rgba(0,255,102,0.45); background: var(--green-soft); }
+    .game-mod-chip.done { color: #02160a; background: var(--green); border-color: var(--green); }
+
+    .game-packs-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px;
+    }
+    .game-pack-card {
+      position: relative; overflow: hidden;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      padding: 20px; display: flex; flex-direction: column; gap: 12px;
+      transition: transform 0.22s var(--ease), border-color 0.22s, box-shadow 0.22s;
+    }
+    .game-pack-card.unlocked:hover { transform: translateY(-4px); border-color: var(--green); box-shadow: 0 14px 32px rgba(0,255,102,0.12); }
+    .game-pack-card.active { border-color: var(--blue); box-shadow: 0 0 24px rgba(40,191,255,0.18); }
+    .game-pack-card.done { border-color: var(--green); }
+    .game-pack-card.locked { opacity: 0.78; background: var(--bg2); border-color: rgba(255,255,255,0.1); }
+    .game-pack-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .game-pack-num { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: var(--blue); }
+    .game-pack-badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); color: var(--green); background: var(--green-soft); }
+    .game-pack-card.locked .game-pack-badge { color: var(--muted); border-color: rgba(255,255,255,0.15); background: transparent; }
+    .game-pack-card h3 { margin: 0; font-size: 16px; color: var(--text); }
+    .game-pack-lock-icon { font-size: 40px; text-align: center; filter: grayscale(1); opacity: 0.75; margin: 4px 0; }
+    .game-pack-lock-msg { font-size: 11px; line-height: 1.5; color: var(--muted); font-weight: 700; text-align: center; }
+    .game-pack-meta { font-size: 11px; color: var(--muted); }
+    .game-pack-bar { height: 6px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
+    .game-pack-bar > i { display: block; height: 100%; background: var(--green); transition: width 0.35s var(--ease); }
+
+    /* ---- ARÈNE DE QUESTION CENTRÉE ---- */
+    .game-stage-wrap { max-width: 780px; margin: 0 auto 28px; }
+    .game-stage-nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .game-q-card {
+      position: relative; overflow: hidden;
+      background: linear-gradient(155deg, var(--panel), var(--panel2));
+      border: 2px solid var(--line); border-radius: 16px; padding: 26px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.38);
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .game-q-card.state-win {
+      border-color: var(--green);
+      box-shadow: 0 0 38px rgba(0, 255, 102, 0.28);
+      animation: gamePulseWin 0.55s var(--ease);
+    }
+    .game-q-card.state-loss {
+      border-color: var(--red);
+      box-shadow: 0 0 34px rgba(255, 49, 85, 0.28);
+      animation: gameShake 0.42s ease;
+    }
+    .game-timer-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 10px; font-size: 11px; font-weight: 800;
+    }
+    .game-timer-val { color: var(--green); font-size: 14px; letter-spacing: 0.08em; }
+    .game-timer-val.warn { color: #ffbf3f; }
+    .game-timer-val.danger { color: var(--red); animation: blink 0.7s infinite; }
+    .game-timer-track {
+      height: 8px; border-radius: 99px; background: var(--bg2);
+      border: 1px solid var(--line); overflow: hidden; margin-bottom: 18px;
+    }
+    .game-timer-fill {
+      height: 100%; width: 100%; background: var(--green);
+      transition: width 0.25s linear, background-color 0.25s;
+    }
+    .game-timer-fill.warn { background: #ffbf3f; }
+    .game-timer-fill.danger { background: var(--red); }
+
+    .game-q-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .game-type-pill {
+      font-size: 10px; font-weight: 900; letter-spacing: 0.12em;
+      padding: 4px 9px; border-radius: 6px;
+      background: rgba(40, 191, 255, 0.14); border: 1px solid rgba(40, 191, 255, 0.4); color: var(--blue);
+    }
+    .game-retry-pill {
+      font-size: 10px; font-weight: 900; letter-spacing: 0.08em;
+      padding: 4px 9px; border-radius: 6px;
+      background: rgba(255, 191, 63, 0.16); border: 1px solid rgba(255, 191, 63, 0.45); color: #ffbf3f;
+    }
+    .game-q-text { font-size: clamp(16px, 2.6vw, 21px); line-height: 1.45; margin: 0 0 14px; color: var(--text); }
+    .game-artifact {
+      background: #020504; border: 1px solid var(--blue); border-radius: 10px;
+      padding: 12px 15px; margin-bottom: 16px; color: #b8f2ff;
+      font-size: 12px; line-height: 1.6; overflow-x: auto; white-space: pre-wrap;
+    }
+    .game-opts { display: grid; gap: 10px; }
+    .game-opt {
+      width: 100%; text-align: left; display: flex; align-items: center; gap: 12px;
+      background: var(--bg2); border: 1px solid var(--line); border-radius: 10px;
+      padding: 13px 15px; color: var(--text); font-size: 13px; line-height: 1.4;
+      transition: border-color 0.16s, background-color 0.16s, transform 0.12s;
+    }
+    .game-opt:hover:not(:disabled) { border-color: var(--blue); background: rgba(40, 191, 255, 0.08); transform: translateX(3px); }
+    .game-opt .key {
+      flex-shrink: 0; width: 28px; height: 28px; border-radius: 7px;
+      display: grid; place-items: center; font-weight: 900; font-size: 12px;
+      border: 1px solid var(--line); color: var(--blue); background: var(--panel);
+    }
+    .game-opt.correct { border-color: var(--green); background: rgba(0, 255, 102, 0.14); color: var(--text); }
+    .game-opt.correct .key { background: var(--green); color: #02160a; border-color: var(--green); }
+    .game-opt.wrong { border-color: var(--red); background: rgba(255, 49, 85, 0.15); }
+    .game-opt.wrong .key { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .game-feedback {
+      margin-top: 18px; border-radius: 12px; padding: 16px 18px;
+      animation: gameSlideIn 0.35s var(--ease);
+    }
+    .game-feedback.win {
+      background: rgba(0, 255, 102, 0.1); border: 1px solid rgba(0, 255, 102, 0.45);
+    }
+    .game-feedback.loss {
+      background: rgba(255, 49, 85, 0.1); border: 1px solid rgba(255, 49, 85, 0.45);
+    }
+    .game-fb-title { font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .game-feedback.win .game-fb-title { color: var(--green); }
+    .game-feedback.loss .game-fb-title { color: var(--red); }
+    .game-fb-emoji { display: inline-block; animation: gameBounce 0.65s ease infinite alternate; }
+    .game-fb-encourage { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .game-fb-correct {
+      font-size: 12px; color: var(--green); font-weight: 800;
+      padding: 8px 10px; border-radius: 8px; background: rgba(0, 255, 102, 0.08);
+      border: 1px solid rgba(0, 255, 102, 0.3); margin-bottom: 10px;
+    }
+    .game-fb-lesson { font-size: 12px; line-height: 1.65; color: var(--text); margin-bottom: 14px; }
+    .game-fb-lesson strong { color: var(--blue); }
+
+    /* ---- ÉCRAN DE VICTOIRE 100/100 ---- */
+    .game-victory {
+      text-align: center; background: linear-gradient(155deg, var(--panel), #092017);
+      border: 2px solid var(--green); border-radius: 18px; padding: 38px 24px;
+      box-shadow: 0 0 60px rgba(0, 255, 102, 0.22); margin-bottom: 24px;
+    }
+    .game-victory .trophy { font-size: 58px; display: inline-block; animation: gameBounce 0.7s ease infinite alternate; }
+    .game-victory h3 { font-size: clamp(22px, 3.5vw, 32px); color: var(--green); margin: 12px 0 8px; }
+    .game-victory .champ-badge {
+      display: inline-block; padding: 6px 16px; border-radius: 99px;
+      background: var(--green); color: #02160a; font-weight: 900; font-size: 13px; letter-spacing: 0.1em;
+      margin-bottom: 14px;
+    }
+    .game-victory p { color: var(--muted); font-size: 13px; max-width: 540px; margin: 0 auto 22px; line-height: 1.6; }
+    .game-victory-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+
+    /* ---- ANIMATION CADENAS POPUP NIVEAU ---- */
+    .padlock-anim { font-size: 56px; display: inline-block; animation: padlockOpen 0.75s var(--ease); }
+    @keyframes scorePop { 0% { transform: scale(1); } 45% { transform: scale(1.26); color: #fff; } 100% { transform: scale(1); } }
+    @keyframes gamePulseWin { 0% { transform: scale(1); } 50% { transform: scale(1.015); } 100% { transform: scale(1); } }
+    @keyframes gameShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    @keyframes gameSlideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes gameBounce { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+    @keyframes padlockOpen { 0% { transform: scale(0.6) rotate(-14deg); } 55% { transform: scale(1.18) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
+
+    @media (max-width: 1120px) {
+      .nav-links { gap: 4px; }
+      .nav-link { padding: 7px 9px; font-size: 11px; }
+    }
+    @media (max-width: 1024px) {
+      .game-hud { grid-template-columns: repeat(2, 1fr); }
+      .game-packs-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .game-hud, .game-packs-grid { grid-template-columns: 1fr; }
+      .game-q-card { padding: 18px 14px; }
+    }
   </style>
 </head>
 <body>
@@ -847,6 +1061,7 @@
         <button type="button" class="nav-link active" data-page-link="accueil" data-i18n="navHome">Accueil</button>
         <button type="button" class="nav-link" data-page-link="apprentissage" data-i18n="navLearn">Apprentissage</button>
         <button type="button" class="nav-link" data-page-link="defis" data-i18n="navChallenges">Défis</button>
+        <button type="button" class="nav-link" data-page-link="jeux" data-i18n="navGames">JEUX 🎮</button>
         <button type="button" class="nav-link" data-page-link="services" data-i18n="navServices">Services</button>
         <button type="button" class="nav-link" data-page-link="contact" data-i18n="navContact">Contact</button>
       </div>
@@ -903,6 +1118,7 @@
 
             <div class="hero-cta-row">
               <button type="button" class="btn" data-page-link="apprentissage" data-i18n="homeStartBtn">🎓 COMMENCER LES COURS</button>
+              <button type="button" class="btn game-launch" data-page-link="jeux" data-i18n="homeGameBtn">🎮 JOUER - 100 QUESTIONS</button>
               <a
                 class="btn wa-big"
                 href="https://wa.me/18092508472?text=Bonjour%20DRLNX%20SECURITY%2C%20je%20veux%20en%20savoir%20plus%20sur%20la%20formation"
@@ -1058,6 +1274,69 @@
             <p data-i18n="simCtaDesc">Simulation fictive 100% visuelle et éducative — aucun vrai piratage.</p>
           </div>
           <button type="button" class="btn sim-launch js-launch-sim" data-i18n="launchSimBtn">▶ LANCER LA SIMULATION HACKING</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PAGE JEUX : 100 QUESTIONS (5 PACKS × 20 QUESTIONS LIÉS AUX MODULES)
+         ============================================================ -->
+    <section class="page" id="page-jeux">
+      <div class="wrap">
+        <span class="eyebrow" data-i18n="gameEyebrow">Quiz Défensif · 5 Packs</span>
+        <h2 class="page-title" data-i18n-html="gameTitle">JEUX — <span>100 Questions</span></h2>
+        <p class="page-lead" data-i18n="gameLead">
+          100 vraies questions issues directement des 5 modules d'apprentissage. Chaque pack de 20 questions se débloque dès que son module correspondant est terminé.
+        </p>
+
+        <!-- HUD haut de page : Score total, Niveau, Progression, Modules débloqués -->
+        <div class="game-hud">
+          <div class="spot-card game-hud-card">
+            <span class="game-hud-lbl" data-i18n="gameScoreLbl">SCORE TOTAL</span>
+            <div class="game-hud-val" id="gameScoreVal">0</div>
+            <span class="game-hud-sub" id="gameBestVal">Meilleur : 0 pts</span>
+          </div>
+          <div class="spot-card game-hud-card">
+            <span class="game-hud-lbl" data-i18n="gameLevelLbl">NIVEAU DU JOUEUR</span>
+            <div class="game-hud-val blue" id="gameLevelVal">NIVEAU 1</div>
+            <span class="game-hud-sub" id="gameStreakVal">Série : 0</span>
+          </div>
+          <div class="spot-card game-hud-card">
+            <span class="game-hud-lbl" data-i18n="gameUnlockedLbl">MODULES DÉBLOQUÉS</span>
+            <div class="game-hud-val" id="gameModsCount">0 / 5</div>
+            <span class="game-hud-sub" data-i18n="gameUnlockHint">Termine les modules dans Apprentissage</span>
+          </div>
+          <div class="spot-card game-hud-card" style="justify-content:center; gap:8px;">
+            <button type="button" class="btn secondary" id="gameSoundBtn" style="padding:8px 10px; font-size:11px;">🔊 Son : ON</button>
+            <button type="button" class="btn secondary" id="gameResetBtn" style="padding:8px 10px; font-size:11px;" data-i18n="gameResetBtn">↺ Réinitialiser le jeu</button>
+          </div>
+        </div>
+
+        <!-- Barre de progression globale Question 1/100 -->
+        <div class="game-global-bar">
+          <div class="game-global-top">
+            <span class="game-q-counter" id="gameGlobalLabel">Question 1/100</span>
+            <span style="color:var(--muted); font-size:11px;" id="gameGlobalPct">0%</span>
+          </div>
+          <div class="game-track"><div class="game-fill" id="gameGlobalFill"></div></div>
+          <div class="game-mod-chips" id="gameModChips"></div>
+        </div>
+
+        <!-- Écran de victoire 100/100 -->
+        <div id="gameVictoryBox" class="game-victory" style="display:none;"></div>
+
+        <!-- Sélection des 5 packs de 20 questions -->
+        <div id="gamePacksView">
+          <div class="game-packs-grid" id="gamePacksGrid"></div>
+        </div>
+
+        <!-- Grande carte de question centrée -->
+        <div id="gameStageView" class="game-stage-wrap" style="display:none;">
+          <div class="game-stage-nav">
+            <button type="button" class="btn secondary" id="gameBackPacksBtn" style="padding:8px 12px; font-size:11px;" data-i18n="gameBackPacks">← Voir les 5 packs</button>
+            <span class="game-q-counter" id="gamePackStatusLbl">PACK 1</span>
+          </div>
+          <div class="spot-card game-q-card" id="gameQuestionCard"></div>
         </div>
       </div>
     </section>
@@ -1241,6 +1520,16 @@
     </div>
   </div>
 
+  <!-- MODAL NIVEAU SUIVANT DÉBLOQUÉ (JEUX) -->
+  <div class="modal-bg" id="gameLevelModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:460px; text-align:center;">
+      <div class="padlock-anim" aria-hidden="true">🔓</div>
+      <h3 id="gameLevelModalTitle" style="color:var(--green); margin:10px 0 8px;">NIVEAU SUIVANT DÉBLOQUÉ 🔓</h3>
+      <p id="gameLevelModalDesc" style="font-size:13px; color:var(--muted); margin:0 0 18px;"></p>
+      <button type="button" class="btn" id="closeGameLevelModal">CONTINUER →</button>
+    </div>
+  </div>
+
   <!-- MODAL CERTIFICAT CANVAS -->
   <div class="modal-bg" id="certModal" role="dialog" aria-modal="true">
     <div class="modal-card">
@@ -1293,11 +1582,11 @@
       const UI = {
         fr: {
           loaderStatus: "INITIALISATION DU SYSTÈME",
-          navHome: "Accueil", navLearn: "Apprentissage", navChallenges: "Défis", navServices: "Services", navContact: "Contact",
+          navHome: "Accueil", navLearn: "Apprentissage", navChallenges: "Défis", navGames: "JEUX 🎮", navServices: "Services", navContact: "Contact",
           badgeLegal: "🛡️ 100% Légal", badgeEthics: "⚖️ 100% Éthique", badgeHaiti: "🇭🇹 Haïti & International",
           heroSub: "Académie de cybersécurité éthique & pratique",
           heroDesc: "Apprenez à protéger les systèmes, réseaux et données grâce à 5 modules réels, 25 défis progressifs et un système de rangs officiel.",
-          homeStartBtn: "🎓 COMMENCER LES COURS", homeWaBtn: "💬 Discuter sur WhatsApp",
+          homeStartBtn: "🎓 COMMENCER LES COURS", homeGameBtn: "🎮 JOUER - 100 QUESTIONS", homeWaBtn: "💬 Discuter sur WhatsApp",
           statStudents: "Étudiants formés", statChallenges: "Défis progressifs (5 modules)", statEthics: "Éthique et Légal",
           hubLearnTitle: "Apprentissage", hubLearnDesc: "5 modules complets : Bases, Mots de passe, Phishing, Réseaux Wi-Fi et Sécurité Web.",
           hubDefisTitle: "Défis / CTF", hubDefisDesc: "5 niveaux progressifs par module, système de rangs et certificat officiel DRLNX.",
@@ -1365,14 +1654,23 @@
           rereadDesc: "Prends un instant pour relire attentivement cette étape avant de recommencer la série de 5 quiz.",
           rereadBtn: "📖 J'ai relu l'étape — Recommencer les quiz",
           legalLine: "Teste seulement sur ton propre lab, ta propre machine, ou avec autorisation écrite.",
+          gameEyebrow: "Quiz Défensif · 5 Packs",
+          gameTitle: "JEUX — <span>100 Questions</span>",
+          gameLead: "100 vraies questions issues directement des 5 modules d'apprentissage. Chaque pack de 20 questions se débloque dès que son module correspondant est terminé.",
+          gameScoreLbl: "SCORE TOTAL",
+          gameLevelLbl: "NIVEAU DU JOUEUR",
+          gameUnlockedLbl: "MODULES DÉBLOQUÉS",
+          gameUnlockHint: "Termine les modules dans Apprentissage",
+          gameResetBtn: "↺ Réinitialiser le jeu",
+          gameBackPacks: "← Voir les 5 packs",
         },
         ht: {
           loaderStatus: "INISYALIZASYON SISTÈM NAN",
-          navHome: "Akèy", navLearn: "Aprantisaj", navChallenges: "Defi", navServices: "Sèvis", navContact: "Kontak",
+          navHome: "Akèy", navLearn: "Aprantisaj", navChallenges: "Defi", navGames: "JWÈT 🎮", navServices: "Sèvis", navContact: "Kontak",
           badgeLegal: "🛡️ 100% Legal", badgeEthics: "⚖️ 100% Etik", badgeHaiti: "🇭🇹 Ayiti & Entènasyonal",
           heroSub: "Akademi sibèsekirite etik & pratik",
           heroDesc: "Aprann pwoteje sistèm, rezo ak done gras ak 5 modil reyèl, 25 defi pwogresif ak yon sistèm ran ofisyèl.",
-          homeStartBtn: "🎓 KÒMANSE KOU YO", homeWaBtn: "💬 Pale sou WhatsApp",
+          homeStartBtn: "🎓 KÒMANSE KOU YO", homeGameBtn: "🎮 JWE - 100 KESYON", homeWaBtn: "💬 Pale sou WhatsApp",
           statStudents: "Etidyan fòme", statChallenges: "Defi pwogresif (5 modil)", statEthics: "Etik ak Legal",
           hubLearnTitle: "Aprantisaj", hubLearnDesc: "5 modil konplè : Baz, Modpas, Phishing, Rezo Wi-Fi ak Sekirite Web.",
           hubDefisTitle: "Defi / CTF", hubDefisDesc: "5 nivo pwogresif pa modil, sistèm ran ak sètifika ofisyèl DRLNX.",
@@ -1440,6 +1738,15 @@
           rereadDesc: "Pran yon ti tan pou reli etap sa a avèk atansyon anvan ou rekòmanse 5 quiz yo.",
           rereadBtn: "📖 Mwen reli etap la — Rekòmanse quiz yo",
           legalLine: "Teste sèlman sou pwòp lab ou, pwòp machin ou, oswa ak otorizasyon ekri.",
+          gameEyebrow: "Quiz Defansif · 5 Pak",
+          gameTitle: "JWÈT — <span>100 Kesyon</span>",
+          gameLead: "100 vrè kesyon ki soti dirèkteman nan 5 modil aprantisaj yo. Chak pak 20 kesyon debloke lè ou fini modil li a.",
+          gameScoreLbl: "SKÒ TOTAL",
+          gameLevelLbl: "NIVO JWÈ A",
+          gameUnlockedLbl: "MODIL DEBLOKE",
+          gameUnlockHint: "Fini modil yo nan Aprantisaj",
+          gameResetBtn: "↺ Rekòmanse jwèt la",
+          gameBackPacks: "← Wè 5 pak yo",
         },
       };
 
@@ -2687,7 +2994,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       }
 
       /* ---------- NAVIGATION SPA (5 PAGES SÉPARÉES) ---------- */
-      const validPages = ["accueil", "apprentissage", "defis", "services", "contact"];
+      const validPages = ["accueil", "apprentissage", "defis", "jeux", "services", "contact"];
       const navigate = (page, updateHash = true) => {
         if (!validPages.includes(page)) page = "accueil";
         activePage = page;
@@ -2704,6 +3011,8 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         if (page === "defis") renderDefis();
         if (page === "services") renderServices();
         if (page === "accueil") animateHomeStats();
+        if (page === "jeux") renderJeux();
+        else stopGameTimer();
         bindSpotlights();
       };
 
@@ -3356,17 +3665,19 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       };
 
       /* ---------- CERTIFICAT CANVAS ---------- */
+      let certMode = "academy";
       const certCanvas = $("#certCanvas");
       const certCtx = certCanvas.getContext("2d");
       const drawCert = () => {
-        const name = ($("#certName").value.trim() || "ETHICAL HACKER").toUpperCase();
+        const isExpert = certMode === "expert";
+        const name = ($("#certName").value.trim() || (isExpert ? "EXPERT DRLNX" : "ETHICAL HACKER")).toUpperCase();
         const w = certCanvas.width, h = certCanvas.height;
         certCtx.fillStyle = "#050807";
         certCtx.fillRect(0, 0, w, h);
-        certCtx.strokeStyle = "#00ff66";
+        certCtx.strokeStyle = isExpert ? "#28bfff" : "#00ff66";
         certCtx.lineWidth = 4;
         certCtx.strokeRect(36, 36, w - 72, h - 72);
-        certCtx.strokeStyle = "rgba(40,191,255,0.5)";
+        certCtx.strokeStyle = isExpert ? "rgba(0,255,102,0.75)" : "rgba(40,191,255,0.5)";
         certCtx.lineWidth = 1.5;
         certCtx.strokeRect(52, 52, w - 104, h - 104);
         certCtx.textAlign = "center";
@@ -3375,7 +3686,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         certCtx.fillText("DRLNX SECURITY ACADEMY  •  CROIX-DES-BOUQUETS, HAÏTI", w / 2, 130);
         certCtx.fillStyle = "#00ff66";
         certCtx.font = "bold 46px monospace";
-        certCtx.fillText("CERTIFICAT DE RÉUSSITE", w / 2, 220);
+        certCtx.fillText(isExpert ? "CERTIFICAT D'EXPERT DRLNX" : "CERTIFICAT DE RÉUSSITE", w / 2, 220);
         certCtx.fillStyle = "#84aa99";
         certCtx.font = "22px monospace";
         certCtx.fillText("Décerné avec fierté à :", w / 2, 296);
@@ -3387,16 +3698,22 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         certCtx.beginPath(); certCtx.moveTo(260, 408); certCtx.lineTo(w - 260, 408); certCtx.stroke();
         certCtx.fillStyle = "#00ff66";
         certCtx.font = "bold 30px monospace";
-        certCtx.fillText("Junior Ethical Hacker - DRLNX 2026", w / 2, 476);
+        certCtx.fillText(isExpert ? "CHAMPION DRLNX — 100 QUESTIONS" : "Junior Ethical Hacker - DRLNX 2026", w / 2, 476);
         certCtx.fillStyle = "#84aa99";
         certCtx.font = "20px monospace";
-        certCtx.fillText(`Score : ${getScore()} / 1050 PTS  •  5 Modules & 25 Défis Validés`, w / 2, 536);
+        certCtx.fillText(
+          isExpert
+            ? `Score Jeu : ${gameState.scoreJeu} / 1000 PTS  •  100 Questions & 5 Modules Validés`
+            : `Score : ${getScore()} / 1050 PTS  •  5 Modules & 25 Défis Validés`,
+          w / 2,
+          536
+        );
         certCtx.fillStyle = "#28bfff";
         certCtx.font = "18px monospace";
         certCtx.fillText(`Délivré le ${new Date().toLocaleDateString("fr-FR")}  •  100% Éthique & Légal`, w / 2, 646);
       };
 
-      $("#openCertBtn").addEventListener("click", () => { $("#certModal").classList.add("open"); drawCert(); });
+      $("#openCertBtn").addEventListener("click", () => { certMode = "academy"; $("#certModal").classList.add("open"); drawCert(); });
       $("#closeCertModal").addEventListener("click", () => $("#certModal").classList.remove("open"));
       $("#closeRankModal").addEventListener("click", () => $("#rankModal").classList.remove("open"));
       $("#refreshCert").addEventListener("click", drawCert);
@@ -3526,6 +3843,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         if (activePage === "apprentissage") renderModules();
         if (activePage === "defis") renderDefis();
         if (activePage === "services") renderServices();
+        if (activePage === "jeux") renderJeux();
         try { window.localStorage.setItem(LANG_KEY, currentLang); } catch { /* ignore */ }
       };
 
@@ -3830,6 +4148,712 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       simEl.addEventListener("dblclick", exitSimulation);
       document.addEventListener("keydown", (e) => {
         if (simActive && e.key === "Escape") exitSimulation();
+      });
+
+
+      /* ---------- JEUX : 100 QUESTIONS (5 PACKS × 20 LIÉS AUX 5 MODULES) ---------- */
+      const GAME_KEY = "drlnx_game_v1";
+      const GAME_TIMER_MAX = 30;
+      const PACK_MODS = ["m1", "m2", "m3", "m4", "m5"];
+      const GAME_WA_SHARE_URL = "https://wa.me/18092508472?text=J%27ai%20termin%C3%A9%20les%20100%20questions%20DRLNX%20!";
+
+      const escHtml = (s) => String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+      const shuffleArr = (arr) => {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
+
+      // Décodage Base64 & indices visuels par type (provenant directement des 5 modules)
+      const inferGameMeta = (mid, qText) => {
+        const q = qText.toLowerCase();
+        if (q.includes("base64") || q.includes("u0vdvvjf") || q.includes("q09ou0vovevnru5u")) {
+          return { type: { fr: "DÉCODAGE", ht: "DEKODAJ" }, artifact: null };
+        }
+        if (q.includes("from:") || q.includes("http") || q.includes("email") || q.includes("phishing") || q.includes("url") || q.includes("domaine")) {
+          return { type: { fr: "ANALYSE", ht: "ANALIZ" }, artifact: null };
+        }
+        if (q.includes("post /login") || q.includes("requête") || q.includes("sql") || q.includes("select ") || q.includes("log") || q.includes("script")) {
+          return { type: { fr: "ANALYSE LOG / CODE", ht: "ANALIZ LOG / KÒD" }, artifact: null };
+        }
+        if (q.includes("erreur") || q.includes("drapeau rouge") || q.includes("légal") || q.includes("est-ce") || q.includes("faux")) {
+          return { type: { fr: "VRAI / ERREUR", ht: "VRE / ERÈ" }, artifact: null };
+        }
+        return { type: { fr: "QCM", ht: "QCM" }, artifact: null };
+      };
+
+      // Construction déterministe de 5 packs × 20 questions = 100 vraies questions + 30 réserves/module
+      const GAME_PACK_INDICES = {};
+      const GAME_RESERVE_INDICES = {};
+      const flattenModBank = (mid) => {
+        const out = [];
+        const steps = QUIZ_BANKS[mid] || [];
+        steps.forEach((stepList, sIdx) => {
+          stepList.forEach((item, qIdx) => {
+            out.push({
+              uid: `${mid}_s${sIdx}_q${qIdx}`,
+              mid,
+              sIdx,
+              q: item.q,
+              opts: item.opts,
+              correct: item.correct,
+              lesson: item.lesson,
+              meta: inferGameMeta(mid, item.q.fr),
+            });
+          });
+        });
+        return out;
+      };
+
+      const GAME_BANKS = {};
+      const GAME_EXTRA_ARTIFACTS = {
+        m1_s0_q0: { type: { fr: "QCM", ht: "QCM" }, artifact: "[CATÉGORIE : ÉTHIQUE]\nPérimètre signé • Autorisation écrite • Rapport défensif" },
+        m1_s1_q0: { type: { fr: "TROUVE L'ERREUR", ht: "JWENN ERÈ A" }, artifact: "[CAS RÉEL]\nAction : Téléchargement de données clients sans contrat" },
+        m1_s4_q0: { type: { fr: "SYNTHÈSE", ht: "SENTÈZ" }, artifact: "Légalité + Autorisation écrite + Rapport de correction = ?" },
+        m2_s0_q2: { type: { fr: "ANALYSE", ht: "ANALIZ" }, artifact: "Wordlist : 123456 • password • qwerty • azerty • soleil2024..." },
+        m3_s1_q0: { type: { fr: "ANALYSE EMAIL", ht: "ANALIZ IMÈL" }, artifact: "From: alertes@banque-verif.xyz\nSubject: Urgent : vérifiez votre compte sous 2h" },
+        m4_s2_q0: { type: { fr: "ANALYSE RÉSEAU", ht: "ANALIZ REZO" }, artifact: "Interface : wlan0  |  Sous-réseau : 192.168.1.0/24  |  Gateway : ?" },
+        m5_s1_q0: { type: { fr: "ANALYSE LOG", ht: "ANALIZ LOG" }, artifact: "2026-03-14 02:11:04  POST /login  401 Unauthorized (x180 en 60s)" },
+      };
+
+      PACK_MODS.forEach((mid) => {
+        const all = flattenModBank(mid);
+        GAME_BANKS[mid] = all;
+        // 4 questions par étape (indices 0,1,2,3 de chaque bloc de 10) = 20 questions/pack × 5 = 100
+        const primary = [];
+        const reserve = [];
+        for (let s = 0; s < 5; s++) {
+          for (let q = 0; q < 10; q++) {
+            const flatIdx = s * 10 + q;
+            if (flatIdx < all.length) {
+              if (q < 4) primary.push(flatIdx);
+              else reserve.push(flatIdx);
+            }
+          }
+        }
+        GAME_PACK_INDICES[mid] = primary.slice(0, 20);
+        GAME_RESERVE_INDICES[mid] = reserve;
+        // Appliquer éventuels encadrés visuels (code / log / email / Base64)
+        all.forEach((it) => {
+          if (GAME_EXTRA_ARTIFACTS[it.uid]) {
+            it.meta = GAME_EXTRA_ARTIFACTS[it.uid];
+          }
+        });
+      });
+
+      const makeFreshPackOrder = () => ({
+        m1: shuffleArr(GAME_PACK_INDICES.m1),
+        m2: shuffleArr(GAME_PACK_INDICES.m2),
+        m3: shuffleArr(GAME_PACK_INDICES.m3),
+        m4: shuffleArr(GAME_PACK_INDICES.m4),
+        m5: shuffleArr(GAME_PACK_INDICES.m5),
+      });
+
+      const defaultGameState = () => ({
+        packDebloque: 1,
+        questionActuelle: 0,
+        scoreJeu: 0,
+        bestScore: 0,
+        bestStreak: 0,
+        streak: 0,
+        packDone: { m1: [], m2: [], m3: [], m4: [], m5: [] },
+        packOrder: makeFreshPackOrder(),
+        answeredIds: [],
+        retryUsedIds: [],
+        activePack: null,
+        lastLevelPopup: 0,
+      });
+
+      let gameState = defaultGameState();
+      try {
+        const gs = JSON.parse(window.localStorage.getItem(GAME_KEY) || "null");
+        if (gs && typeof gs === "object") {
+          gameState.scoreJeu = Number(gs.scoreJeu || 0);
+          gameState.bestScore = Number(gs.bestScore || 0);
+          gameState.bestStreak = Number(gs.bestStreak || 0);
+          gameState.streak = Number(gs.streak || 0);
+          gameState.answeredIds = Array.isArray(gs.answeredIds) ? gs.answeredIds : [];
+          gameState.retryUsedIds = Array.isArray(gs.retryUsedIds) ? gs.retryUsedIds : [];
+          gameState.activePack = PACK_MODS.includes(gs.activePack) ? gs.activePack : null;
+          gameState.lastLevelPopup = Number(gs.lastLevelPopup || 0);
+          if (gs.packDone && typeof gs.packDone === "object") {
+            PACK_MODS.forEach((m) => {
+              gameState.packDone[m] = Array.isArray(gs.packDone[m]) ? gs.packDone[m] : [];
+            });
+          }
+          if (gs.packOrder && typeof gs.packOrder === "object") {
+            PACK_MODS.forEach((m) => {
+              if (Array.isArray(gs.packOrder[m]) && gs.packOrder[m].length === 20) {
+                gameState.packOrder[m] = gs.packOrder[m];
+              }
+            });
+          }
+        }
+      } catch { /* ignore */ }
+
+      const saveGameState = () => {
+        try { window.localStorage.setItem(GAME_KEY, JSON.stringify(gameState)); } catch { /* ignore */ }
+      };
+
+      const isPackUnlocked = (mid) =>
+        state.completedModules.includes(mid) || (state.stepProgress[mid] || 0) >= 5;
+
+      const getTotalAnswered = () =>
+        PACK_MODS.reduce((sum, m) => sum + (gameState.packDone[m]?.length || 0), 0);
+
+      const getUnlockedPacksCount = () =>
+        PACK_MODS.filter((m) => isPackUnlocked(m)).length;
+
+      // État volatil de la question active
+      let gameTimerIv = null;
+      let gameTimeLeft = GAME_TIMER_MAX;
+      let gameCurrentQ = null; // { mid, flatIdx, slotId, isRetry, optOrder, answered, chosenOpt, timedOut, wasCorrect }
+      let victoryConfettiIv = null;
+      let lastScoreDisplayed = gameState.scoreJeu;
+
+      const stopGameTimer = () => {
+        if (gameTimerIv) {
+          window.clearInterval(gameTimerIv);
+          gameTimerIv = null;
+        }
+      };
+
+      const updateTimerUi = () => {
+        const val = $("#gameTimerVal");
+        const fill = $("#gameTimerFill");
+        if (!val || !fill) return;
+        const pct = Math.max(0, Math.min(100, (gameTimeLeft / GAME_TIMER_MAX) * 100));
+        val.textContent = `${gameTimeLeft}s`;
+        fill.style.width = pct + "%";
+        const cls = gameTimeLeft <= 7 ? "danger" : gameTimeLeft <= 14 ? "warn" : "";
+        val.className = "game-timer-val " + cls;
+        fill.className = "game-timer-fill " + cls;
+      };
+
+      const startGameTimer = () => {
+        stopGameTimer();
+        if (!gameCurrentQ || gameCurrentQ.answered) return;
+        gameTimeLeft = GAME_TIMER_MAX;
+        updateTimerUi();
+        gameTimerIv = window.setInterval(() => {
+          if (activePage !== "jeux" || !gameCurrentQ || gameCurrentQ.answered) {
+            stopGameTimer();
+            return;
+          }
+          gameTimeLeft -= 1;
+          updateTimerUi();
+          if (gameTimeLeft <= 0) {
+            stopGameTimer();
+            submitGameAnswer(-1, true);
+          }
+        }, 1000);
+      };
+
+      // Effet déchiffrage sur "Question X/100"
+      const decryptGameLabel = (el, finalText) => {
+        if (!el) return;
+        if (reducedMotion) { el.textContent = finalText; return; }
+        const chars = "01#X";
+        let step = 0;
+        const iv = window.setInterval(() => {
+          el.textContent = finalText
+            .split("")
+            .map((ch, idx) => (idx < step || ch === " " || ch === "/" ? ch : chars[Math.floor(Math.random() * chars.length)]))
+            .join("");
+          step += 1;
+          if (step > finalText.length) {
+            el.textContent = finalText;
+            window.clearInterval(iv);
+          }
+        }, 28);
+      };
+
+      // Animation compteur score (+10 progressif)
+      const animateGameScore = (target) => {
+        const el = $("#gameScoreVal");
+        if (!el) return;
+        const start = lastScoreDisplayed;
+        lastScoreDisplayed = target;
+        if (reducedMotion || start === target) {
+          el.textContent = String(target);
+          return;
+        }
+        el.classList.remove("score-bump");
+        void el.offsetWidth;
+        el.classList.add("score-bump");
+        const startTime = performance.now();
+        const tick = (now) => {
+          const p = Math.min(1, (now - startTime) / 420);
+          el.textContent = String(Math.round(start + (target - start) * p));
+          if (p < 1) window.requestAnimationFrame(tick);
+        };
+        window.requestAnimationFrame(tick);
+      };
+
+      // Confettis tombants verts/cyan (5 secondes à la victoire ou rafale courte)
+      const launchFallingConfetti = (durationMs = 1100) => {
+        if (reducedMotion) return;
+        spawnConfetti(window.innerWidth * 0.5, window.innerHeight * 0.38);
+        const start = Date.now();
+        if (victoryConfettiIv) window.clearInterval(victoryConfettiIv);
+        victoryConfettiIv = window.setInterval(() => {
+          if (Date.now() - start > durationMs) {
+            window.clearInterval(victoryConfettiIv);
+            victoryConfettiIv = null;
+            return;
+          }
+          spawnConfetti(
+            window.innerWidth * (0.18 + Math.random() * 0.64),
+            window.innerHeight * (0.14 + Math.random() * 0.28)
+          );
+        }, 380);
+      };
+
+      // Préparer la prochaine question du pack actif (ou une question de rattrapage différente)
+      const loadPackQuestion = (mid, forceRetry = false) => {
+        const bank = GAME_BANKS[mid] || [];
+        if (!bank.length) return null;
+        if (forceRetry) {
+          const prevUid = gameCurrentQ ? bank[gameCurrentQ.flatIdx]?.uid : "";
+          let pool = GAME_RESERVE_INDICES[mid].filter(
+            (fi) => !gameState.retryUsedIds.includes(bank[fi].uid) && bank[fi].uid !== prevUid
+          );
+          if (!pool.length) {
+            // Recharger une réserve hors questions principales du pack si tout épuisé
+            pool = GAME_RESERVE_INDICES[mid].filter((fi) => bank[fi].uid !== prevUid);
+          }
+          if (!pool.length) pool = GAME_PACK_INDICES[mid].filter((fi) => bank[fi].uid !== prevUid);
+          const chosen = pool[Math.floor(Math.random() * pool.length)] ?? 0;
+          gameState.retryUsedIds.push(bank[chosen].uid);
+          saveGameState();
+          gameCurrentQ = {
+            mid,
+            flatIdx: chosen,
+            slotId: gameCurrentQ ? gameCurrentQ.slotId : chosen,
+            isRetry: true,
+            optOrder: shuffleArr([0, 1, 2, 3]),
+            answered: false,
+            chosenOpt: null,
+            timedOut: false,
+            wasCorrect: false,
+          };
+          return gameCurrentQ;
+        }
+        const order = gameState.packOrder[mid] || GAME_PACK_INDICES[mid];
+        const done = gameState.packDone[mid] || [];
+        const nextIdx = order.find((fi) => !done.includes(fi));
+        if (nextIdx === undefined) return null;
+        gameCurrentQ = {
+          mid,
+          flatIdx: nextIdx,
+          slotId: nextIdx,
+          isRetry: false,
+          optOrder: shuffleArr([0, 1, 2, 3]),
+          answered: false,
+          chosenOpt: null,
+          timedOut: false,
+          wasCorrect: false,
+        };
+        return gameCurrentQ;
+      };
+
+      const maybeShowLevelPopup = (totalDone) => {
+        if (totalDone > 0 && totalDone < 100 && totalDone % 10 === 0 && gameState.lastLevelPopup < totalDone) {
+          gameState.lastLevelPopup = totalDone;
+          saveGameState();
+          const lvl = Math.floor(totalDone / 10) + 1;
+          $("#gameLevelModalTitle").textContent = currentLang === "ht"
+            ? `NIVO KI VIN APRE A DEBLOKE 🔓`
+            : `NIVEAU SUIVANT DÉBLOQUÉ 🔓`;
+          $("#gameLevelModalDesc").textContent = currentLang === "ht"
+            ? `NIVO ${lvl} ATENN ! Ou valide ${totalDone}/100 kesyon. Kontinye konsa !`
+            : `NIVEAU ${lvl} ATTEINT ! Tu as validé ${totalDone}/100 questions. Continue comme ça !`;
+          $("#gameLevelModal").classList.add("open");
+        }
+      };
+
+      const renderGameHud = (triggerDecrypt = false) => {
+        const total = getTotalAnswered();
+        const unlockedCount = getUnlockedPacksCount();
+        const currentNum = Math.min(100, total + (total < 100 ? 1 : 0));
+        const lvl = Math.max(1, Math.floor(gameState.scoreJeu / 10) + 1);
+        gameState.packDebloque = unlockedCount;
+        gameState.questionActuelle = currentNum;
+
+        animateGameScore(gameState.scoreJeu);
+        $("#gameBestVal").textContent = currentLang === "ht"
+          ? `Meyè : ${gameState.bestScore} pts • Seri : ${gameState.bestStreak}`
+          : `Meilleur : ${gameState.bestScore} pts • Série : ${gameState.bestStreak}`;
+        $("#gameLevelVal").textContent = currentLang === "ht" ? `NIVO ${lvl}` : `NIVEAU ${lvl}`;
+        $("#gameStreakVal").textContent = currentLang === "ht" ? `Seri : ${gameState.streak}` : `Série : ${gameState.streak}`;
+        $("#gameModsCount").textContent = `${unlockedCount} / 5`;
+
+        const gLabel = `Question ${currentNum}/100`;
+        if (triggerDecrypt) decryptGameLabel($("#gameGlobalLabel"), gLabel);
+        else $("#gameGlobalLabel").textContent = gLabel;
+        const pct = Math.round((total / 100) * 100);
+        $("#gameGlobalPct").textContent = `${pct}%`;
+        $("#gameGlobalFill").style.width = pct + "%";
+
+        $("#gameSoundBtn").textContent = state.soundMuted
+          ? (currentLang === "ht" ? "🔇 Son : OFF" : "🔇 Son : OFF")
+          : (currentLang === "ht" ? "🔊 Son : ON" : "🔊 Son : ON");
+
+        $("#gameModChips").innerHTML = PACK_MODS.map((mid, i) => {
+          const unlocked = isPackUnlocked(mid);
+          const doneCount = (gameState.packDone[mid] || []).length;
+          const cls = doneCount >= 20 ? "done" : unlocked ? "unlocked" : "";
+          const icon = doneCount >= 20 ? "✅" : unlocked ? "🔓" : "🔒";
+          return `<span class="game-mod-chip ${cls}">${icon} M0${i + 1} (${doneCount}/20)</span>`;
+        }).join("");
+      };
+
+      const renderVictoryBox = () => {
+        const box = $("#gameVictoryBox");
+        const total = getTotalAnswered();
+        if (total < 100) {
+          box.style.display = "none";
+          return;
+        }
+        box.style.display = "block";
+        box.innerHTML = `
+          <div class="trophy" aria-hidden="true">🏆</div>
+          <div class="champ-badge">CHAMPION DRLNX 🏆</div>
+          <h3>${currentLang === "ht"
+            ? "OU FINI TOUT 100 KESYON YO ! OU SE YON EKSPÈ DRLNX"
+            : "TU AS TERMINÉ LES 100 QUESTIONS ! TU ES UN EXPERT DRLNX"}</h3>
+          <p>${currentLang === "ht"
+            ? `Felisitasyon ! Skò final ou : ${gameState.scoreJeu} / 1000 PTS • Meyè seri : ${gameState.bestStreak}.`
+            : `Félicitations ! Score final : ${gameState.scoreJeu} / 1000 PTS • Meilleure série : ${gameState.bestStreak}.`}</p>
+          <div class="game-victory-actions">
+            <button type="button" class="btn" id="gameExpertCertBtn">${currentLang === "ht" ? "🎓 TELECHAJE SÈTIFIKA EKSPÈ MWEN" : "🎓 TÉLÉCHARGER MON CERTIFICAT D'EXPERT"}</button>
+            <a class="btn wa-big" href="${GAME_WA_SHARE_URL}" target="_blank" rel="noopener noreferrer">${currentLang === "ht" ? "💬 PATAJE SOU WHATSAPP" : "💬 PARTAGER SUR WHATSAPP"}</a>
+          </div>
+        `;
+        $("#gameExpertCertBtn").addEventListener("click", () => {
+          certMode = "expert";
+          $("#certModal").classList.add("open");
+          drawCert();
+        });
+      };
+
+      const renderPacksGrid = () => {
+        const grid = $("#gamePacksGrid");
+        grid.innerHTML = PACK_MODS.map((mid, i) => {
+          const packNum = i + 1;
+          const qStart = i * 20 + 1;
+          const qEnd = packNum * 20;
+          const mod = MODULES[i];
+          const unlocked = isPackUnlocked(mid);
+          const doneCount = (gameState.packDone[mid] || []).length;
+          const isComplete = doneCount >= 20;
+          const pct = Math.round((doneCount / 20) * 100);
+          if (!unlocked) {
+            const msg = currentLang === "ht"
+              ? `FINI MODIL ${packNum} ANVAN NAN APRANTISAJ POU DEBLOKE PAK SA A`
+              : `TERMINE D'ABORD LE MODULE ${packNum} DANS APPRENTISSAGE POUR DÉBLOQUER CE PACK`;
+            const btnTxt = currentLang === "ht" ? `ALE NAN MODIL ${packNum}` : `ALLER AU MODULE ${packNum}`;
+            return `
+              <article class="game-pack-card locked">
+                <div class="game-pack-top">
+                  <span class="game-pack-num">PACK 0${packNum} · Q${qStart}–${qEnd}</span>
+                  <span class="game-pack-badge">🔒 ${currentLang === "ht" ? "BLOKE" : "VERROUILLÉ"}</span>
+                </div>
+                <h3>${escHtml(mod.title[currentLang])}</h3>
+                <div class="game-pack-lock-icon" aria-hidden="true">🔒</div>
+                <p class="game-pack-lock-msg">${msg}</p>
+                <button type="button" class="btn secondary js-go-mod" data-mod="${mid}">${btnTxt}</button>
+              </article>
+            `;
+          }
+          return `
+            <article class="spot-card game-pack-card unlocked ${isComplete ? "done" : ""}">
+              <div class="game-pack-top">
+                <span class="game-pack-num">PACK 0${packNum} · Q${qStart}–${qEnd}</span>
+                <span class="game-pack-badge">${isComplete ? "✅ 20/20" : `🔓 ${doneCount}/20`}</span>
+              </div>
+              <h3>${escHtml(mod.title[currentLang])}</h3>
+              <p class="game-pack-meta">${escHtml(mod.short[currentLang])}</p>
+              <div class="game-pack-bar"><i style="width:${pct}%"></i></div>
+              <button type="button" class="btn ${isComplete ? "secondary" : ""} js-play-pack" data-mod="${mid}">
+                ${isComplete
+                  ? (currentLang === "ht" ? "↺ REJWE PAK SA A" : "↺ REJOUER CE PACK")
+                  : doneCount > 0
+                    ? (currentLang === "ht" ? "KONTINYE →" : "CONTINUER →")
+                    : (currentLang === "ht" ? "JWE PAK SA A →" : "JOUER CE PACK →")}
+              </button>
+            </article>
+          `;
+        }).join("");
+
+        $$(".js-go-mod", grid).forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetMid = btn.dataset.mod;
+            if (state.unlockedModules.includes(targetMid)) {
+              activeModId = targetMid;
+              activeStepIdx = Math.min(4, state.stepProgress[targetMid] || 0);
+            }
+            navigate("apprentissage");
+          });
+        });
+
+        $$(".js-play-pack", grid).forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetMid = btn.dataset.mod;
+            if (!isPackUnlocked(targetMid)) return;
+            // Si le pack est déjà fini, on le remélange pour rejouer sans répétition
+            if ((gameState.packDone[targetMid] || []).length >= 20) {
+              gameState.packDone[targetMid] = [];
+              gameState.packOrder[targetMid] = shuffleArr(GAME_PACK_INDICES[targetMid]);
+            }
+            gameState.activePack = targetMid;
+            saveGameState();
+            loadPackQuestion(targetMid, false);
+            renderJeux(true);
+          });
+        });
+      };
+
+      const renderQuestionCard = () => {
+        const card = $("#gameQuestionCard");
+        const mid = gameState.activePack;
+        if (!mid || !isPackUnlocked(mid)) {
+          gameState.activePack = null;
+          stopGameTimer();
+          return;
+        }
+        if (!gameCurrentQ || gameCurrentQ.mid !== mid) {
+          if (!loadPackQuestion(mid, false)) {
+            gameState.activePack = null;
+            saveGameState();
+            renderJeux();
+            return;
+          }
+        }
+        const packIdx = PACK_MODS.indexOf(mid);
+        const doneInPack = (gameState.packDone[mid] || []).length;
+        const item = GAME_BANKS[mid][gameCurrentQ.flatIdx];
+        const letters = ["A", "B", "C", "D"];
+        $("#gamePackStatusLbl").textContent = `PACK 0${packIdx + 1} · ${Math.min(20, doneInPack + (gameCurrentQ.wasCorrect ? 0 : 1))}/20`;
+
+        card.className = "spot-card game-q-card";
+        if (gameCurrentQ.answered) {
+          card.classList.add(gameCurrentQ.wasCorrect ? "state-win" : "state-loss");
+        }
+
+        const qTitle = item.q[currentLang] || item.q.fr;
+        const typeTxt = (item.meta?.type?.[currentLang]) || "QCM";
+        const artifactHtml = item.meta?.artifact
+          ? `<div class="game-artifact">${escHtml(item.meta.artifact)}</div>`
+          : "";
+        const retryPill = gameCurrentQ.isRetry
+          ? `<span class="game-retry-pill">${currentLang === "ht" ? "↺ KESYON RÀTRAPAJ" : "↺ QUESTION DE RATTRAPAGE"}</span>`
+          : "";
+
+        const optsHtml = gameCurrentQ.optOrder.map((origIdx, dispIdx) => {
+          const text = (item.opts[currentLang] && item.opts[currentLang][origIdx]) || item.opts.fr[origIdx];
+          let cls = "game-opt";
+          if (gameCurrentQ.answered) {
+            if (origIdx === item.correct) cls += " correct";
+            else if (origIdx === gameCurrentQ.chosenOpt && !gameCurrentQ.wasCorrect) cls += " wrong";
+          }
+          return `
+            <button type="button" class="${cls}" data-orig="${origIdx}" ${gameCurrentQ.answered ? "disabled" : ""}>
+              <span class="key">${letters[dispIdx]}</span>
+              <span>${escHtml(text)}</span>
+            </button>
+          `;
+        }).join("");
+
+        let feedbackHtml = "";
+        if (gameCurrentQ.answered) {
+          const correctText = (item.opts[currentLang] && item.opts[currentLang][item.correct]) || item.opts.fr[item.correct];
+          const lessonText = item.lesson[currentLang] || item.lesson.fr;
+          if (gameCurrentQ.wasCorrect) {
+            const packDoneNow = (gameState.packDone[mid] || []).length >= 20;
+            const totalDoneNow = getTotalAnswered() >= 100;
+            feedbackHtml = `
+              <div class="game-feedback win">
+                <div class="game-fb-title">
+                  <span class="game-fb-emoji">🎉</span>
+                  <span>${currentLang === "ht" ? "✅ BÒN REPONS ! +10 PTS" : "✅ BONNE RÉPONSE ! +10 PTS"}</span>
+                </div>
+                <div class="game-fb-lesson"><strong>${currentLang === "ht" ? "LESON SEKIRITE :" : "LEÇON DE SÉCURITÉ :"}</strong> ${escHtml(lessonText)}</div>
+                <button type="button" class="btn" id="gameNextBtn">
+                  ${totalDoneNow
+                    ? (currentLang === "ht" ? "🏆 WÈ VIKTWA 100/100 LA" : "🏆 VOIR LA VICTOIRE 100/100")
+                    : packDoneNow
+                      ? (currentLang === "ht" ? "PAK FINI — WÈ 5 PAK YO →" : "PACK TERMINÉ — VOIR LES 5 PACKS →")
+                      : (currentLang === "ht" ? "KESYON KI VIN APRE A →" : "QUESTION SUIVANTE →")}
+                </button>
+              </div>
+            `;
+          } else {
+            feedbackHtml = `
+              <div class="game-feedback loss">
+                <div class="game-fb-title">
+                  <span>${gameCurrentQ.timedOut
+                    ? (currentLang === "ht" ? "⏰ TAN AN FINI" : "⏰ TEMPS ÉCOULÉ")
+                    : (currentLang === "ht" ? "❌ MOVE REPONS" : "❌ MAUVAISE RÉPONSE")}</span>
+                </div>
+                <div class="game-fb-encourage">${currentLang === "ht" ? "Pa enkyete w, li leson an !" : "Ne t'inquiète pas, lis la leçon !"}</div>
+                <div class="game-fb-correct">${currentLang === "ht" ? "Bòn repons :" : "BONNE RÉPONSE :"} ${escHtml(correctText)}</div>
+                <div class="game-fb-lesson"><strong>${currentLang === "ht" ? "LESON SEKIRITE :" : "LEÇON DE SÉCURITÉ :"}</strong> ${escHtml(lessonText)}</div>
+                <button type="button" class="btn secondary" id="gameRetryBtn">
+                  ${currentLang === "ht" ? "↻ Eseye yon lòt kesyon menm modil la →" : "↻ Nouvelle question du même module →"}
+                </button>
+              </div>
+            `;
+          }
+        }
+
+        card.innerHTML = `
+          <div class="game-timer-row">
+            <span style="color:var(--muted);">${currentLang === "ht" ? "KÒMPTE A REBOU" : "TEMPS RESTANT"}</span>
+            <span class="game-timer-val" id="gameTimerVal">${gameTimeLeft}s</span>
+          </div>
+          <div class="game-timer-track"><div class="game-timer-fill" id="gameTimerFill"></div></div>
+          <div class="game-q-head">
+            <span class="game-type-pill">${escHtml(typeTxt)}</span>
+            ${retryPill}
+          </div>
+          <h3 class="game-q-text">${escHtml(qTitle)}</h3>
+          ${artifactHtml}
+          <div class="game-opts">${optsHtml}</div>
+          ${feedbackHtml}
+        `;
+
+        updateTimerUi();
+
+        $$(".game-opt", card).forEach((btn) => {
+          btn.addEventListener("click", () => submitGameAnswer(Number(btn.dataset.orig), false));
+        });
+
+        const nextBtn = $("#gameNextBtn", card);
+        if (nextBtn) {
+          nextBtn.addEventListener("click", () => {
+            if (getTotalAnswered() >= 100) {
+              gameState.activePack = null;
+              saveGameState();
+              renderJeux(true);
+              launchFallingConfetti(5000);
+              return;
+            }
+            if ((gameState.packDone[mid] || []).length >= 20) {
+              gameState.activePack = null;
+              saveGameState();
+              renderJeux();
+              return;
+            }
+            loadPackQuestion(mid, false);
+            renderJeux(true);
+          });
+        }
+
+        const retryBtn = $("#gameRetryBtn", card);
+        if (retryBtn) {
+          retryBtn.addEventListener("click", () => {
+            loadPackQuestion(mid, true);
+            renderJeux(false);
+          });
+        }
+
+        if (!gameCurrentQ.answered) startGameTimer();
+      };
+
+      const submitGameAnswer = (origIdx, timedOut = false) => {
+        if (!gameCurrentQ || gameCurrentQ.answered) return;
+        stopGameTimer();
+        const mid = gameCurrentQ.mid;
+        const item = GAME_BANKS[mid][gameCurrentQ.flatIdx];
+        const ok = !timedOut && origIdx === item.correct;
+        gameCurrentQ.answered = true;
+        gameCurrentQ.chosenOpt = origIdx;
+        gameCurrentQ.timedOut = timedOut;
+        gameCurrentQ.wasCorrect = ok;
+
+        if (ok) {
+          playBeep(true);
+          flashGrantOverlay();
+          launchFallingConfetti(900);
+          gameState.scoreJeu += 10;
+          gameState.streak += 1;
+          if (gameState.scoreJeu > gameState.bestScore) gameState.bestScore = gameState.scoreJeu;
+          if (gameState.streak > gameState.bestStreak) gameState.bestStreak = gameState.streak;
+          if (!gameState.packDone[mid].includes(gameCurrentQ.slotId)) {
+            gameState.packDone[mid].push(gameCurrentQ.slotId);
+          }
+          if (!gameState.answeredIds.includes(item.uid)) {
+            gameState.answeredIds.push(item.uid);
+          }
+          saveGameState();
+          renderGameHud(false);
+          const totalDone = getTotalAnswered();
+          maybeShowLevelPopup(totalDone);
+          if (totalDone >= 100) launchFallingConfetti(5000);
+        } else {
+          playBeep(false);
+          flashGlitchOverlay();
+          gameState.streak = 0;
+          saveGameState();
+          renderGameHud(false);
+        }
+        renderQuestionCard();
+        bindSpotlights();
+      };
+
+      const renderJeux = (triggerDecrypt = false) => {
+        renderGameHud(triggerDecrypt);
+        renderVictoryBox();
+        const showStage = Boolean(gameState.activePack && isPackUnlocked(gameState.activePack));
+        $("#gamePacksView").style.display = showStage ? "none" : "block";
+        $("#gameStageView").style.display = showStage ? "block" : "none";
+        if (showStage) {
+          renderQuestionCard();
+        } else {
+          stopGameTimer();
+          renderPacksGrid();
+        }
+        bindSpotlights();
+      };
+
+      $("#gameBackPacksBtn").addEventListener("click", () => {
+        stopGameTimer();
+        gameState.activePack = null;
+        saveGameState();
+        renderJeux();
+      });
+
+      $("#gameSoundBtn").addEventListener("click", () => {
+        state.soundMuted = !state.soundMuted;
+        saveState();
+        renderGameHud(false);
+      });
+
+      $("#gameResetBtn").addEventListener("click", () => {
+        stopGameTimer();
+        const keepBest = gameState.bestScore;
+        const keepBestStreak = gameState.bestStreak;
+        gameState = defaultGameState();
+        gameState.bestScore = keepBest;
+        gameState.bestStreak = keepBestStreak;
+        gameCurrentQ = null;
+        lastScoreDisplayed = 0;
+        saveGameState();
+        renderJeux(true);
+        showToast(currentLang === "ht" ? "Jwèt la rekòmanse ak nouvo lòd !" : "Jeu réinitialisé — questions et choix mélangés !");
+      });
+
+      $("#closeGameLevelModal").addEventListener("click", () => {
+        $("#gameLevelModal").classList.remove("open");
       });
 
       /* ---------- INITIALISATION ---------- */
