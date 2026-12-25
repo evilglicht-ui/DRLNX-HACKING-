@@ -123,25 +123,117 @@
       box-shadow: 0 0 10px var(--green);
     }
 
-    /* ---- Écran de chargement <= 1.5s ---- */
+    /* ---- Écran de chargement CYBER <= 2.5s (plein écran, 1x par session) ---- */
+    body.booting {
+      overflow: hidden !important;
+      height: 100vh !important;
+      width: 100vw !important;
+    }
     .loader {
-      position: fixed; inset: 0; z-index: 150; background: #030605;
-      display: grid; place-items: center; padding: 24px;
-      transition: opacity 0.4s var(--ease), visibility 0.4s var(--ease);
+      position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh;
+      overflow: hidden; z-index: 9999; background: #020504; border: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
     }
     .loader.done { opacity: 0; visibility: hidden; pointer-events: none; }
-    .loader-box {
-      width: min(390px, 92vw); text-align: center;
-      border: 1px solid rgba(0, 255, 102, 0.3); border-radius: 16px;
-      padding: 32px 24px; background: #07100c; box-shadow: 0 0 42px rgba(0, 255, 102, 0.12);
+    .loader.flash-grant { background: #031f10; }
+    .loader.flash-grant::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: rgba(0, 255, 102, 0.22);
+      animation: loaderFlashOut 0.32s ease forwards;
     }
-    .loader-logo { font-size: 24px; font-weight: 900; letter-spacing: 0.2em; color: #00ff66; margin-bottom: 8px; }
-    .loader-logo span { color: #ff3155; }
-    .loader-status { font-size: 11px; letter-spacing: 0.18em; color: #28bfff; margin-bottom: 18px; }
-    .loader-track { height: 6px; border-radius: 999px; background: rgba(0, 255, 102, 0.14); overflow: hidden; }
-    .loader-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #00ff66, #28bfff); }
-    .loader-meta { margin-top: 12px; display: flex; justify-content: space-between; font-size: 11px; color: #84aa99; }
-    .loader-meta strong { color: #00ff66; }
+    #loaderMatrix {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      opacity: 0.15; pointer-events: none; z-index: 0;
+    }
+    .loader-scan-once {
+      position: absolute; left: 0; right: 0; top: -18%; height: 110px;
+      pointer-events: none; z-index: 1;
+      background: linear-gradient(transparent, rgba(0, 255, 102, 0.18), rgba(40, 191, 255, 0.1), transparent);
+      animation: loaderScanSweep 2.2s linear 1 forwards;
+    }
+    .loader-dots { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .loader-dots i {
+      position: absolute; width: 4px; height: 4px; border-radius: 50%;
+      background: #00ff66; box-shadow: 0 0 8px #00ff66;
+      animation: loaderNetBlink 1.3s ease-in-out infinite alternate;
+    }
+    .loader-dots i.c { background: #28bfff; box-shadow: 0 0 8px #28bfff; }
+    .loader-content {
+      position: relative; z-index: 2; width: min(620px, 100%);
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px;
+    }
+    .loader-logo {
+      font-size: clamp(24px, 6vw, 48px); font-weight: 900;
+      letter-spacing: clamp(0.1em, 0.8vw, 0.22em); color: #00ff66;
+      text-shadow: 0 0 24px rgba(0, 255, 102, 0.45);
+      min-height: 1.2em; line-height: 1.15;
+    }
+    .loader-logo.glitch-hit {
+      animation: loaderGlitch200 0.2s steps(2, end) 1;
+    }
+    .loader-terminal {
+      width: 100%; max-width: 540px; min-height: 122px;
+      text-align: left; font-size: clamp(11px, 2.5vw, 13px); line-height: 1.75;
+      color: #b8ffd2; padding: 14px 16px;
+      background: rgba(5, 12, 9, 0.82); border-left: 2px solid #00ff66;
+    }
+    .loader-term-line { white-space: pre-wrap; word-break: break-word; }
+    .loader-term-line .ok { color: #00ff66; font-weight: 900; }
+    .loader-ascii-wrap {
+      width: 100%; max-width: 540px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .loader-ascii {
+      font-size: clamp(12px, 3vw, 17px); font-weight: 900;
+      letter-spacing: 0.08em; color: #00ff66;
+      text-shadow: 0 0 12px rgba(0, 255, 102, 0.35);
+    }
+    .loader-ascii .pct { color: #28bfff; margin-left: 6px; }
+    .loader-unlock {
+      min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 10px;
+      font-size: clamp(15px, 3.2vw, 22px); font-weight: 900; letter-spacing: 0.16em;
+      color: #00ff66; opacity: 0; transform: scale(0.86);
+      transition: opacity 0.16s ease, transform 0.2s ease;
+    }
+    .loader-unlock.show { opacity: 1; transform: scale(1); }
+    .loader-unlock .lock-ico { font-size: 26px; }
+    .loader-bottom {
+      position: absolute; left: 16px; right: 16px; bottom: 20px; z-index: 3;
+      text-align: center; font-size: clamp(9px, 2.2vw, 11px);
+      letter-spacing: 0.16em; color: #84aa99;
+      animation: loaderFooterBlink 1.15s steps(2, start) infinite;
+      padding-right: 78px;
+    }
+    .loader-cursor { display: inline-block; color: #00ff66; margin-left: 4px; animation: blink 0.65s steps(2) infinite; }
+    .loader-skip {
+      position: absolute; right: 16px; bottom: 14px; z-index: 4;
+      background: rgba(7, 16, 12, 0.85); color: #84aa99;
+      border: 1px solid rgba(0, 255, 102, 0.28); border-radius: 6px;
+      padding: 6px 10px; font-size: 10px; font-weight: 800; letter-spacing: 0.1em;
+      cursor: pointer; transition: color 0.18s, border-color 0.18s;
+    }
+    .loader-skip:hover { color: #00ff66; border-color: #00ff66; }
+
+    @keyframes loaderScanSweep {
+      0% { transform: translateY(0); opacity: 0.9; }
+      90% { opacity: 0.7; }
+      100% { transform: translateY(130vh); opacity: 0; }
+    }
+    @keyframes loaderGlitch200 {
+      0% { text-shadow: -4px 0 #ff3155, 4px 0 #28bfff; transform: translateX(-2px) skewX(-6deg); }
+      35% { text-shadow: 5px 0 #ff3155, -5px 0 #28bfff; transform: translateX(3px) skewX(5deg); }
+      70% { text-shadow: -3px 0 #28bfff, 3px 0 #ff3155; transform: translateX(-1px); }
+      100% { text-shadow: 0 0 24px rgba(0, 255, 102, 0.45); transform: none; }
+    }
+    @keyframes loaderNetBlink { from { opacity: 0.15; transform: scale(0.8); } to { opacity: 0.85; transform: scale(1.25); } }
+    @keyframes loaderFooterBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    @keyframes loaderFlashOut { from { opacity: 1; } to { opacity: 0; } }
+    @media (max-width: 600px) {
+      .loader-terminal { padding: 11px 12px; min-height: 112px; }
+      .loader-bottom { text-align: left; font-size: 9px; letter-spacing: 0.08em; }
+    }
 
     /* ---- NAVBAR FIXE ---- */
     .topbar {
@@ -1340,14 +1432,33 @@
   <div class="glitch-overlay" id="glitchOverlay" aria-hidden="true"></div>
   <div class="grant-overlay" id="grantOverlay" aria-hidden="true"></div>
 
-  <!-- Écran de chargement <= 1.5s (1x par session) -->
-  <div class="loader" id="loader" role="status">
-    <div class="loader-box">
-      <div class="loader-logo">DRLNX<span>_</span>ACADEMY</div>
-      <div class="loader-status" data-i18n="loaderStatus">INITIALISATION DU SYSTÈME</div>
-      <div class="loader-track"><div class="loader-bar" id="loaderBar"></div></div>
-      <div class="loader-meta"><span id="loaderStep">Chargement...</span><strong id="loaderPct">0%</strong></div>
+  <!-- Écran de chargement CYBER plein écran <= 2.5s (1x par session via sessionStorage dejaVu) -->
+  <div class="loader" id="loader" role="status" aria-live="polite" aria-label="Chargement DRLNX SECURITY">
+    <canvas id="loaderMatrix" aria-hidden="true"></canvas>
+    <div class="loader-scan-once" id="loaderScan" aria-hidden="true"></div>
+    <div class="loader-dots" id="loaderDots" aria-hidden="true">
+      <i style="top:14%; left:11%; animation-delay:0.1s"></i>
+      <i class="c" style="top:22%; left:84%; animation-delay:0.4s"></i>
+      <i style="top:38%; left:19%; animation-delay:0.7s"></i>
+      <i class="c" style="top:64%; left:88%; animation-delay:0.2s"></i>
+      <i style="top:76%; left:13%; animation-delay:0.55s"></i>
+      <i class="c" style="top:28%; left:68%; animation-delay:0.85s"></i>
+      <i style="top:81%; left:72%; animation-delay:0.35s"></i>
+      <i class="c" style="top:18%; left:42%; animation-delay:0.65s"></i>
     </div>
+    <div class="loader-content">
+      <div class="loader-logo" id="loaderLogo">DRLNX_</div>
+      <div class="loader-terminal" id="loaderTerminal"></div>
+      <div class="loader-ascii-wrap">
+        <div class="loader-ascii" id="loaderAscii">[░░░░░░░░░░] <span class="pct">0%</span></div>
+      </div>
+      <div class="loader-unlock" id="loaderUnlock">
+        <span class="lock-ico" aria-hidden="true">🔓</span>
+        <span>ACCESS GRANTED</span>
+      </div>
+    </div>
+    <div class="loader-bottom">DRLNX SECURITY - 100% ÉTHIQUE &amp; LÉGAL<span class="loader-cursor" aria-hidden="true">▊</span></div>
+    <button type="button" class="loader-skip" id="loaderSkipBtn">PASSER &gt;&gt;</button>
   </div>
 
   <!-- Arrière-plan -->
@@ -3317,25 +3428,158 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       };
 
       const loader = $("#loader");
-      let seen = false;
-      try { seen = window.sessionStorage.getItem(BOOT_KEY) === "1"; } catch { /* ignore */ }
-      if (seen) {
+      const loaderLogo = $("#loaderLogo");
+      const loaderTerm = $("#loaderTerminal");
+      const loaderAscii = $("#loaderAscii");
+      const loaderUnlock = $("#loaderUnlock");
+      const loaderSkipBtn = $("#loaderSkipBtn");
+      const loaderCanvas = $("#loaderMatrix");
+      const loaderTimers = [];
+      let loaderMatrixIv = null;
+      let loaderFinished = false;
+
+      const scheduleLoader = (fn, ms) => {
+        const id = window.setTimeout(fn, ms);
+        loaderTimers.push(id);
+        return id;
+      };
+
+      const stopLoaderEffects = () => {
+        while (loaderTimers.length) window.clearTimeout(loaderTimers.pop());
+        if (loaderMatrixIv) { window.clearInterval(loaderMatrixIv); loaderMatrixIv = null; }
+      };
+
+      const finishLoader = () => {
+        if (loaderFinished) return;
+        loaderFinished = true;
+        stopLoaderEffects();
+        try {
+          window.sessionStorage.setItem("dejaVu", "true");
+          window.sessionStorage.setItem(BOOT_KEY, "1");
+        } catch { /* ignore */ }
+        document.body.classList.remove("booting");
         loader.classList.add("done");
         scrambleHero();
-      } else {
-        const start = performance.now();
-        const step = (now) => {
-          const p = Math.min(1, (now - start) / 1150);
-          $("#loaderBar").style.width = Math.round(p * 100) + "%";
-          $("#loaderPct").textContent = Math.round(p * 100) + "%";
-          $("#loaderStep").textContent = p < 0.5 ? "Chargement..." : p < 0.9 ? "Vérification..." : "Prêt.";
-          if (p < 1) window.requestAnimationFrame(step);
-          else {
-            try { window.sessionStorage.setItem(BOOT_KEY, "1"); } catch { /* ignore */ }
-            window.setTimeout(() => { loader.classList.add("done"); scrambleHero(); }, 120);
+      };
+
+      const setAsciiBar = (pct) => {
+        const p = Math.max(0, Math.min(100, Math.round(pct)));
+        const filled = Math.round(p / 10);
+        const bar = "█".repeat(filled) + "░".repeat(10 - filled);
+        loaderAscii.innerHTML = `[${bar}] <span class="pct">${p}%</span>`;
+      };
+
+      const startLoaderMatrix = () => {
+        if (!loaderCanvas || reducedMotion) return;
+        const ctx = loaderCanvas.getContext("2d");
+        if (!ctx) return;
+        const w = (loaderCanvas.width = window.innerWidth);
+        const h = (loaderCanvas.height = window.innerHeight);
+        const fontSize = 14;
+        const cols = Math.ceil(w / fontSize);
+        const drops = Array.from({ length: cols }, () => Math.floor(Math.random() * 22));
+        const chars = "01DRLNX#<>/{}[]";
+        loaderMatrixIv = window.setInterval(() => {
+          ctx.fillStyle = "rgba(2, 5, 4, 0.16)";
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#00ff66";
+          ctx.font = fontSize + "px monospace";
+          for (let i = 0; i < drops.length; i++) {
+            const c = chars[Math.floor(Math.random() * chars.length)];
+            ctx.fillText(c, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > h && Math.random() > 0.96) drops[i] = 0;
+            drops[i]++;
           }
+        }, 50);
+      };
+
+      let seen = false;
+      try {
+        seen = window.sessionStorage.getItem("dejaVu") === "true" || window.sessionStorage.getItem(BOOT_KEY) === "1";
+      } catch { /* ignore */ }
+
+      if (loaderSkipBtn) loaderSkipBtn.addEventListener("click", finishLoader);
+
+      if (seen) {
+        loaderFinished = true;
+        loader.classList.add("done");
+        scrambleHero();
+      } else if (reducedMotion) {
+        document.body.classList.add("booting");
+        loaderLogo.textContent = "DRLNX SECURITY";
+        loaderTerm.innerHTML = `<div class="loader-term-line">&gt; <span class="ok">[OK]</span> INITIALISATION DU SYSTÈME...</div>`;
+        setAsciiBar(100);
+        const scanEl = $("#loaderScan");
+        const dotsEl = $("#loaderDots");
+        if (scanEl) scanEl.style.display = "none";
+        if (dotsEl) dotsEl.style.display = "none";
+        scheduleLoader(finishLoader, 500);
+      } else {
+        document.body.classList.add("booting");
+        startLoaderMatrix();
+
+        // Étape 1 (0s - 0.5s) : Logo DRLNX_ Decrypt / Glitch rouge-cyan 200ms -> DRLNX SECURITY
+        loaderLogo.classList.add("glitch-hit");
+        const finalLogo = "DRLNX SECURITY";
+        const glitchChars = "#01X";
+        const decryptStart = performance.now();
+        const runDecrypt = () => {
+          if (loaderFinished) return;
+          const elapsed = performance.now() - decryptStart;
+          const progress = Math.min(1, elapsed / 460);
+          const revealed = Math.floor(progress * finalLogo.length);
+          loaderLogo.textContent = finalLogo
+            .split("")
+            .map((ch, idx) => (ch === " " || idx < revealed ? ch : glitchChars[Math.floor(Math.random() * glitchChars.length)]))
+            .join("");
+          if (progress < 1) scheduleLoader(runDecrypt, 30);
+          else loaderLogo.textContent = finalLogo;
         };
-        window.requestAnimationFrame(step);
+        runDecrypt();
+
+        // Étape 2 (0.5s - 1.5s) : Terminal rapide ligne par ligne
+        const bootLines = [
+          { text: "> INITIALISATION DU SYSTÈME...", ok: false },
+          { text: "> [OK] Connexion sécurisée...", ok: true },
+          { text: "> [OK] Firewall activé...", ok: true },
+          { text: "> [OK] Cryptage AES-256...", ok: true },
+          { text: "> [OK] Accès autorisé - Bienvenue", ok: true },
+        ];
+        bootLines.forEach((lineObj, i) => {
+          scheduleLoader(() => {
+            if (loaderFinished) return;
+            const div = document.createElement("div");
+            div.className = "loader-term-line";
+            if (lineObj.ok) {
+              div.innerHTML = lineObj.text.replace("[OK]", `<span class="ok">[OK]</span>`);
+            } else {
+              div.textContent = lineObj.text;
+            }
+            loaderTerm.appendChild(div);
+          }, 500 + i * 190);
+        });
+
+        // Étape 3 (1.5s - 2.2s) : Barre ASCII [████████░░] 0% -> 100%
+        scheduleLoader(() => {
+          if (loaderFinished) return;
+          const barStart = performance.now();
+          const tickBar = (now) => {
+            if (loaderFinished) return;
+            const p = Math.min(1, (now - barStart) / 680);
+            setAsciiBar(p * 100);
+            if (p < 1) window.requestAnimationFrame(tickBar);
+          };
+          window.requestAnimationFrame(tickBar);
+        }, 1500);
+
+        // Finale (2.2s - 2.5s) : Cadenas ouvert 🔓 + flash vert + ACCESS GRANTED 0.3s -> Accueil
+        scheduleLoader(() => {
+          if (loaderFinished) return;
+          setAsciiBar(100);
+          loader.classList.add("flash-grant");
+          loaderUnlock.classList.add("show");
+          scheduleLoader(finishLoader, 300);
+        }, 2200);
       }
 
       /* ---------- NAVIGATION SPA (5 PAGES SÉPARÉES) ---------- */
