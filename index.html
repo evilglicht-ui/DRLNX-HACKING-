@@ -8,14 +8,19 @@
     name="description"
     content="DRLNX SECURITY — Apprenez la cybersécurité de manière éthique. Formation, pentest légal, labs CTF interactifs et sensibilisation depuis Croix-des-Bouquets, Haïti."
   />
-  <meta property="og:title" content="DRLNX SECURITY | Hacking Éthique & Cybersécurité" />
+  <meta property="og:title" content="DRLNX SECURITY - Hacking Éthique Haïti" />
   <meta
     property="og:description"
-    content="Apprenez la cybersécurité de manière éthique — Services, Labs CTF interactifs et formation pratique."
+    content="Apprenez la cybersécurité de manière éthique depuis Haïti — Formation pratique, pentest légal, 5 labs CTF interactifs et certificat."
   />
+  <meta property="og:image" content="./og-drlnx.svg" />
+  <meta property="og:image:alt" content="DRLNX SECURITY - Hacking Éthique Haïti" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>DRLNX SECURITY | Hacking Éthique &amp; Cybersécurité</title>
+  <meta name="twitter:title" content="DRLNX SECURITY - Hacking Éthique Haïti" />
+  <meta name="twitter:description" content="Apprenez la cybersécurité de manière éthique — 5 Labs CTF interactifs & certificat." />
+  <meta name="twitter:image" content="./og-drlnx.svg" />
+  <title>DRLNX SECURITY - Hacking Éthique Haïti</title>
 
   <style>
     /* ============================================================
@@ -1985,6 +1990,416 @@
         transform: none;
       }
     }
+
+    /* ============================================================
+       AMÉLIORATIONS : FR|HT, SPOTLIGHT, 5 LABS, LEÇONS, PHISHING, CERTIFICAT
+       ============================================================ */
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--panel);
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 6px 9px;
+      border-radius: 6px;
+      transition: background-color 0.2s, color 0.2s;
+      white-space: nowrap;
+    }
+
+    .lang-btn.active {
+      background: var(--green);
+      color: #02160a;
+      box-shadow: 0 0 12px var(--green-soft);
+    }
+
+    .lang-btn:not(.active):hover {
+      color: var(--green);
+    }
+
+    .lang-sep {
+      color: var(--line);
+      font-size: 11px;
+      user-select: none;
+    }
+
+    /* Grille responsive pour 5 labs (3 en haut, 2 équilibrés ou auto-fit) */
+    .labs-grid {
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .labs-grid .lab-card {
+      grid-column: span 2;
+    }
+
+    .labs-grid .lab-card.lab-wide {
+      grid-column: span 3;
+    }
+
+    @media (max-width: 1024px) {
+      .labs-grid {
+        grid-template-columns: 1fr;
+      }
+      .labs-grid .lab-card,
+      .labs-grid .lab-card.lab-wide {
+        grid-column: span 1;
+      }
+    }
+
+    /* Barre de progression fluide 500 pts */
+    .labs-progress-wrap {
+      width: 100%;
+      flex-basis: 100%;
+      margin-top: 6px;
+    }
+
+    .labs-progress-track {
+      height: 8px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .labs-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      box-shadow: 0 0 14px var(--green-glow);
+      transition: width 0.65s var(--ease);
+    }
+
+    .cert-open-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      transition: background-color 0.2s, color 0.2s, transform 0.2s;
+      display: none;
+    }
+
+    .cert-open-btn.show {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      animation: popIn 0.3s var(--ease);
+    }
+
+    .cert-open-btn:hover {
+      background: var(--green);
+      color: #02160a;
+      transform: translateY(-2px);
+    }
+
+    /* Effet Spotlight vert émeraude sur la bordure au survol */
+    .card-3d,
+    .lab-card {
+      --spot-x: 50%;
+      --spot-y: 50%;
+      --spot-op: 0;
+    }
+
+    .spotlight-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: var(--spot-op);
+      transition: opacity 0.25s ease;
+      background: radial-gradient(
+        260px circle at var(--spot-x) var(--spot-y),
+        rgba(0, 255, 102, 0.14),
+        transparent 62%
+      );
+      z-index: 0;
+    }
+
+    .card-3d > *:not(.spotlight-layer),
+    .lab-card > *:not(.spotlight-layer) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .lab-card {
+      position: relative;
+    }
+
+    /* Flash vert / rouge ACCESS GRANTED / DENIED */
+    .lab-card.flash-ok {
+      animation: flashGreen 0.65s ease;
+      border-color: var(--green) !important;
+    }
+
+    .lab-card.flash-err {
+      animation: shakeX 0.4s ease, flashRed 0.6s ease;
+      border-color: var(--red) !important;
+    }
+
+    @keyframes flashGreen {
+      0% { box-shadow: 0 0 0 rgba(0, 255, 102, 0); background: rgba(0, 255, 102, 0.18); }
+      40% { box-shadow: 0 0 42px rgba(0, 255, 102, 0.55); }
+      100% { box-shadow: 0 0 28px rgba(0, 255, 102, 0.18); }
+    }
+
+    @keyframes flashRed {
+      0% { box-shadow: 0 0 0 rgba(255, 49, 85, 0); }
+      40% { box-shadow: 0 0 36px rgba(255, 49, 85, 0.55); }
+      100% { box-shadow: var(--shadow); }
+    }
+
+    /* Boîte Leçon de sécurité & indices progressifs */
+    .hints-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .lesson-box {
+      display: none;
+      margin-top: 6px;
+      padding: 12px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(40, 191, 255, 0.38);
+      background: var(--blue-soft);
+      font-size: 11px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    .lesson-box.show {
+      display: block;
+      animation: popIn 0.28s var(--ease);
+    }
+
+    .lesson-box strong {
+      display: block;
+      color: var(--blue);
+      letter-spacing: 0.1em;
+      font-size: 10px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    /* Email simulé cliquable pour le Lab 5 (Phishing) */
+    .phish-mail {
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      overflow: hidden;
+      font-size: 11px;
+    }
+
+    .phish-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.02);
+      display: grid;
+      gap: 5px;
+    }
+
+    .phish-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: baseline;
+    }
+
+    .phish-label {
+      color: var(--muted);
+      font-size: 10px;
+      min-width: 56px;
+    }
+
+    .phish-target {
+      display: inline;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px dashed transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 11px;
+      text-align: left;
+      transition: background-color 0.18s, border-color 0.18s, color 0.18s;
+      cursor: pointer;
+    }
+
+    .phish-target:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--blue);
+    }
+
+    .phish-target.phish-hit {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .phish-target.phish-safe {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .phish-body {
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .phish-link-look {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+
+    /* Popup MISSION COMPLETE + Certificat Canvas */
+    .cert-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      background: rgba(2, 6, 4, 0.84);
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .cert-modal.open {
+      display: grid;
+      animation: popIn 0.3s var(--ease);
+    }
+
+    .cert-dialog {
+      width: min(760px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      border: 1px solid var(--green);
+      background: var(--panel);
+      padding: 26px;
+      box-shadow: 0 0 60px rgba(0, 255, 102, 0.25);
+    }
+
+    .cert-dialog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .cert-dialog-head h3 {
+      margin: 4px 0 0;
+      font-size: clamp(20px, 4vw, 28px);
+      color: var(--green);
+      letter-spacing: 0.08em;
+    }
+
+    .cert-close {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .cert-close:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .cert-name-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cert-name-row input {
+      flex: 1;
+      min-width: 200px;
+      padding: 11px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .cert-name-row input:focus {
+      border-color: var(--green);
+    }
+
+    #certCanvas {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      display: block;
+      margin-bottom: 16px;
+      background: #050807;
+    }
+
+    .cert-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* Optimisation mobile : pas de backdrop-filter lourd */
+    @media (max-width: 780px) {
+      .topbar {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: var(--bg);
+      }
+
+      .scan-laser,
+      .pointer-glow {
+        display: none;
+      }
+
+      .nav {
+        padding: 10px 14px;
+        gap: 10px;
+      }
+
+      .nav-tools {
+        gap: 7px;
+      }
+
+      .icon-btn,
+      .burger {
+        width: 38px;
+        height: 38px;
+      }
+
+      .lang-btn {
+        padding: 5px 7px;
+        font-size: 10px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1995,7 +2410,7 @@
   <div class="loader" id="loader" role="status" aria-live="polite">
     <div class="loader-box">
       <div class="loader-logo">DRLNX<span>_</span>SECURITY</div>
-      <div class="loader-status">INITIALISATION DU SYSTEME</div>
+      <div class="loader-status" data-i18n="loaderStatus">INITIALISATION DU SYSTÈME</div>
       <div class="loader-track">
         <div class="loader-bar" id="loaderBar"></div>
       </div>
@@ -2003,7 +2418,7 @@
         <span id="loaderStep">Chargement des modules...</span>
         <strong id="loaderPct">0%</strong>
       </div>
-      <button type="button" class="loader-skip" id="skipLoader">PASSER →</button>
+      <button type="button" class="loader-skip" id="skipLoader" data-i18n="loaderSkip">PASSER →</button>
     </div>
   </div>
 
@@ -2030,14 +2445,19 @@
       </a>
 
       <div class="nav-links" id="navLinks">
-        <a href="#akey" class="active">Akèy</a>
-        <a href="#sevis">Sèvis</a>
-        <a href="#labs">Labs</a>
-        <a href="#apropos">A propos</a>
-        <a href="#kontak">Kontak</a>
+        <a href="#akey" class="active" data-i18n="navHome">Accueil</a>
+        <a href="#sevis" data-i18n="navServices">Services</a>
+        <a href="#labs" data-i18n="navLabs">Labs</a>
+        <a href="#apropos" data-i18n="navAbout">À propos</a>
+        <a href="#kontak" data-i18n="navContact">Contact</a>
       </div>
 
       <div class="nav-tools">
+        <div class="lang-switch" role="group" aria-label="Langue FR / HT">
+          <button type="button" class="lang-btn active" id="langFr" data-lang="fr">FR</button>
+          <span class="lang-sep" aria-hidden="true">|</span>
+          <button type="button" class="lang-btn" id="langHt" data-lang="ht">HT</button>
+        </div>
         <button
           type="button"
           class="icon-btn"
@@ -2047,7 +2467,7 @@
         >
           🌙
         </button>
-        <a href="#labs" class="nav-cta">Commencer</a>
+        <a href="#labs" class="nav-cta" data-i18n="navStart">Commencer</a>
         <button
           type="button"
           class="burger"
@@ -2071,17 +2491,17 @@
       <div class="wrap hero-grid">
         <div class="reveal from-left">
           <div class="hero-badges">
-            <span class="badge">🛡️ 100% Légal</span>
-            <span class="badge blue">⚖️ 100% Éthique</span>
-            <span class="badge red">🇭🇹 Haïti &amp; International</span>
+            <span class="badge" data-i18n="badgeLegal">🛡️ 100% Légal</span>
+            <span class="badge blue" data-i18n="badgeEthics">⚖️ 100% Éthique</span>
+            <span class="badge red" data-i18n="badgeHaiti">🇭🇹 Haïti &amp; International</span>
           </div>
 
-          <h1 class="glitch" data-text="DRLNX SECURITY">
-            DRLNX <em>SECURITY</em>
+          <h1 class="glitch" id="heroTitle" data-text="DRLNX SECURITY">
+            <span id="scramblePart1">DRLNX</span> <em id="scramblePart2">SECURITY</em>
           </h1>
 
-          <p class="hero-sub">Apprenez la cybersécurité de manière éthique</p>
-          <p class="hero-desc">
+          <p class="hero-sub" data-i18n="heroSub">Apprenez la cybersécurité de manière éthique</p>
+          <p class="hero-desc" data-i18n="heroDesc">
             Plateforme dédiée au hacking éthique légal, à la défense des systèmes
             numériques et à la formation pratique. Protégez les entreprises, les
             réseaux et les données avec des méthodes reconnues internationalement.
@@ -2094,14 +2514,14 @@
           </div>
 
           <div class="hero-actions">
-            <a href="#sevis" class="btn">⚡ COMMENCER</a>
-            <a href="#labs" class="btn secondary">🧪 VOIR LES LABS</a>
+            <a href="#sevis" class="btn" data-i18n="heroBtnStart">⚡ COMMENCER</a>
+            <a href="#labs" class="btn secondary" data-i18n="heroBtnLabs">🧪 VOIR LES LABS</a>
           </div>
 
           <div class="hero-meta">
-            <span><i class="dot"></i>Plateforme éducative active</span>
-            <span>📍 Croix-des-Bouquets, Haïti</span>
-            <span>🔐 Formation &amp; CTF locaux</span>
+            <span><i class="dot"></i><span data-i18n="heroMeta1">Plateforme éducative active</span></span>
+            <span data-i18n="heroMeta2">📍 Croix-des-Bouquets, Haïti</span>
+            <span data-i18n="heroMeta3">🔐 5 Labs CTF locaux</span>
           </div>
         </div>
 
@@ -2148,10 +2568,10 @@
       <div class="wrap">
         <div class="section-head reveal">
           <div>
-            <span class="eyebrow">Nos expertises</span>
-            <h2>Nos <span>Services</span></h2>
+            <span class="eyebrow" data-i18n="servicesEyebrow">Nos expertises</span>
+            <h2 data-i18n-html="servicesTitle">Nos <span>Services</span></h2>
           </div>
-          <p>
+          <p data-i18n="servicesLead">
             Des solutions complètes et une approche pédagogique claire pour
             identifier les risques, sécuriser vos infrastructures et former vos équipes.
           </p>
@@ -2159,53 +2579,57 @@
 
         <div class="services-grid">
           <article class="card-3d reveal" data-delay="0">
-            <div class="card-num">01 // ANALYSE</div>
+            <div class="spotlight-layer" aria-hidden="true"></div>
+            <div class="card-num" data-i18n="s1Num">01 // ANALYSE</div>
             <div class="card-icon">🎯</div>
-            <h3>Pentest Éthique</h3>
-            <p>
+            <h3 data-i18n="s1Title">Pentest Éthique</h3>
+            <p data-i18n="s1Desc">
               Tests d'intrusion autorisés sur vos applications web et systèmes
               afin de détecter les failles avant qu'elles ne soient exploitées.
             </p>
-            <button type="button" class="card-btn" data-subject="Pentest Éthique">
+            <button type="button" class="card-btn" data-subject="Pentest Éthique" data-i18n="s1Btn">
               Demander ce service →
             </button>
           </article>
 
-          <article class="card-3d reveal" data-delay="80">
-            <div class="card-num">02 // RÉSEAU</div>
+          <article class="card-3d reveal" data-delay="100">
+            <div class="spotlight-layer" aria-hidden="true"></div>
+            <div class="card-num" data-i18n="s2Num">02 // RÉSEAU</div>
             <div class="card-icon">🌐</div>
-            <h3>Sécurité Réseau</h3>
-            <p>
+            <h3 data-i18n="s2Title">Sécurité Réseau</h3>
+            <p data-i18n="s2Desc">
               Audit d'architecture, pare-feu, segmentation Wi-Fi/LAN et
               surveillance active pour bloquer toute tentative d'intrusion.
             </p>
-            <button type="button" class="card-btn" data-subject="Sécurité Réseau">
+            <button type="button" class="card-btn" data-subject="Sécurité Réseau" data-i18n="s2Btn">
               Sécuriser mon réseau →
             </button>
           </article>
 
-          <article class="card-3d reveal" data-delay="160">
-            <div class="card-num">03 // DONNÉES</div>
+          <article class="card-3d reveal" data-delay="200">
+            <div class="spotlight-layer" aria-hidden="true"></div>
+            <div class="card-num" data-i18n="s3Num">03 // DONNÉES</div>
             <div class="card-icon">🔐</div>
-            <h3>Protection des Données</h3>
-            <p>
+            <h3 data-i18n="s3Title">Protection des Données</h3>
+            <p data-i18n="s3Desc">
               Chiffrement, politique de mots de passe forts, sauvegardes
               sécurisées et prévention des fuites d'informations sensibles.
             </p>
-            <button type="button" class="card-btn" data-subject="Protection des Données">
+            <button type="button" class="card-btn" data-subject="Protection des Données" data-i18n="s3Btn">
               Protéger mes données →
             </button>
           </article>
 
-          <article class="card-3d reveal" data-delay="240">
-            <div class="card-num">04 // ACADÉMIE</div>
+          <article class="card-3d reveal" data-delay="300">
+            <div class="spotlight-layer" aria-hidden="true"></div>
+            <div class="card-num" data-i18n="s4Num">04 // ACADÉMIE</div>
             <div class="card-icon">🎓</div>
-            <h3>Formation Complète</h3>
-            <p>
+            <h3 data-i18n="s4Title">Formation Complète</h3>
+            <p data-i18n="s4Desc">
               Parcours progressif du niveau débutant à intermédiaire avec
               exercices guidés, bonnes pratiques et labs CTF réalistes.
             </p>
-            <button type="button" class="card-btn" data-subject="Formation Complète">
+            <button type="button" class="card-btn" data-subject="Formation Complète" data-i18n="s4Btn">
               Voir la formation →
             </button>
           </article>
@@ -2222,78 +2646,91 @@
       <div class="wrap">
         <div class="section-head reveal">
           <div>
-            <span class="eyebrow">Entraînement pratique</span>
-            <h2>Labs / <span>CTF Interactifs</span></h2>
+            <span class="eyebrow" data-i18n="labsEyebrow">Entraînement pratique</span>
+            <h2 data-i18n-html="labsTitle">Labs / <span>CTF Interactifs</span></h2>
           </div>
-          <p>
-            Testez vos connaissances sur trois défis locaux et éthiques.
+          <p data-i18n="labsLead">
+            Testez vos connaissances sur cinq défis locaux et éthiques (500 points au total).
             Les réponses acceptent majuscules comme minuscules.
           </p>
         </div>
 
         <div class="labs-toolbar reveal">
           <div class="score-display">
-            🏆 Score actuel : <strong id="totalScore">0</strong> / 300 points
+            <span data-i18n="scoreLabel">🏆 Score actuel :</span> <strong id="totalScore">0</strong> / 500 pts
           </div>
           <div>
-            Défis validés : <strong id="solvedCount" style="color: var(--blue);">0 / 3</strong>
+            <span data-i18n="solvedLabel">Défis validés :</span> <strong id="solvedCount" style="color: var(--blue);">0 / 5</strong>
           </div>
-          <button
-            type="button"
-            class="hint-btn"
-            id="resetLabsBtn"
-            style="font-size: 11px;"
-          >
-            ↺ Réinitialiser mes scores
-          </button>
+          <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="cert-open-btn" id="openCertBtn" data-i18n="certOpenBtn">
+              🎓 Voir mon certificat
+            </button>
+            <button
+              type="button"
+              class="hint-btn"
+              id="resetLabsBtn"
+              style="font-size: 11px;"
+              data-i18n="resetLabsBtn"
+            >
+              ↺ Réinitialiser mes scores
+            </button>
+          </div>
+          <div class="labs-progress-wrap">
+            <div class="labs-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0" id="labsProgressBar">
+              <div class="labs-progress-fill" id="labsProgressFill"></div>
+            </div>
+          </div>
         </div>
 
         <div class="labs-grid">
           <!-- LAB 1 -->
-          <article class="lab-card reveal" data-lab-id="lab1" data-answer="dragon">
+          <article class="lab-card reveal" data-delay="0" data-lab-id="lab1" data-answer="dragon">
+            <div class="spotlight-layer" aria-hidden="true"></div>
             <div class="lab-top">
               <span>LAB_01 // MOT DE PASSE</span>
-              <span class="diff">DÉBUTANT • +100 PTS</span>
+              <span class="diff" data-i18n="lab1Diff">DÉBUTANT • +100 PTS</span>
             </div>
             <div class="lab-body">
-              <h3>Mot de passe</h3>
-              <p>
+              <h3 data-i18n="lab1Title">Mot de passe</h3>
+              <p data-i18n="lab1Desc">
                 Retrouvez le mot de passe très courant caché dans cet exercice
                 d'audit. Il illustre pourquoi il faut éviter les mots simples.
               </p>
-              <div class="lab-clue">
-                Indice technique : créature mythique qui crache du feu (6 lettres)
+              <div class="lab-clue" data-i18n="lab1Clue">
+                Consigne : mot anglais de 6 lettres très présent dans les dictionnaires d'attaque
               </div>
               <input
                 type="text"
                 class="lab-input"
+                data-i18n-placeholder="lab1Placeholder"
                 placeholder="Entrez votre réponse..."
                 aria-label="Réponse Lab 1 Mot de passe"
               />
-              <button type="button" class="hint-btn" data-toggle-hint="h1">
-                💡 Afficher un indice
+              <button type="button" class="hint-btn progressive-hint-btn" data-lab="lab1">
+                💡 Indice (0/3)
               </button>
-              <div class="hint-box" id="h1">
-                C'est l'un des mots de passe les plus piratés au monde : commence par « d » et finit par « n ».
-              </div>
+              <div class="hints-list" id="hints-lab1"></div>
+              <div class="lesson-box" id="lesson-lab1"></div>
               <div class="lab-actions">
                 <div class="lab-feedback" aria-live="polite"></div>
-                <button type="button" class="btn blue verify-btn">
-                  VERIFIER MA REPONSE
+                <button type="button" class="btn blue verify-btn" data-i18n="verifyBtn">
+                  VÉRIFIER MA RÉPONSE
                 </button>
               </div>
             </div>
           </article>
 
           <!-- LAB 2 -->
-          <article class="lab-card reveal" data-lab-id="lab2" data-answer="V!olet-7_Route#92">
+          <article class="lab-card reveal" data-delay="100" data-lab-id="lab2" data-answer="V!olet-7_Route#92">
+            <div class="spotlight-layer" aria-hidden="true"></div>
             <div class="lab-top">
               <span>LAB_02 // ROBUSTESSE</span>
-              <span class="diff">INTERMÉDIAIRE • +100 PTS</span>
+              <span class="diff" data-i18n="lab2Diff">INTERMÉDIAIRE • +100 PTS</span>
             </div>
             <div class="lab-body">
-              <h3>Mot de passe fort</h3>
-              <p>
+              <h3 data-i18n="lab2Title">Mot de passe fort</h3>
+              <p data-i18n="lab2Desc">
                 Identifiez et recopiez l'exemple le plus résistant aux attaques
                 par force brute parmi ces trois propositions pédagogiques.
               </p>
@@ -2303,37 +2740,38 @@
               <input
                 type="text"
                 class="lab-input"
+                data-i18n-placeholder="lab2Placeholder"
                 placeholder="Recopiez le mot de passe fort..."
                 aria-label="Réponse Lab 2 Mot de passe fort"
               />
-              <button type="button" class="hint-btn" data-toggle-hint="h2">
-                💡 Afficher un indice
+              <button type="button" class="hint-btn progressive-hint-btn" data-lab="lab2">
+                💡 Indice (0/3)
               </button>
-              <div class="hint-box" id="h2">
-                Un bon mot de passe combine longueur élevée, majuscules, minuscules, chiffres et caractères spéciaux.
-              </div>
+              <div class="hints-list" id="hints-lab2"></div>
+              <div class="lesson-box" id="lesson-lab2"></div>
               <div class="lab-actions">
                 <div class="lab-feedback" aria-live="polite"></div>
-                <button type="button" class="btn blue verify-btn">
-                  VERIFIER MA REPONSE
+                <button type="button" class="btn blue verify-btn" data-i18n="verifyBtn">
+                  VÉRIFIER MA RÉPONSE
                 </button>
               </div>
             </div>
           </article>
 
           <!-- LAB 3 -->
-          <article class="lab-card reveal" data-lab-id="lab3" data-answer="192.168.1.1">
+          <article class="lab-card reveal" data-delay="200" data-lab-id="lab3" data-answer="192.168.1.1">
+            <div class="spotlight-layer" aria-hidden="true"></div>
             <div class="lab-top">
-              <span>LAB_03 // RÉSEAU</span>
-              <span class="diff">RÉSEAU • +100 PTS</span>
+              <span>LAB_03 // INFRASTRUCTURE</span>
+              <span class="diff" data-i18n="lab3Diff">RÉSEAU • +100 PTS</span>
             </div>
             <div class="lab-body">
-              <h3>Réseau local</h3>
-              <p>
+              <h3 data-i18n="lab3Title">Réseau local</h3>
+              <p data-i18n="lab3Desc">
                 Quelle est l'adresse IPv4 privée la plus fréquemment utilisée
                 comme passerelle par défaut d'un routeur domestique ?
               </p>
-              <div class="lab-clue">
+              <div class="lab-clue" data-i18n="lab3Clue">
                 Format attendu : XXX.XXX.X.X (réseau privé classe C)
               </div>
               <input
@@ -2342,16 +2780,110 @@
                 placeholder="Ex. 10.0.0.1"
                 aria-label="Réponse Lab 3 Réseau"
               />
-              <button type="button" class="hint-btn" data-toggle-hint="h3">
-                💡 Afficher un indice
+              <button type="button" class="hint-btn progressive-hint-btn" data-lab="lab3">
+                💡 Indice (0/3)
               </button>
-              <div class="hint-box" id="h3">
-                Elle commence par 192.168 et se termine par .1.1.
-              </div>
+              <div class="hints-list" id="hints-lab3"></div>
+              <div class="lesson-box" id="lesson-lab3"></div>
               <div class="lab-actions">
                 <div class="lab-feedback" aria-live="polite"></div>
-                <button type="button" class="btn blue verify-btn">
-                  VERIFIER MA REPONSE
+                <button type="button" class="btn blue verify-btn" data-i18n="verifyBtn">
+                  VÉRIFIER MA RÉPONSE
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- LAB 4 : BASE64 -->
+          <article class="lab-card lab-wide reveal" data-delay="300" data-lab-id="lab4" data-answer="SECURE">
+            <div class="spotlight-layer" aria-hidden="true"></div>
+            <div class="lab-top">
+              <span>LAB_04 // ENCODAGE</span>
+              <span class="diff" data-i18n="lab4Diff">BASE64 • +100 PTS</span>
+            </div>
+            <div class="lab-body">
+              <h3 data-i18n="lab4Title">Décodage Base64</h3>
+              <p data-i18n="lab4Desc">
+                Un analyste a intercepté cette chaîne encodée en Base64 dans un
+                journal de test. Décodez-la pour retrouver le mot-clé caché.
+              </p>
+              <div class="lab-clue" style="letter-spacing: 0.14em; font-weight: 700;">
+                U0VDVVJF
+              </div>
+              <input
+                type="text"
+                class="lab-input"
+                data-i18n-placeholder="lab4Placeholder"
+                placeholder="Entrez le mot décodé..."
+                aria-label="Réponse Lab 4 Base64"
+              />
+              <button type="button" class="hint-btn progressive-hint-btn" data-lab="lab4">
+                💡 Indice (0/3)
+              </button>
+              <div class="hints-list" id="hints-lab4"></div>
+              <div class="lesson-box" id="lesson-lab4"></div>
+              <div class="lab-actions">
+                <div class="lab-feedback" aria-live="polite"></div>
+                <button type="button" class="btn blue verify-btn" data-i18n="verifyBtn">
+                  VÉRIFIER MA RÉPONSE
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- LAB 5 : PHISHING INTERACTIF -->
+          <article class="lab-card lab-wide reveal" data-delay="400" data-lab-id="lab5" data-type="phishing">
+            <div class="spotlight-layer" aria-hidden="true"></div>
+            <div class="lab-top">
+              <span>LAB_05 // SOCIAL ENGINEERING</span>
+              <span class="diff" data-i18n="lab5Diff">PHISHING • +100 PTS</span>
+            </div>
+            <div class="lab-body">
+              <h3 data-i18n="lab5Title">Repérer un email de phishing</h3>
+              <p data-i18n="lab5Desc">
+                Cliquez sur l'élément le plus suspect dans ce faux email d'alerte
+                pour démasquer la tentative d'hameçonnage.
+              </p>
+
+              <div class="phish-mail" role="group" aria-label="Simulation d'email suspect">
+                <div class="phish-header">
+                  <div class="phish-row">
+                    <span class="phish-label" data-i18n="phishFrom">De :</span>
+                    <button type="button" class="phish-target" data-phish="suspect" data-part="sender">
+                      support@drlnx-secuirty-alert.xyz
+                    </button>
+                  </div>
+                  <div class="phish-row">
+                    <span class="phish-label" data-i18n="phishSubj">Objet :</span>
+                    <button type="button" class="phish-target" data-phish="safe" data-part="subject" data-i18n="phishSubjectText">
+                      Mise à jour de sécurité de votre compte
+                    </button>
+                  </div>
+                </div>
+                <div class="phish-body">
+                  <button type="button" class="phish-target" data-phish="safe" data-part="greeting" data-i18n="phishGreeting">
+                    Bonjour cher utilisateur,
+                  </button>
+                  <button type="button" class="phish-target" data-phish="suspect" data-part="urgency" data-i18n="phishUrgency">
+                    Votre compte sera suspendu définitivement dans 2 heures si vous ne confirmez pas vos identifiants immédiatement.
+                  </button>
+                  <div>
+                    <button type="button" class="phish-target phish-link-look" data-phish="suspect" data-part="link">
+                      http://connexion-rapide-verify.tk/login
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="hint-btn progressive-hint-btn" data-lab="lab5">
+                💡 Indice (0/3)
+              </button>
+              <div class="hints-list" id="hints-lab5"></div>
+              <div class="lesson-box" id="lesson-lab5"></div>
+              <div class="lab-actions">
+                <div class="lab-feedback" aria-live="polite"></div>
+                <button type="button" class="btn blue verify-btn" id="lab5StatusBtn" data-i18n="lab5Btn">
+                  CLIQUEZ SUR L'ÉLÉMENT SUSPECT
                 </button>
               </div>
             </div>
@@ -2368,28 +2900,28 @@
     <section class="stats-band" id="stats" aria-label="Statistiques DRLNX SECURITY">
       <div class="wrap">
         <div class="stats-grid">
-          <div class="stat-card reveal zoom">
+          <div class="stat-card reveal zoom" data-delay="0">
             <div class="stat-emoji">👨‍💻</div>
-            <div class="stat-value" data-target="1200" data-suffix="+">0+</div>
-            <div class="stat-label">Étudiants</div>
+            <div class="stat-value" data-target="120" data-suffix="+">0+</div>
+            <div class="stat-label" data-i18n="statStudents">Étudiants formés</div>
           </div>
 
-          <div class="stat-card reveal zoom">
+          <div class="stat-card reveal zoom" data-delay="100">
             <div class="stat-emoji">🧪</div>
-            <div class="stat-value" data-target="50" data-suffix="+">0+</div>
-            <div class="stat-label">Labs</div>
+            <div class="stat-value" data-target="5" data-suffix="">0</div>
+            <div class="stat-label" data-i18n="statLabs">Labs interactifs</div>
           </div>
 
-          <div class="stat-card reveal zoom">
+          <div class="stat-card reveal zoom" data-delay="200">
             <div class="stat-emoji">🛡️</div>
-            <div class="stat-value" data-target="99" data-suffix="%">0%</div>
-            <div class="stat-label">Sécurité</div>
+            <div class="stat-value" data-target="100" data-suffix="%">0%</div>
+            <div class="stat-label" data-i18n="statEthics">Éthique et Légal</div>
           </div>
 
-          <div class="stat-card reveal zoom">
+          <div class="stat-card reveal zoom" data-delay="300">
             <div class="stat-emoji">⚡</div>
             <div class="stat-value" data-static="24/7">24/7</div>
-            <div class="stat-label">Support</div>
+            <div class="stat-label" data-i18n="statSupport">Support</div>
           </div>
         </div>
       </div>
@@ -2403,15 +2935,15 @@
     <section class="section" id="apropos">
       <div class="wrap about-grid">
         <div class="about-copy reveal from-left">
-          <span class="eyebrow">À propos de DRLNX</span>
-          <h2>Le hacking éthique au service de la <span>protection.</span></h2>
-          <p>
+          <span class="eyebrow" data-i18n="aboutEyebrow">À propos de DRLNX</span>
+          <h2 data-i18n-html="aboutTitle">Le hacking éthique au service de la <span>protection.</span></h2>
+          <p data-i18n="aboutP1">
             Le hacking éthique légal consiste à tester la sécurité d'un site,
             d'une application ou d'un réseau avec l'autorisation écrite de son
             propriétaire. L'objectif est unique : découvrir les vulnérabilités
             avant les attaquants malveillants et aider à les corriger.
           </p>
-          <p>
+          <p data-i18n-html="aboutP2">
             <strong>Pourquoi nous sommes différents :</strong> nous combinons la
             rigueur technique des standards internationaux de cybersécurité avec
             une pédagogie accessible, concrète et ancrée en Haïti. Chaque notion
@@ -2419,14 +2951,14 @@
             compétents et responsables.
           </p>
 
-          <div class="ethics-rule">
+          <div class="ethics-rule" data-i18n-html="aboutRule">
             <strong>⚖️ RÈGLE FONDAMENTALE :</strong> Ne testez jamais un système,
             un compte ou un réseau sans autorisation explicite. Tout apprentissage
             sur DRLNX SECURITY se fait dans un cadre strictement légal et défensif.
           </div>
 
-          <div class="haiti-note">
-            🇭🇹 Fierement basé à Croix-des-Bouquets, Haïti — ouvert au monde.
+          <div class="haiti-note" data-i18n="aboutHaiti">
+            🇭🇹 Fièrement basé à Croix-des-Bouquets, Haïti — ouvert au monde.
           </div>
         </div>
 
@@ -2434,8 +2966,8 @@
           <article class="adv-card">
             <div class="adv-icon">🧠</div>
             <div>
-              <h3>Pédagogie 100% pratique</h3>
-              <p>
+              <h3 data-i18n="adv1Title">Pédagogie 100% pratique</h3>
+              <p data-i18n="adv1Desc">
                 Fini la théorie abstraite : chaque concept est immédiatement
                 appliqué à travers des scénarios concrets, des réflexes métier
                 et des mini-labs sécurisés.
@@ -2446,8 +2978,8 @@
           <article class="adv-card">
             <div class="adv-icon">📜</div>
             <div>
-              <h3>Approche légale &amp; transparente</h3>
-              <p>
+              <h3 data-i18n="adv2Title">Approche légale &amp; transparente</h3>
+              <p data-i18n="adv2Desc">
                 Chaque audit et chaque formation respecte une charte éthique
                 stricte : consentement clair, confidentialité totale et rapports
                 orientés solutions.
@@ -2458,8 +2990,8 @@
           <article class="adv-card">
             <div class="adv-icon">🚀</div>
             <div>
-              <h3>Accompagnement de proximité</h3>
-              <p>
+              <h3 data-i18n="adv3Title">Accompagnement de proximité</h3>
+              <p data-i18n="adv3Desc">
                 Que vous soyez étudiant, entrepreneur ou administrateur réseau,
                 nous vous aidons à bâtir une défense numérique durable adaptée
                 à vos réalités.
@@ -2479,53 +3011,61 @@
       <div class="wrap">
         <div class="contact-box reveal">
           <div class="contact-info">
-            <span class="eyebrow">Contactez-nous</span>
-            <h2>Construisons ensemble un web <span>plus sûr.</span></h2>
-            <p>
+            <span class="eyebrow" data-i18n="contactEyebrow">Contactez-nous</span>
+            <h2 data-i18n-html="contactTitle">Construisons ensemble un web <span>plus sûr.</span></h2>
+            <p data-i18n="contactLead">
               Une question sur nos formations, un besoin d'audit ou une idée de
               collaboration ? Envoyez-nous un message, notre équipe vous répondra
               rapidement.
             </p>
 
             <div class="contact-items">
-              <a href="mailto:contact@drlnx-security.ht" class="contact-item">
-                <span class="ico">📧</span>
+              <div class="contact-item">
+                <span class="ico">💬</span>
                 <div>
-                  <small>Email</small>
-                  <strong>contact@drlnx-security.ht</strong>
+                  <small data-i18n="contactChannelLabel">Canal direct</small>
+                  <strong data-i18n="contactChannelValue">Contact via formulaire ou WhatsApp</strong>
                 </div>
-              </a>
+              </div>
               <div class="contact-item">
                 <span class="ico">📍</span>
                 <div>
-                  <small>Localisation</small>
+                  <small data-i18n="contactLocLabel">Localisation</small>
                   <strong>Croix-des-Bouquets, Haïti</strong>
                 </div>
               </div>
               <div class="contact-item">
                 <span class="ico">🛡️</span>
                 <div>
-                  <small>Engagement</small>
-                  <strong>100% Hacking Éthique &amp; Légal</strong>
+                  <small data-i18n="contactCommitLabel">Engagement</small>
+                  <strong data-i18n="contactCommitValue">100% Hacking Éthique &amp; Légal</strong>
                 </div>
               </div>
             </div>
           </div>
 
-          <form class="contact-form" id="contactForm" novalidate>
+          <!-- Remplacez URL_FORMSPREE par votre identifiant Formspree (ex: xabcdefg) -->
+          <form
+            class="contact-form"
+            id="contactForm"
+            action="https://formspree.io/f/URL_FORMSPREE"
+            method="POST"
+            novalidate
+          >
             <div class="field">
-              <label for="contactName">Nom</label>
+              <label for="contactName" data-i18n="labelName">Nom</label>
               <input
                 type="text"
                 id="contactName"
                 name="name"
+                data-i18n-placeholder="phName"
                 placeholder="Votre nom complet"
                 required
               />
             </div>
 
             <div class="field">
-              <label for="contactEmail">Email</label>
+              <label for="contactEmail" data-i18n="labelEmail">Email</label>
               <input
                 type="email"
                 id="contactEmail"
@@ -2536,10 +3076,11 @@
             </div>
 
             <div class="field">
-              <label for="contactMessage">Message</label>
+              <label for="contactMessage" data-i18n="labelMessage">Message</label>
               <textarea
                 id="contactMessage"
                 name="message"
+                data-i18n-placeholder="phMessage"
                 placeholder="Décrivez votre demande ou votre question..."
                 required
               ></textarea>
@@ -2547,7 +3088,7 @@
 
             <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
 
-            <button type="submit" class="btn">
+            <button type="submit" class="btn" id="contactSubmitBtn" data-i18n="sendBtn">
               📨 ENVOYER
             </button>
           </form>
@@ -2561,18 +3102,52 @@
        ============================================================ -->
   <footer>
     <div class="wrap footer-inner">
-      <div class="footer-copy">
+      <div class="footer-copy" data-i18n-html="footerCopy">
         © 2026 <strong>DRLNX SECURITY</strong> - Hacking Éthique Seulement
       </div>
 
-      <div class="footer-links" aria-label="Réseaux sociaux">
-        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">📸 Instagram</a>
-        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">🎵 TikTok</a>
-        <a href="https://github.com/" target="_blank" rel="noopener noreferrer">💻 GitHub</a>
-        <a href="https://wa.me/50900000000" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+      <div class="footer-links" aria-label="Liens officiels">
+        <a href="https://github.com/evilglicht-ui" target="_blank" rel="noopener noreferrer">💻 GitHub</a>
+        <a href="https://wa.me/" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
       </div>
     </div>
   </footer>
+
+  <!-- Popup MISSION COMPLETE + Générateur de Certificat Canvas -->
+  <div class="cert-modal" id="certModal" role="dialog" aria-modal="true" aria-labelledby="certTitle">
+    <div class="cert-dialog">
+      <div class="cert-dialog-head">
+        <div>
+          <span class="eyebrow">500 / 500 PTS</span>
+          <h3 id="certTitle" data-i18n="certModalTitle">MISSION COMPLETE</h3>
+        </div>
+        <button type="button" class="cert-close" id="closeCertBtn" aria-label="Fermer">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 14px;" data-i18n="certModalDesc">
+        Félicitations ! Vous avez réussi les 5 labs CTF. Entrez votre nom complet pour générer votre certificat.
+      </p>
+      <div class="cert-name-row">
+        <input
+          type="text"
+          id="certNameInput"
+          maxlength="42"
+          data-i18n-placeholder="certNamePh"
+          placeholder="Votre nom complet..."
+          aria-label="Nom pour le certificat"
+        />
+        <button type="button" class="btn secondary" id="refreshCertBtn" data-i18n="certPreviewBtn">
+          Aperçu
+        </button>
+      </div>
+      <canvas id="certCanvas" width="1200" height="760" aria-label="Certificat Junior Ethical Hacker DRLNX 2026"></canvas>
+      <div class="cert-actions">
+        <button type="button" class="btn secondary" id="closeCertBtn2" data-i18n="certCloseBtn">Fermer</button>
+        <button type="button" class="btn" id="downloadCertBtn" data-i18n="certDownloadBtn">
+          TÉLÉCHARGER MON CERTIFICAT
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast de notification & Bouton retour en haut -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2581,7 +3156,7 @@
   <script>
     /* ============================================================
        DRLNX SECURITY — SCRIPT PRINCIPAL (100% AUTONOME)
-       Toutes les interactions, animations et persistances locales
+       Toutes les interactions, i18n FR/HT, 5 labs, certificat & Formspree
        ============================================================ */
     (() => {
       "use strict";
@@ -2589,6 +3164,423 @@
       const $ = (sel, root = document) => root.querySelector(sel);
       const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ---------- DICTIONNAIRE FR / HT ---------- */
+      const I18N = {
+        fr: {
+          loaderStatus: "INITIALISATION DU SYSTÈME",
+          loaderSkip: "PASSER →",
+          navHome: "Accueil",
+          navServices: "Services",
+          navLabs: "Labs",
+          navAbout: "À propos",
+          navContact: "Contact",
+          navStart: "Commencer",
+          badgeLegal: "🛡️ 100% Légal",
+          badgeEthics: "⚖️ 100% Éthique",
+          badgeHaiti: "🇭🇹 Haïti & International",
+          heroSub: "Apprenez la cybersécurité de manière éthique",
+          heroDesc:
+            "Plateforme dédiée au hacking éthique légal, à la défense des systèmes numériques et à la formation pratique. Protégez les entreprises, les réseaux et les données avec des méthodes reconnues internationalement.",
+          heroBtnStart: "⚡ COMMENCER",
+          heroBtnLabs: "🧪 VOIR LES LABS",
+          heroMeta1: "Plateforme éducative active",
+          heroMeta2: "📍 Croix-des-Bouquets, Haïti",
+          heroMeta3: "🔐 5 Labs CTF locaux",
+          servicesEyebrow: "Nos expertises",
+          servicesTitle: "Nos <span>Services</span>",
+          servicesLead:
+            "Des solutions complètes et une approche pédagogique claire pour identifier les risques, sécuriser vos infrastructures et former vos équipes.",
+          s1Num: "01 // ANALYSE",
+          s1Title: "Pentest Éthique",
+          s1Desc:
+            "Tests d'intrusion autorisés sur vos applications web et systèmes afin de détecter les failles avant qu'elles ne soient exploitées.",
+          s1Btn: "Demander ce service →",
+          s2Num: "02 // RÉSEAU",
+          s2Title: "Sécurité Réseau",
+          s2Desc:
+            "Audit d'architecture, pare-feu, segmentation Wi-Fi/LAN et surveillance active pour bloquer toute tentative d'intrusion.",
+          s2Btn: "Sécuriser mon réseau →",
+          s3Num: "03 // DONNÉES",
+          s3Title: "Protection des Données",
+          s3Desc:
+            "Chiffrement, politique de mots de passe forts, sauvegardes sécurisées et prévention des fuites d'informations sensibles.",
+          s3Btn: "Protéger mes données →",
+          s4Num: "04 // ACADÉMIE",
+          s4Title: "Formation Complète",
+          s4Desc:
+            "Parcours progressif du niveau débutant à intermédiaire avec exercices guidés, bonnes pratiques et labs CTF réalistes.",
+          s4Btn: "Voir la formation →",
+          labsEyebrow: "Entraînement pratique",
+          labsTitle: "Labs / <span>CTF Interactifs</span>",
+          labsLead:
+            "Testez vos connaissances sur cinq défis locaux et éthiques (500 points au total). Les réponses acceptent majuscules comme minuscules.",
+          scoreLabel: "🏆 Score actuel :",
+          solvedLabel: "Défis validés :",
+          certOpenBtn: "🎓 Voir mon certificat",
+          resetLabsBtn: "↺ Réinitialiser mes scores",
+          verifyBtn: "VÉRIFIER MA RÉPONSE",
+          hintLabel: "💡 Indice",
+          hintsDone: "💡 Tous les indices affichés",
+          lessonHeading: "LEÇON DE SÉCURITÉ",
+          lab1Diff: "DÉBUTANT • +100 PTS",
+          lab1Title: "Mot de passe",
+          lab1Desc:
+            "Retrouvez le mot de passe très courant caché dans cet exercice d'audit. Il illustre pourquoi il faut éviter les mots simples.",
+          lab1Clue:
+            "Consigne : mot anglais de 6 lettres très présent dans les dictionnaires d'attaque",
+          lab1Placeholder: "Entrez votre réponse...",
+          lab2Diff: "INTERMÉDIAIRE • +100 PTS",
+          lab2Title: "Mot de passe fort",
+          lab2Desc:
+            "Identifiez et recopiez l'exemple le plus résistant aux attaques par force brute parmi ces trois propositions pédagogiques.",
+          lab2Placeholder: "Recopiez le mot de passe fort...",
+          lab3Diff: "RÉSEAU • +100 PTS",
+          lab3Title: "Réseau local",
+          lab3Desc:
+            "Quelle est l'adresse IPv4 privée la plus fréquemment utilisée comme passerelle par défaut d'un routeur domestique ?",
+          lab3Clue: "Format attendu : XXX.XXX.X.X (réseau privé classe C)",
+          lab4Diff: "BASE64 • +100 PTS",
+          lab4Title: "Décodage Base64",
+          lab4Desc:
+            "Un analyste a intercepté cette chaîne encodée en Base64 dans un journal de test. Décodez-la pour retrouver le mot-clé caché.",
+          lab4Placeholder: "Entrez le mot décodé...",
+          lab5Diff: "PHISHING • +100 PTS",
+          lab5Title: "Repérer un email de phishing",
+          lab5Desc:
+            "Cliquez sur l'élément le plus suspect dans ce faux email d'alerte pour démasquer la tentative d'hameçonnage.",
+          phishFrom: "De :",
+          phishSubj: "Objet :",
+          phishSubjectText: "Mise à jour de sécurité de votre compte",
+          phishGreeting: "Bonjour cher utilisateur,",
+          phishUrgency:
+            "Votre compte sera suspendu définitivement dans 2 heures si vous ne confirmez pas vos identifiants immédiatement.",
+          lab5Btn: "CLIQUEZ SUR L'ÉLÉMENT SUSPECT",
+          statStudents: "Étudiants formés",
+          statLabs: "Labs interactifs",
+          statEthics: "Éthique et Légal",
+          statSupport: "Support",
+          aboutEyebrow: "À propos de DRLNX",
+          aboutTitle: "Le hacking éthique au service de la <span>protection.</span>",
+          aboutP1:
+            "Le hacking éthique légal consiste à tester la sécurité d'un site, d'une application ou d'un réseau avec l'autorisation écrite de son propriétaire. L'objectif est unique : découvrir les vulnérabilités avant les attaquants malveillants et aider à les corriger.",
+          aboutP2:
+            "<strong>Pourquoi nous sommes différents :</strong> nous combinons la rigueur technique des standards internationaux de cybersécurité avec une pédagogie accessible, concrète et ancrée en Haïti. Chaque notion est expliquée simplement pour transformer les curieux en défenseurs compétents et responsables.",
+          aboutRule:
+            "<strong>⚖️ RÈGLE FONDAMENTALE :</strong> Ne testez jamais un système, un compte ou un réseau sans autorisation explicite. Tout apprentissage sur DRLNX SECURITY se fait dans un cadre strictement légal et défensif.",
+          aboutHaiti: "🇭🇹 Fièrement basé à Croix-des-Bouquets, Haïti — ouvert au monde.",
+          adv1Title: "Pédagogie 100% pratique",
+          adv1Desc:
+            "Fini la théorie abstraite : chaque concept est immédiatement appliqué à travers des scénarios concrets, des réflexes métier et des mini-labs sécurisés.",
+          adv2Title: "Approche légale & transparente",
+          adv2Desc:
+            "Chaque audit et chaque formation respecte une charte éthique stricte : consentement clair, confidentialité totale et rapports orientés solutions.",
+          adv3Title: "Accompagnement de proximité",
+          adv3Desc:
+            "Que vous soyez étudiant, entrepreneur ou administrateur réseau, nous vous aidons à bâtir une défense numérique durable adaptée à vos réalités.",
+          contactEyebrow: "Contactez-nous",
+          contactTitle: "Construisons ensemble un web <span>plus sûr.</span>",
+          contactLead:
+            "Une question sur nos formations, un besoin d'audit ou une idée de collaboration ? Envoyez-nous un message, notre équipe vous répondra rapidement.",
+          contactChannelLabel: "Canal direct",
+          contactChannelValue: "Contact via formulaire ou WhatsApp",
+          contactLocLabel: "Localisation",
+          contactCommitLabel: "Engagement",
+          contactCommitValue: "100% Hacking Éthique & Légal",
+          labelName: "Nom",
+          labelEmail: "Email",
+          labelMessage: "Message",
+          phName: "Votre nom complet",
+          phMessage: "Décrivez votre demande ou votre question...",
+          sendBtn: "📨 ENVOYER",
+          footerCopy: "© 2026 <strong>DRLNX SECURITY</strong> - Hacking Éthique Seulement",
+          certModalTitle: "MISSION COMPLETE",
+          certModalDesc:
+            "Félicitations ! Vous avez réussi les 5 labs CTF. Entrez votre nom complet pour générer votre certificat.",
+          certNamePh: "Votre nom complet...",
+          certPreviewBtn: "Aperçu",
+          certCloseBtn: "Fermer",
+          certDownloadBtn: "TÉLÉCHARGER MON CERTIFICAT",
+          accessGranted: "ACCESS GRANTED · +100 pts",
+          accessDenied: "ACCESS DENIED · Réessayez",
+          phishSafeMsg: "Cet élément semble banal. Examinez l'expéditeur, l'urgence et le lien.",
+          formOk: "[OK] Message transmis",
+          formFillAll: "Veuillez remplir tous les champs.",
+          formBadEmail: "Veuillez entrer une adresse email valide.",
+          formErr: "Erreur réseau lors de l'envoi. Réessayez plus tard.",
+          resetToast: "Scores des labs réinitialisés.",
+          servicePrefix: "Bonjour DRLNX SECURITY, je souhaite en savoir plus sur : ",
+          phrases: [
+            "Comprendre les menaces. Renforcer les défenses.",
+            "Hacking éthique 100% légal et responsable.",
+            "Entraînez-vous sur nos 5 labs CTF interactifs.",
+            "Fièrement propulsé depuis Croix-des-Bouquets, Haïti.",
+          ],
+          termPlaceholder: "Tapez help, labs, contact ou clear...",
+          termHelp: "Commandes : help, whoami, mission, labs, contact, date, clear",
+          termLabs: "5 défis disponibles (500 pts max) — +100 pts par lab réussi.",
+          termContact: "Contact via formulaire ou WhatsApp • Croix-des-Bouquets, Haïti",
+        },
+        ht: {
+          loaderStatus: "INISYALIZASYON SISTÈM NAN",
+          loaderSkip: "PASE →",
+          navHome: "Akèy",
+          navServices: "Sèvis",
+          navLabs: "Labs",
+          navAbout: "Sou nou",
+          navContact: "Kontak",
+          navStart: "Kòmanse",
+          badgeLegal: "🛡️ 100% Legal",
+          badgeEthics: "⚖️ 100% Etik",
+          badgeHaiti: "🇭🇹 Ayiti & Entènasyonal",
+          heroSub: "Aprann sibèsekirite nan fason etik ak legal",
+          heroDesc:
+            "Platfòm dedye a hacking etik legal, defans sistèm nimerik ak fòmasyon pratik. Pwoteje biznis, rezo ak done ou yo ak metòd rekonèt entènasyonalman.",
+          heroBtnStart: "⚡ KÒMANSE",
+          heroBtnLabs: "🧪 WÈ LABS YO",
+          heroMeta1: "Platfòm edikatif aktif",
+          heroMeta2: "📍 Croix-des-Bouquets, Ayiti",
+          heroMeta3: "🔐 5 Labs CTF lokal",
+          servicesEyebrow: "Ekspètiz nou",
+          servicesTitle: "<span>Sèvis</span> Nou yo",
+          servicesLead:
+            "Solisyon konplè ak yon apwòch pedagojik klè pou idantifye risk yo, sekirize enfrastrikti ou yo epi fòme ekip ou.",
+          s1Num: "01 // ANALIZ",
+          s1Title: "Pentest Etik",
+          s1Desc:
+            "Tès entrizion otorize sou aplikasyon web ak sistèm ou yo pou detekte fay anvan entènatè malveyan pwofite yo.",
+          s1Btn: "Mande sèvis sa a →",
+          s2Num: "02 // REZO",
+          s2Title: "Sekirite Rezo",
+          s2Desc:
+            "Odit achitekti, pare-fe, segmantasyon Wi-Fi/LAN ak siveyans aktif pou bloke tout tantativ entrizion.",
+          s2Btn: "Sekirize rezo mwen →",
+          s3Num: "03 // DONE",
+          s3Title: "Pwoteksyon Done",
+          s3Desc:
+            "Chifreman, politik modpas solid, sovgad sekirize ak prevansyon kont flit enfòmasyon sansib.",
+          s3Btn: "Pwoteje done mwen →",
+          s4Num: "04 // AKADEMI",
+          s4Title: "Fòmasyon Konplè",
+          s4Desc:
+            "Pakou pwogresif soti nan nivo debutan rive entèmedyè ak egzèsis gide, bon pratik ak labs CTF reyèl.",
+          s4Btn: "Wè fòmasyon an →",
+          labsEyebrow: "Antrènman pratik",
+          labsTitle: "Labs / <span>CTF Entèraktif</span>",
+          labsLead:
+            "Teste konesans ou sou senk defi lokal ak etik (500 pwen total). Repons yo aksepte majiskil kou miniskil.",
+          scoreLabel: "🏆 Skò aktyèl :",
+          solvedLabel: "Defi valide :",
+          certOpenBtn: "🎓 Wè sètifika mwen",
+          resetLabsBtn: "↺ Rekòmanse skò mwen",
+          verifyBtn: "VERIFYE REPONS MWEN",
+          hintLabel: "💡 Endis",
+          hintsDone: "💡 Tout endis yo parèt",
+          lessonHeading: "LESON SEKIRITE",
+          lab1Diff: "DEBUTAN • +100 PTS",
+          lab1Title: "Modpas",
+          lab1Desc:
+            "Jwenn modpas trè kouran ki kache nan egzèsis odit sa a. Li montre poukisa li danjere pou itilize mo senp.",
+          lab1Clue: "Enstriksyon : mo anglè 6 lèt ki parèt souvan nan lis atak yo",
+          lab1Placeholder: "Antre repons ou...",
+          lab2Diff: "ENTÈMEDYÈ • +100 PTS",
+          lab2Title: "Modpas solid",
+          lab2Desc:
+            "Idantifye epi rekopye egzanp ki pi rezistan kont atak fòs brit nan twa pwopozisyon sa yo.",
+          lab2Placeholder: "Rekopye modpas solid la...",
+          lab3Diff: "REZO • +100 PTS",
+          lab3Title: "Rezo lokal",
+          lab3Desc:
+            "Ki adrès IPv4 prive yo pi souvan itilize kòm paserèl pa defo sou yon woutè lakay ?",
+          lab3Clue: "Fòma : XXX.XXX.X.X (rezo prive klas C)",
+          lab4Diff: "BASE64 • +100 PTS",
+          lab4Title: "Dekodaj Base64",
+          lab4Desc:
+            "Yon analis entèsepte chenn Base64 sa a nan yon jounal tès. Dekode l pou jwenn mo kle ki kache a.",
+          lab4Placeholder: "Antre mo dekode a...",
+          lab5Diff: "PHISHING • +100 PTS",
+          lab5Title: "Repere yon imèl phishing",
+          lab5Desc:
+            "Klike sou eleman ki pi sispèk nan fo imèl alèt sa a pou dekouvri tantativ pirataj la.",
+          phishFrom: "De :",
+          phishSubj: "Sijè :",
+          phishSubjectText: "Mizajou sekirite pou kont ou",
+          phishGreeting: "Bonjou chè itilizatè,",
+          phishUrgency:
+            "Kont ou ap sispann definitivman nan 2 èdtan si ou pa konfime idantifyan ou touswit.",
+          lab5Btn: "KLIKE SOU ELEMAN SISPÈK LA",
+          statStudents: "Etidyan fòme",
+          statLabs: "Labs entèraktif",
+          statEthics: "Etik ak Legal",
+          statSupport: "Sipò",
+          aboutEyebrow: "Sou DRLNX",
+          aboutTitle: "Hacking etik pou <span>pwoteksyon.</span>",
+          aboutP1:
+            "Hacking etik legal se teste sekirite yon sit, yon aplikasyon oswa yon rezo ak otorizasyon ekri pwopriyetè a. Objektif la se jwenn fay yo anvan atakan malveyan epi ede korije yo.",
+          aboutP2:
+            "<strong>Poukisa nou diferan :</strong> nou marye rigè teknik estanda entènasyonal yo ak yon pedagoji klè, pratik ki baze an Ayiti. Nou eksplike chak konsèp senp pou fòme defansè konpetan ak responsab.",
+          aboutRule:
+            "<strong>⚖️ RÈG FONDAMANTAL :</strong> Pa janm teste yon sistèm, yon kont oswa yon rezo san otorizasyon klè. Tout aprantisaj sou DRLNX SECURITY fèt nan kad legal ak defansif.",
+          aboutHaiti: "🇭🇹 Ak fyète nan Croix-des-Bouquets, Ayiti — ouvè pou lemonn.",
+          adv1Title: "Pedagoji 100% pratik",
+          adv1Desc:
+            "Pa gen teyori vid : nou aplike chak konsèp dirèkteman ak senaryo reyèl, bon reflèks ak mini-labs sekirize.",
+          adv2Title: "Apwòch legal & transparan",
+          adv2Desc:
+            "Chak odit ak fòmasyon respekte yon chat etik solid : konsantman klè, konfidansyalite total ak rapò solisyon.",
+          adv3Title: "Akonpayman pwòch",
+          adv3Desc:
+            "Kit ou se etidyan, antreprenè oswa administratè rezo, nou ede w bati yon defans nimerik dirab ki adapte ak reyalite ou.",
+          contactEyebrow: "Kontakte nou",
+          contactTitle: "Ann bati yon web ki <span>pi sekirize.</span>",
+          contactLead:
+            "Ou gen yon kesyon sou fòmasyon nou yo, yon bezwen odit oswa yon kolaborasyon ? Voye yon mesaj ba nou.",
+          contactChannelLabel: "Kanal dirèk",
+          contactChannelValue: "Kontak pa fòm oswa WhatsApp",
+          contactLocLabel: "Lokalizasyon",
+          contactCommitLabel: "Angajman",
+          contactCommitValue: "100% Hacking Etik & Legal",
+          labelName: "Non",
+          labelEmail: "Imèl",
+          labelMessage: "Mesaj",
+          phName: "Non konplè ou",
+          phMessage: "Eksplike demann oswa kesyon ou...",
+          sendBtn: "📨 VOYE",
+          footerCopy: "© 2026 <strong>DRLNX SECURITY</strong> - Hacking Etik Sèlman",
+          certModalTitle: "MISSION COMPLETE",
+          certModalDesc:
+            "Felisitasyon ! Ou reyisi tout 5 labs CTF yo. Antre non konplè ou pou jenere sètifika ou.",
+          certNamePh: "Non konplè ou...",
+          certPreviewBtn: "Apèsi",
+          certCloseBtn: "Fèmen",
+          certDownloadBtn: "TELECHAJE SÈTIFIKA MWEN",
+          accessGranted: "ACCESS GRANTED · +100 pts",
+          accessDenied: "ACCESS DENIED · Eseye ankò",
+          phishSafeMsg: "Eleman sa a parèt nòmal. Gade imèl ekspeditè a, ijans lan ak lyen an.",
+          formOk: "[OK] Message transmis",
+          formFillAll: "Tanpri ranpli tout chan yo.",
+          formBadEmail: "Tanpri antre yon adrès imèl ki valid.",
+          formErr: "Erè pandan voye a. Eseye ankò pita.",
+          resetToast: "Skò labs yo rekòmanse.",
+          servicePrefix: "Bonjou DRLNX SECURITY, mwen ta renmen konnen plis sou : ",
+          phrases: [
+            "Konprann menas yo. Ranfòse defans yo.",
+            "Hacking etik 100% legal ak responsab.",
+            "Antrene w sou 5 labs CTF entèraktif nou yo.",
+            "Ak fyète depi Croix-des-Bouquets, Ayiti.",
+          ],
+          termPlaceholder: "Tape help, labs, contact oswa clear...",
+          termHelp: "Kòmand : help, whoami, mission, labs, contact, date, clear",
+          termLabs: "5 defi disponib (500 pts max) — +100 pts pou chak lab.",
+          termContact: "Kontak pa fòm oswa WhatsApp • Croix-des-Bouquets, Ayiti",
+        },
+      };
+
+      /* Indices progressifs (3 niveaux sans jamais donner la réponse brute) + Leçons de sécurité */
+      const LAB_CONTENT = {
+        lab1: {
+          hints: {
+            fr: [
+              "Indice 1 : C'est un mot très célèbre issu de la fantasy, souvent utilisé comme premier test dans les attaques par dictionnaire.",
+              "Indice 2 : Pensez à une créature légendaire ailée que l'on retrouve dans les contes médiévaux (6 lettres).",
+              "Indice 3 : Le mot commence par « d » et comporte les voyelles « a » puis « o » dans cet ordre.",
+            ],
+            ht: [
+              "Endis 1 : Se yon mo trè selèb nan istwa fantasy, ki nan premye lis atak pa diksyonè.",
+              "Endis 2 : Panse ak yon bèt lejandè ki gen zèl epi ki crache dife (6 lèt).",
+              "Endis 3 : Mo a kòmanse ak « d » epi li gen vwayèl « a » ak « o » nan lòd sa a.",
+            ],
+          },
+          lesson: {
+            fr: "Les mots courants sont testés en quelques millisecondes par les outils de force brute. Utilisez toujours une phrase secrète longue ou un gestionnaire de mots de passe et activez la double authentification (2FA).",
+            ht: "Zouti fòs brit ka teste mo kouran an kèk milisegond. Toujou itilize yon fraz sekrè ki long oswa yon jesyonè modpas epi aktive 2FA.",
+          },
+        },
+        lab2: {
+          hints: {
+            fr: [
+              "Indice 1 : Écartez immédiatement les suites de chiffres ou les mots incluant un nom et une année.",
+              "Indice 2 : Comparez la longueur totale et la variété des symboles présents dans chaque proposition.",
+              "Indice 3 : Le bon choix mêle majuscules, minuscules, chiffres et quatre types de ponctuation (!, -, _, #).",
+            ],
+            ht: [
+              "Endis 1 : Retire touswit chif senp yo oswa mo ki gen yon non ak yon ane.",
+              "Endis 2 : Konpare longè total ak divèsite senbòl ki nan chak opsyon.",
+              "Endis 3 : Bon chwa a melanje majiskil, miniskil, chif ak senbòl espesyal (!, -, _, #).",
+            ],
+          },
+          lesson: {
+            fr: "Un mot de passe court ou prévisible cède très vite. Pour se protéger : visez 14+ caractères aléatoires, un mot de passe unique par compte et un coffre-fort chiffré (Bitwarden, KeePass…).",
+            ht: "Yon modpas kout oswa fasil pou devine tonbe vit. Vize 14+ karaktè melanje, yon modpas diferan pou chak kont epi yon kòfrefò chifre.",
+          },
+        },
+        lab3: {
+          hints: {
+            fr: [
+              "Indice 1 : Cette adresse appartient aux plages privées définies par la RFC 1918 pour les réseaux domestiques.",
+              "Indice 2 : Les deux premiers nombres forment le bloc classique des réseaux locaux de classe C.",
+              "Indice 3 : Elle commence par 192.168 et se termine par deux petits chiffres identiques séparés par un point.",
+            ],
+            ht: [
+              "Endis 1 : Adrès sa a fè pati seri prive RFC 1918 pou rezo lakay.",
+              "Endis 2 : De premye nimewo yo fòme blòk klasik rezo lokal klas C.",
+              "Endis 3 : Li kòmanse ak 192.168 epi li fini ak de ti chif idantik separe pa yon pwen.",
+            ],
+          },
+          lesson: {
+            fr: "Laisser les identifiants par défaut sur la passerelle de votre routeur expose tout le réseau local. Changez le mot de passe admin, mettez à jour le firmware et activez WPA2/WPA3.",
+            ht: "Kite modpas pa defo sou woutè a mete tout rezo lakay ou an danje. Chanje modpas admin nan, mete firmwè a ajou epi aktive WPA2/WPA3.",
+          },
+        },
+        lab4: {
+          hints: {
+            fr: [
+              "Indice 1 : Le Base64 n'est pas du chiffrement : n'importe quel outil standard peut inverser cette chaîne.",
+              "Indice 2 : En console navigateur, la fonction native JavaScript atob('...') décode instantanément du Base64.",
+              "Indice 3 : Le résultat est un mot anglais de 6 lettres lié à la protection et à la cybersécurité (commence par « S »).",
+            ],
+            ht: [
+              "Endis 1 : Base64 pa yon chifreman : nenpòt zouti estanda ka dekode l.",
+              "Endis 2 : Nan konsòl navigatè a, fonksyon JavaScript atob('...') ka dekode Base64 touswit.",
+              "Endis 3 : Rezilta a se yon mo anglè 6 lèt ki gen rapò ak sekirite (kòmanse ak « S »).",
+            ],
+          },
+          lesson: {
+            fr: "Ne confondez jamais encodage (Base64) et chiffrement (AES/TLS). Stocker des clés ou mots de passe en Base64 n'apporte aucune sécurité : toute personne qui lit la chaîne peut la décoder immédiatement.",
+            ht: "Pa janm konfonn ankodaj (Base64) ak chifreman (AES/TLS). Mete modpas nan Base64 pa bay okenn sekirite ditou.",
+          },
+        },
+        lab5: {
+          hints: {
+            fr: [
+              "Indice 1 : Regardez attentivement l'identité réelle de la personne qui écrit, pas seulement le titre.",
+              "Indice 2 : Les attaquants utilisent souvent des fautes subtiles dans le nom de domaine et un ton alarmiste.",
+              "Indice 3 : Vérifiez l'orthographe de « secuirty » dans l'expéditeur, la menace de 2 heures et le lien non chiffré (http://).",
+            ],
+            ht: [
+              "Endis 1 : Gade byen vrè idantite moun ki voye imèl la, pa sèlman tit la.",
+              "Endis 2 : Atakan yo souvan mete ti erè nan non domèn nan ak yon ton ijans pou fè w panike.",
+              "Endis 3 : Verifye fòt « secuirty » nan imèl ekspeditè a, menas 2 èdtan an ak lyen ki pa chifre (http://).",
+            ],
+          },
+          lesson: {
+            fr: "Le phishing joue sur la peur et l'urgence pour voler vos accès. Vérifiez toujours le domaine exact de l'expéditeur, passez la souris sur le lien avant de cliquer et connectez-vous via le site officiel.",
+            ht: "Phishing sèvi ak laperèz ak ijans pou vòlè aksè ou. Toujou verifye domèn ekspeditè a, pase souri sou lyen an anvan w klike epi ale sou sit ofisyèl la dirèkteman.",
+          },
+        },
+      };
+
+      /* ---------- GESTION LANGUE FR / HT ---------- */
+      const LANG_KEY = "drlnx_lang";
+      let currentLang = "fr";
+      try {
+        const storedLang = window.localStorage.getItem(LANG_KEY);
+        if (storedLang === "fr" || storedLang === "ht") currentLang = storedLang;
+      } catch {
+        currentLang = "fr";
+      }
+
+      const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.fr[key] || key;
 
       /* ---------- 1. TOAST NOTIFICATION ---------- */
       let toastTimer = null;
@@ -2602,42 +3594,97 @@
         toastTimer = window.setTimeout(() => el.classList.remove("show"), 3200);
       };
 
-      /* ---------- 2. ÉCRAN DE CHARGEMENT (0 À 100%) ---------- */
+      /* ---------- 2. ÉCRAN DE CHARGEMENT (<= 1.5s, 1x PAR SESSION) ---------- */
       const loader = $("#loader");
       const loaderBar = $("#loaderBar");
       const loaderPct = $("#loaderPct");
       const loaderStep = $("#loaderStep");
       const skipLoader = $("#skipLoader");
+      const BOOT_SESSION_KEY = "drlnx_boot_seen";
 
-      const bootSteps = [
-        "Initialisation du noyau...",
-        "Vérification de la charte éthique...",
-        "Activation des labs CTF locaux...",
-        "Système prêt.",
-      ];
+      let bootSeen = false;
+      try {
+        bootSeen = window.sessionStorage.getItem(BOOT_SESSION_KEY) === "1";
+      } catch {
+        bootSeen = false;
+      }
 
-      let pct = 0;
-      let bootDone = false;
-      const finishBoot = () => {
-        if (bootDone) return;
-        bootDone = true;
-        window.clearInterval(bootInterval);
-        loaderBar.style.width = "100%";
-        loaderPct.textContent = "100%";
-        loaderStep.textContent = "Système prêt.";
-        window.setTimeout(() => loader.classList.add("done"), 220);
+      /* Effet Decrypt / Text Scramble sur le titre DRLNX SECURITY */
+      const runTextScramble = () => {
+        const p1 = $("#scramblePart1");
+        const p2 = $("#scramblePart2");
+        if (!p1 || !p2) return;
+        if (reducedMotion) {
+          p1.textContent = "DRLNX";
+          p2.textContent = "SECURITY";
+          return;
+        }
+        const charset = "#01X";
+        const animatePart = (el, target, delayMs) => {
+          window.setTimeout(() => {
+            let iter = 0;
+            const interval = window.setInterval(() => {
+              el.textContent = target
+                .split("")
+                .map((ch, idx) =>
+                  idx < iter ? ch : charset[Math.floor(Math.random() * charset.length)]
+                )
+                .join("");
+              iter += 0.38;
+              if (iter >= target.length) {
+                el.textContent = target;
+                window.clearInterval(interval);
+              }
+            }, 34);
+          }, delayMs);
+        };
+        animatePart(p1, "DRLNX", 0);
+        animatePart(p2, "SECURITY", 160);
       };
 
-      const bootInterval = window.setInterval(() => {
-        pct = Math.min(100, pct + (reducedMotion ? 50 : Math.floor(Math.random() * 9) + 5));
-        loaderBar.style.width = pct + "%";
-        loaderPct.textContent = pct + "%";
-        const idx = Math.min(bootSteps.length - 1, Math.floor((pct / 100) * bootSteps.length));
-        loaderStep.textContent = bootSteps[idx];
-        if (pct >= 100) finishBoot();
-      }, 65);
+      if (bootSeen) {
+        loader.classList.add("done");
+        runTextScramble();
+      } else {
+        let bootDone = false;
+        const startTime = performance.now();
+        const maxDuration = 1250; // <= 1.5s garanti avec la transition
 
-      skipLoader.addEventListener("click", finishBoot);
+        const finishBoot = () => {
+          if (bootDone) return;
+          bootDone = true;
+          try {
+            window.sessionStorage.setItem(BOOT_SESSION_KEY, "1");
+          } catch {
+            // Stockage indisponible
+          }
+          loaderBar.style.width = "100%";
+          loaderPct.textContent = "100%";
+          loaderStep.textContent = currentLang === "ht" ? "Sistèm prè." : "Système prêt.";
+          window.setTimeout(() => {
+            loader.classList.add("done");
+            runTextScramble();
+          }, 150);
+        };
+
+        const stepBoot = (now) => {
+          if (bootDone) return;
+          const progress = Math.min(1, (now - startTime) / maxDuration);
+          const pctVal = Math.round(progress * 100);
+          loaderBar.style.width = pctVal + "%";
+          loaderPct.textContent = pctVal + "%";
+          const steps =
+            currentLang === "ht"
+              ? ["Inisyalizasyon...", "Chat etik OK...", "Labs prè."]
+              : ["Initialisation...", "Charte éthique OK...", "Système prêt."];
+          loaderStep.textContent = steps[Math.min(steps.length - 1, Math.floor(progress * steps.length))];
+          if (progress >= 1) finishBoot();
+          else window.requestAnimationFrame(stepBoot);
+        };
+
+        window.requestAnimationFrame(stepBoot);
+        skipLoader.addEventListener("click", finishBoot);
+      }
 
       /* ---------- 3. PLUIE MATRIX (CANVAS) ---------- */
       const matrixCanvas = $("#matrixCanvas");
@@ -2659,7 +3706,7 @@
         let lastMatrix = 0;
         const drawMatrix = (now) => {
           window.requestAnimationFrame(drawMatrix);
-          if (now - lastMatrix < 48) return;
+          if (now - lastMatrix < 52) return;
           lastMatrix = now;
           const isLight = document.body.classList.contains("light");
           mCtx.fillStyle = isLight ? "rgba(238, 247, 242, 0.14)" : "rgba(5, 8, 7, 0.085)";
@@ -2684,13 +3731,13 @@
       const resizeParticles = () => {
         pw = pCanvas.width = window.innerWidth;
         ph = pCanvas.height = window.innerHeight;
-        const count = Math.min(48, Math.floor((pw * ph) / 30000));
+        const count = window.innerWidth < 780 ? 18 : Math.min(42, Math.floor((pw * ph) / 34000));
         particles = Array.from({ length: count }, () => ({
           x: Math.random() * pw,
           y: Math.random() * ph,
-          r: Math.random() * 2 + 0.8,
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: (Math.random() - 0.5) * 0.35,
+          r: Math.random() * 1.9 + 0.8,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: (Math.random() - 0.5) * 0.3,
           c: Math.random() > 0.4 ? "#00ff66" : "#28bfff",
         }));
       };
@@ -2701,7 +3748,7 @@
         const drawParticles = () => {
           pCtx.clearRect(0, 0, pw, ph);
           const isLight = document.body.classList.contains("light");
-          pCtx.globalAlpha = isLight ? 0.25 : 0.45;
+          pCtx.globalAlpha = isLight ? 0.22 : 0.42;
           for (const p of particles) {
             p.x += p.vx;
             p.y += p.vy;
@@ -2723,55 +3770,62 @@
       const glow = $("#pointerGlow");
       const cyberGrid = $("#cyberGrid");
       window.addEventListener("pointermove", (e) => {
-        glow.style.left = e.clientX + "px";
-        glow.style.top = e.clientY + "px";
+        if (window.innerWidth > 780) {
+          glow.style.left = e.clientX + "px";
+          glow.style.top = e.clientY + "px";
+        }
         if (!reducedMotion && window.innerWidth > 900) {
-          const px = (e.clientX / window.innerWidth - 0.5) * -18;
-          const py = (e.clientY / window.innerHeight - 0.5) * -18;
+          const px = (e.clientX / window.innerWidth - 0.5) * -16;
+          const py = (e.clientY / window.innerHeight - 0.5) * -16;
           cyberGrid.style.transform = `translate3d(${px}px, ${py}px, 0)`;
         }
       });
 
-      /* ---------- 6. TEXTE AUTO-TAPÉ DANS LE HERO (CHANGE TOUTES LES 3s) ---------- */
+      /* ---------- 6. TEXTE AUTO-TAPÉ DANS LE HERO ---------- */
       const heroTyped = $("#heroTyped");
-      const phrases = [
-        "Comprendre les menaces. Renforcer les défenses.",
-        "Hacking éthique 100% légal et responsable.",
-        "Entraînez-vous sur nos labs CTF interactifs.",
-        "Fièrement propulsé depuis Croix-des-Bouquets, Haïti.",
-      ];
       let pIndex = 0;
       let cIndex = 0;
       let deleting = false;
+      let heroTypeTimer = null;
 
       const tickHeroType = () => {
-        const current = phrases[pIndex];
+        const list = I18N[currentLang].phrases;
+        const current = list[pIndex % list.length];
         heroTyped.textContent = current.slice(0, cIndex);
         if (!deleting && cIndex < current.length) {
           cIndex++;
-          window.setTimeout(tickHeroType, 45);
+          heroTypeTimer = window.setTimeout(tickHeroType, 42);
         } else if (!deleting) {
           deleting = true;
-          window.setTimeout(tickHeroType, 3000);
+          heroTypeTimer = window.setTimeout(tickHeroType, 2800);
         } else if (cIndex > 0) {
           cIndex--;
-          window.setTimeout(tickHeroType, 22);
+          heroTypeTimer = window.setTimeout(tickHeroType, 20);
         } else {
           deleting = false;
-          pIndex = (pIndex + 1) % phrases.length;
-          window.setTimeout(tickHeroType, 280);
+          pIndex = (pIndex + 1) % list.length;
+          heroTypeTimer = window.setTimeout(tickHeroType, 240);
         }
       };
-      if (reducedMotion) {
-        heroTyped.textContent = phrases[0];
-      } else {
-        tickHeroType();
-      }
 
-      /* ---------- 7. TERMINAL VIVANT + INTERACTIF ---------- */
+      const restartHeroTyped = () => {
+        window.clearTimeout(heroTypeTimer);
+        if (reducedMotion) {
+          heroTyped.textContent = I18N[currentLang].phrases[0];
+          return;
+        }
+        pIndex = 0;
+        cIndex = 0;
+        deleting = false;
+        tickHeroType();
+      };
+      restartHeroTyped();
+
+      /* ---------- 7. TERMINAL AUTOMATIQUE EN BOUCLE + INTERACTIF ---------- */
       const termBody = $("#termBody");
       const termForm = $("#termForm");
       const termInput = $("#termInput");
+      let userUsedTerminal = false;
 
       const appendTerm = (html) => {
         const div = document.createElement("div");
@@ -2779,26 +3833,54 @@
         div.innerHTML = html;
         termBody.appendChild(div);
         termBody.scrollTop = termBody.scrollHeight;
+        return div;
       };
 
-      const autoScript = [
-        '<span class="term-prompt">guest@drlnx:~$</span> whoami',
-        '<span class="term-out">ethical_security_learner</span>',
-        '<span class="term-prompt">guest@drlnx:~$</span> status --ethics',
-        '<span class="term-out">[OK] Mode légal actif • Autorisation requise</span>',
-        '<span class="term-prompt">guest@drlnx:~$</span> ls /labs',
-        '<span class="term-out">lab_01_password  lab_02_strength  lab_03_network</span>',
-        '<span class="term-prompt">guest@drlnx:~$</span> echo "Bienvenue chez DRLNX SECURITY 🇭🇹"',
-        '<span class="term-out">Bienvenue chez DRLNX SECURITY 🇭🇹</span>',
+      const loopSequences = [
+        { cmd: "whoami", out: "drlnx_ethical_learner" },
+        { cmd: "nmap -sV localhost", out: "PORT 443/tcp open https · TLS 1.3" },
+        { cmd: "status --check", out: "status: secured ✓ (100% legal mode)" },
       ];
 
-      let autoIdx = 0;
-      const runAutoTerm = () => {
-        if (autoIdx >= autoScript.length) return;
-        appendTerm(autoScript[autoIdx++]);
-        window.setTimeout(runAutoTerm, reducedMotion ? 20 : 620);
+      let loopIdx = 0;
+      const runTerminalLoop = () => {
+        if (userUsedTerminal) return;
+        const item = loopSequences[loopIdx % loopSequences.length];
+        if (loopIdx > 0 && loopIdx % loopSequences.length === 0) {
+          termBody.innerHTML = "";
+        }
+        const lineEl = appendTerm('<span class="term-prompt">drlnx@security:~$</span> <span class="cmd-live"></span><span class="cursor" style="height:12px;width:6px;"></span>');
+        const cmdSpan = lineEl.querySelector(".cmd-live");
+        const cursorSpan = lineEl.querySelector(".cursor");
+
+        if (reducedMotion) {
+          cmdSpan.textContent = item.cmd;
+          cursorSpan.remove();
+          appendTerm(`<span class="term-out">${item.out}</span>`);
+          return;
+        }
+
+        let i = 0;
+        const typer = window.setInterval(() => {
+          if (userUsedTerminal) {
+            window.clearInterval(typer);
+            cursorSpan.remove();
+            return;
+          }
+          cmdSpan.textContent = item.cmd.slice(0, ++i);
+          if (i >= item.cmd.length) {
+            window.clearInterval(typer);
+            cursorSpan.remove();
+            window.setTimeout(() => {
+              if (userUsedTerminal) return;
+              appendTerm(`<span class="term-out">${item.out}</span>`);
+              loopIdx++;
+              window.setTimeout(runTerminalLoop, 1400);
+            }, 220);
+          }
+        }, 48);
       };
-      window.setTimeout(runAutoTerm, 450);
+      window.setTimeout(runTerminalLoop, 300);
 
       const safeEscape = (str) =>
         str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -2807,26 +3889,28 @@
         e.preventDefault();
         const raw = termInput.value.trim();
         if (!raw) return;
+        userUsedTerminal = true;
         const cmd = raw.toLowerCase();
-        appendTerm(`<span class="term-prompt">guest@drlnx:~$</span> ${safeEscape(raw)}`);
+        appendTerm(`<span class="term-prompt">drlnx@security:~$</span> ${safeEscape(raw)}`);
 
         if (cmd === "clear") {
           termBody.innerHTML = "";
         } else if (cmd === "help") {
-          appendTerm('<span class="term-out">Commandes : help, whoami, mission, labs, contact, date, clear</span>');
+          appendTerm(`<span class="term-out">${t("termHelp")}</span>`);
         } else if (cmd === "whoami") {
           appendTerm('<span class="term-out">ethical_security_learner @ DRLNX</span>');
         } else if (cmd === "mission") {
           appendTerm('<span class="term-out">Apprendre · Prévenir · Protéger (100% légal &amp; éthique)</span>');
         } else if (cmd === "labs") {
-          appendTerm('<span class="term-out">3 défis disponibles ci-dessous — +100 pts par lab réussi.</span>');
+          appendTerm(`<span class="term-out">${t("termLabs")}</span>`);
           $("#labs").scrollIntoView({ behavior: "smooth" });
         } else if (cmd === "contact") {
-          appendTerm('<span class="term-out">contact@drlnx-security.ht • Croix-des-Bouquets, Haïti</span>');
+          appendTerm(`<span class="term-out">${t("termContact")}</span>`);
+          $("#kontak").scrollIntoView({ behavior: "smooth" });
         } else if (cmd === "date") {
-          appendTerm(`<span class="term-out">${new Date().toLocaleString("fr-FR")}</span>`);
+          appendTerm(`<span class="term-out">${new Date().toLocaleString(currentLang === "ht" ? "fr-HT" : "fr-FR")}</span>`);
         } else {
-          appendTerm(`<span class="term-warn">Commande inconnue : ${safeEscape(raw)} (tapez help)</span>`);
+          appendTerm(`<span class="term-warn">Commande inconnue : ${safeEscape(raw)} (help)</span>`);
         }
         termInput.value = "";
       });
@@ -2877,7 +3961,7 @@
         });
       });
 
-      /* ---------- 10. BARRE DE SCROLL, HEADER SHADOW & BOUTON ↑ ---------- */
+      /* ---------- 10. BARRE DE SCROLL, HEADER & BOUTON ↑ ---------- */
       const scrollProgress = $("#scrollProgress");
       const backTop = $("#backTop");
       const topbar = $("#topbar");
@@ -2906,7 +3990,7 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
-      /* ---------- 11. REVEAL AU SCROLL ---------- */
+      /* ---------- 11. REVEAL AU SCROLL (DÉCALAGE 100ms PAR CARTE) ---------- */
       const revealEls = $$(".reveal");
       const revealObserver = new IntersectionObserver(
         (entries) => {
@@ -2917,21 +4001,30 @@
             revealObserver.unobserve(entry.target);
           });
         },
-        { threshold: 0.12 }
+        { threshold: 0.1 }
       );
       revealEls.forEach((el) => revealObserver.observe(el));
 
-      /* ---------- 12. CARTES SERVICES 3D TILT + PRÉ-REMPLISSAGE CONTACT ---------- */
-      $$(".card-3d").forEach((card) => {
+      /* ---------- 12. SPOTLIGHT ÉMERAUDE + TILT 3D CARTES ---------- */
+      $$(".card-3d, .lab-card").forEach((card) => {
         card.addEventListener("pointermove", (e) => {
-          if (window.innerWidth < 800 || reducedMotion) return;
+          if (reducedMotion) return;
           const r = card.getBoundingClientRect();
-          const x = (e.clientX - r.left) / r.width - 0.5;
-          const y = (e.clientY - r.top) / r.height - 0.5;
-          card.style.transform = `perspective(900px) rotateX(${-y * 10}deg) rotateY(${x * 10}deg) translateY(-8px)`;
+          const lx = e.clientX - r.left;
+          const ly = e.clientY - r.top;
+          card.style.setProperty("--spot-x", lx + "px");
+          card.style.setProperty("--spot-y", ly + "px");
+          card.style.setProperty("--spot-op", "1");
+
+          if (card.classList.contains("card-3d") && window.innerWidth >= 820) {
+            const x = lx / r.width - 0.5;
+            const y = ly / r.height - 0.5;
+            card.style.transform = `perspective(900px) rotateX(${-y * 9}deg) rotateY(${x * 9}deg) translateY(-7px)`;
+          }
         });
         card.addEventListener("pointerleave", () => {
-          card.style.transform = "";
+          card.style.setProperty("--spot-op", "0");
+          if (card.classList.contains("card-3d")) card.style.transform = "";
         });
       });
 
@@ -2940,26 +4033,26 @@
           const subject = btn.dataset.subject || "Cybersécurité";
           const msgField = $("#contactMessage");
           if (msgField) {
-            msgField.value = `Bonjour DRLNX SECURITY, je souhaite en savoir plus sur : ${subject}.`;
+            msgField.value = `${t("servicePrefix")}${subject}.`;
           }
           $("#kontak").scrollIntoView({ behavior: "smooth" });
           window.setTimeout(() => msgField?.focus(), 600);
-          showToast(`Demande préparée : ${subject}`);
+          showToast(subject);
         });
       });
 
-      /* ---------- 13. EFFET CONFETTI LORS D'UN LAB RÉUSSI ---------- */
+      /* ---------- 13. CONFETTI ---------- */
       const spawnConfetti = (originEl) => {
         if (reducedMotion) return;
         const r = originEl.getBoundingClientRect();
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
         const colors = ["#00ff66", "#28bfff", "#ff3155", "#e6fff1"];
-        for (let i = 0; i < 18; i++) {
+        for (let i = 0; i < 20; i++) {
           const bit = document.createElement("span");
           bit.className = "confetti-bit";
-          const angle = (Math.PI * 2 * i) / 18 + Math.random() * 0.3;
-          const dist = 55 + Math.random() * 90;
+          const angle = (Math.PI * 2 * i) / 20 + Math.random() * 0.3;
+          const dist = 55 + Math.random() * 95;
           bit.style.left = cx + "px";
           bit.style.top = cy + "px";
           bit.style.background = colors[i % colors.length];
@@ -2970,77 +4063,174 @@
         }
       };
 
-      /* ---------- 14. LABS / CTF INTERACTIFS (SAUVEGARDE LOCALE) ---------- */
-      const LABS_KEY = "drlnx_ctf_solved_v1";
+      /* ---------- 14. 5 LABS / CTF (SCORE /500, INDICES 1-3, LEÇONS, PHISHING, CERTIFICAT) ---------- */
+      const LABS_KEY = "drlnx_ctf_solved_v2";
+      const LEGACY_KEY = "drlnx_ctf_solved_v1";
+      const TOTAL_LABS = 5;
+      const MAX_SCORE = TOTAL_LABS * 100;
       let solvedLabs = new Set();
-
-      const updateScoreUI = () => {
-        const count = solvedLabs.size;
-        $("#totalScore").textContent = String(count * 100);
-        $("#solvedCount").textContent = `${count} / 3`;
-      };
-
-      const markCardSolved = (card) => {
-        card.classList.add("completed");
-        const btn = $(".verify-btn", card);
-        const fb = $(".lab-feedback", card);
-        btn.classList.add("solved");
-        btn.textContent = "✓ BRAVO +100 points";
-        fb.className = "lab-feedback ok";
-        fb.textContent = "BRAVO +100 points";
-      };
+      let displayedScore = 0;
+      const hintStep = { lab1: 0, lab2: 0, lab3: 0, lab4: 0, lab5: 0 };
 
       try {
-        const saved = JSON.parse(window.localStorage.getItem(LABS_KEY) || "[]");
-        if (Array.isArray(saved)) {
-          saved.forEach((id) => solvedLabs.add(id));
-        }
+        const v2 = JSON.parse(window.localStorage.getItem(LABS_KEY) || "null");
+        const v1 = JSON.parse(window.localStorage.getItem(LEGACY_KEY) || "[]");
+        const source = Array.isArray(v2) ? v2 : Array.isArray(v1) ? v1 : [];
+        source.forEach((id) => {
+          if (LAB_CONTENT[id]) solvedLabs.add(id);
+        });
       } catch {
         solvedLabs = new Set();
       }
 
+      const persistLabs = () => {
+        try {
+          window.localStorage.setItem(LABS_KEY, JSON.stringify([...solvedLabs]));
+        } catch {
+          // Stockage indisponible
+        }
+      };
+
+      const animateScoreTo = (target) => {
+        const el = $("#totalScore");
+        if (reducedMotion || displayedScore === target) {
+          displayedScore = target;
+          el.textContent = String(target);
+          return;
+        }
+        const from = displayedScore;
+        const start = performance.now();
+        const dur = 480;
+        const tick = (now) => {
+          const p = Math.min(1, (now - start) / dur);
+          const val = Math.round(from + (target - from) * (1 - Math.pow(1 - p, 3)));
+          el.textContent = String(val);
+          if (p < 1) window.requestAnimationFrame(tick);
+          else displayedScore = target;
+        };
+        window.requestAnimationFrame(tick);
+      };
+
+      const showLesson = (labId) => {
+        const box = $("#lesson-" + labId);
+        if (!box || !LAB_CONTENT[labId]) return;
+        box.innerHTML = `<strong>📘 ${t("lessonHeading")}</strong>${LAB_CONTENT[labId].lesson[currentLang]}`;
+        box.classList.add("show");
+      };
+
+      const renderHintsForLab = (labId) => {
+        const list = $("#hints-" + labId);
+        const btn = $(`.progressive-hint-btn[data-lab="${labId}"]`);
+        if (!list || !btn || !LAB_CONTENT[labId]) return;
+        const count = hintStep[labId] || 0;
+        list.innerHTML = "";
+        for (let i = 0; i < count; i++) {
+          const div = document.createElement("div");
+          div.className = "hint-box show";
+          div.textContent = LAB_CONTENT[labId].hints[currentLang][i];
+          list.appendChild(div);
+        }
+        btn.textContent = count >= 3 ? t("hintsDone") : `${t("hintLabel")} (${count}/3)`;
+      };
+
+      $$(".progressive-hint-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const labId = btn.dataset.lab;
+          if (!labId || !LAB_CONTENT[labId]) return;
+          if ((hintStep[labId] || 0) < 3) {
+            hintStep[labId] = (hintStep[labId] || 0) + 1;
+            renderHintsForLab(labId);
+          }
+        });
+      });
+
+      const updateScoreUI = (openModalIfComplete = false) => {
+        const count = solvedLabs.size;
+        const score = count * 100;
+        animateScoreTo(score);
+        $("#solvedCount").textContent = `${count} / ${TOTAL_LABS}`;
+        const pct = Math.min(100, (score / MAX_SCORE) * 100);
+        $("#labsProgressFill").style.width = pct + "%";
+        $("#labsProgressBar").setAttribute("aria-valuenow", String(score));
+        $("#openCertBtn").classList.toggle("show", count === TOTAL_LABS);
+        if (openModalIfComplete && count === TOTAL_LABS) {
+          window.setTimeout(openCertModal, 550);
+        }
+      };
+
+      const markCardSolved = (card, animate = false) => {
+        const id = card.dataset.labId;
+        card.classList.add("completed");
+        const btn = $(".verify-btn", card);
+        const fb = $(".lab-feedback", card);
+        btn.classList.add("solved");
+        btn.textContent = "✓ ACCESS GRANTED (+100 pts)";
+        fb.className = "lab-feedback ok";
+        fb.textContent = t("accessGranted");
+        showLesson(id);
+        if (animate) {
+          card.classList.remove("flash-ok");
+          void card.offsetWidth;
+          card.classList.add("flash-ok");
+        }
+      };
+
+      const markCardFailed = (card, customMsg) => {
+        const id = card.dataset.labId;
+        const fb = $(".lab-feedback", card);
+        fb.className = "lab-feedback err";
+        fb.textContent = customMsg || t("accessDenied");
+        showLesson(id);
+        card.classList.remove("flash-err");
+        void card.offsetWidth;
+        card.classList.add("flash-err");
+      };
+
       $$(".lab-card").forEach((card) => {
         const id = card.dataset.labId;
+        if (solvedLabs.has(id)) {
+          markCardSolved(card, false);
+        }
+
+        if (card.dataset.type === "phishing") {
+          $$(".phish-target", card).forEach((target) => {
+            target.addEventListener("click", () => {
+              if (target.dataset.phish === "suspect") {
+                target.classList.add("phish-hit");
+                const firstTime = !solvedLabs.has(id);
+                solvedLabs.add(id);
+                persistLabs();
+                markCardSolved(card, true);
+                updateScoreUI(firstTime);
+                if (firstTime) spawnConfetti(target);
+                showToast(t("accessGranted"));
+              } else {
+                target.classList.add("phish-safe");
+                markCardFailed(card, t("phishSafeMsg"));
+                showToast(t("accessDenied"), true);
+              }
+            });
+          });
+          return;
+        }
+
         const expected = (card.dataset.answer || "").toUpperCase();
         const input = $(".lab-input", card);
         const btn = $(".verify-btn", card);
-        const fb = $(".lab-feedback", card);
-
-        if (solvedLabs.has(id)) {
-          markCardSolved(card);
-        }
 
         const verify = () => {
           const val = input.value.trim().toUpperCase();
-          if (!val) {
-            fb.className = "lab-feedback err";
-            fb.textContent = "Réessaie";
-            card.classList.remove("shake");
-            void card.offsetWidth;
-            card.classList.add("shake");
-            return;
-          }
-
-          if (val === expected) {
+          if (val && val === expected) {
             const firstTime = !solvedLabs.has(id);
             solvedLabs.add(id);
-            try {
-              window.localStorage.setItem(LABS_KEY, JSON.stringify([...solvedLabs]));
-            } catch {
-              // Ignorer si stockage bloqué
-            }
-            markCardSolved(card);
-            updateScoreUI();
+            persistLabs();
+            markCardSolved(card, true);
+            updateScoreUI(firstTime);
             if (firstTime) spawnConfetti(btn);
-            showToast("BRAVO +100 points !");
+            showToast(t("accessGranted"));
           } else {
-            fb.className = "lab-feedback err";
-            fb.textContent = "Réessaie";
-            btn.classList.remove("solved");
-            card.classList.remove("shake");
-            void card.offsetWidth;
-            card.classList.add("shake");
-            showToast("Réessaie !", true);
+            markCardFailed(card);
+            showToast(t("accessDenied"), true);
           }
         };
 
@@ -3053,39 +4243,223 @@
         });
       });
 
-      $$("[data-toggle-hint]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const box = $("#" + btn.dataset.toggleHint);
-          if (!box) return;
-          const shown = box.classList.toggle("show");
-          btn.textContent = shown ? "🙈 Masquer l'indice" : "💡 Afficher un indice";
-        });
+      /* ---------- GÉNÉRATEUR DE CERTIFICAT VIA <canvas> ---------- */
+      const certModal = $("#certModal");
+      const certCanvas = $("#certCanvas");
+      const certCtx = certCanvas.getContext("2d");
+      const certNameInput = $("#certNameInput");
+
+      const drawCertificate = () => {
+        const name = (certNameInput.value.trim() || "ETHICAL HACKER").toUpperCase();
+        const w = certCanvas.width;
+        const h = certCanvas.height;
+
+        // Fond noir néon
+        certCtx.fillStyle = "#050807";
+        certCtx.fillRect(0, 0, w, h);
+
+        // Grille subtile
+        certCtx.strokeStyle = "rgba(0, 255, 102, 0.08)";
+        certCtx.lineWidth = 1;
+        for (let x = 0; x < w; x += 48) {
+          certCtx.beginPath();
+          certCtx.moveTo(x, 0);
+          certCtx.lineTo(x, h);
+          certCtx.stroke();
+        }
+        for (let y = 0; y < h; y += 48) {
+          certCtx.beginPath();
+          certCtx.moveTo(0, y);
+          certCtx.lineTo(w, y);
+          certCtx.stroke();
+        }
+
+        // Halo central
+        const grad = certCtx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, 460);
+        grad.addColorStop(0, "rgba(0, 255, 102, 0.14)");
+        grad.addColorStop(1, "rgba(5, 8, 7, 0)");
+        certCtx.fillStyle = grad;
+        certCtx.fillRect(0, 0, w, h);
+
+        // Double bordure
+        certCtx.strokeStyle = "#00ff66";
+        certCtx.lineWidth = 4;
+        certCtx.strokeRect(34, 34, w - 68, h - 68);
+        certCtx.strokeStyle = "rgba(40, 191, 255, 0.55)";
+        certCtx.lineWidth = 1.5;
+        certCtx.strokeRect(50, 50, w - 100, h - 100);
+
+        certCtx.textAlign = "center";
+
+        certCtx.fillStyle = "#28bfff";
+        certCtx.font = "bold 20px monospace";
+        certCtx.fillText("DRLNX SECURITY  •  CROIX-DES-BOUQUETS, HAÏTI", w / 2, 130);
+
+        certCtx.fillStyle = "#00ff66";
+        certCtx.font = "bold 52px monospace";
+        certCtx.fillText("MISSION COMPLETE", w / 2, 215);
+
+        certCtx.fillStyle = "#84aa99";
+        certCtx.font = "22px monospace";
+        certCtx.fillText(
+          currentLang === "ht"
+            ? "Sètifika sa a remèt ak fyète bay :"
+            : "Ce certificat est décerné avec fierté à :",
+          w / 2,
+          290
+        );
+
+        certCtx.fillStyle = "#e6fff1";
+        certCtx.font = "bold 54px monospace";
+        certCtx.fillText(name, w / 2, 378);
+
+        // Ligne sous le nom
+        certCtx.strokeStyle = "#00ff66";
+        certCtx.lineWidth = 2;
+        certCtx.beginPath();
+        certCtx.moveTo(260, 404);
+        certCtx.lineTo(w - 260, 404);
+        certCtx.stroke();
+
+        certCtx.fillStyle = "#00ff66";
+        certCtx.font = "bold 32px monospace";
+        certCtx.fillText("Junior Ethical Hacker - DRLNX 2026", w / 2, 476);
+
+        certCtx.fillStyle = "#84aa99";
+        certCtx.font = "20px monospace";
+        certCtx.fillText("Score final : 500 / 500 PTS  •  5 / 5 Labs CTF Validés", w / 2, 534);
+
+        const dateStr = new Date().toLocaleDateString("fr-FR");
+        certCtx.fillStyle = "#28bfff";
+        certCtx.font = "18px monospace";
+        certCtx.fillText(`Délivré le ${dateStr}  •  100% Hacking Éthique & Légal`, w / 2, 646);
+      };
+
+      const openCertModal = () => {
+        certModal.classList.add("open");
+        drawCertificate();
+        certNameInput.focus();
+      };
+
+      const closeCertModal = () => certModal.classList.remove("open");
+
+      $("#openCertBtn").addEventListener("click", openCertModal);
+      $("#closeCertBtn").addEventListener("click", closeCertModal);
+      $("#closeCertBtn2").addEventListener("click", closeCertModal);
+      certModal.addEventListener("click", (e) => {
+        if (e.target === certModal) closeCertModal();
+      });
+      $("#refreshCertBtn").addEventListener("click", drawCertificate);
+      certNameInput.addEventListener("input", drawCertificate);
+
+      $("#downloadCertBtn").addEventListener("click", () => {
+        drawCertificate();
+        const link = document.createElement("a");
+        const safeName = (certNameInput.value.trim() || "junior-ethical-hacker")
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]+/g, "-");
+        link.download = `certificat-drlnx-2026-${safeName}.png`;
+        link.href = certCanvas.toDataURL("image/png");
+        link.click();
+        showToast("Certificat PNG téléchargé !");
       });
 
       $("#resetLabsBtn").addEventListener("click", () => {
         solvedLabs.clear();
+        displayedScore = 0;
+        Object.keys(hintStep).forEach((k) => { hintStep[k] = 0; });
         try {
           window.localStorage.removeItem(LABS_KEY);
+          window.localStorage.removeItem(LEGACY_KEY);
         } catch {
           // Ignorer
         }
         $$(".lab-card").forEach((card) => {
-          card.classList.remove("completed");
-          $(".lab-input", card).value = "";
+          const id = card.dataset.labId;
+          card.classList.remove("completed", "flash-ok", "flash-err");
+          const input = $(".lab-input", card);
+          if (input) input.value = "";
           const btn = $(".verify-btn", card);
           btn.classList.remove("solved");
-          btn.textContent = "VERIFIER MA REPONSE";
+          btn.textContent = card.dataset.type === "phishing" ? t("lab5Btn") : t("verifyBtn");
           const fb = $(".lab-feedback", card);
           fb.className = "lab-feedback";
           fb.textContent = "";
+          const lesson = $("#lesson-" + id);
+          if (lesson) lesson.classList.remove("show");
+          renderHintsForLab(id);
         });
-        updateScoreUI();
-        showToast("Scores des labs réinitialisés.");
+        $$(".phish-target").forEach((el) => el.classList.remove("phish-hit", "phish-safe"));
+        updateScoreUI(false);
+        showToast(t("resetToast"));
       });
 
-      updateScoreUI();
+      /* ---------- APPLICATION DE LA LANGUE FR / HT ---------- */
+      const applyLanguage = (lang) => {
+        currentLang = lang === "ht" ? "ht" : "fr";
+        document.documentElement.lang = currentLang === "ht" ? "ht" : "fr";
+        $("#langFr").classList.toggle("active", currentLang === "fr");
+        $("#langHt").classList.toggle("active", currentLang === "ht");
 
-      /* ---------- 15. COMPTEURS ANIMÉS (0 → 1200+, 50+, 99%) ---------- */
+        $$("[data-i18n]").forEach((el) => {
+          const key = el.dataset.i18n;
+          if (I18N[currentLang][key] !== undefined) {
+            el.textContent = I18N[currentLang][key];
+          }
+        });
+
+        $$("[data-i18n-html]").forEach((el) => {
+          const key = el.dataset.i18nHtml;
+          if (I18N[currentLang][key] !== undefined) {
+            el.innerHTML = I18N[currentLang][key];
+          }
+        });
+
+        $$("[data-i18n-placeholder]").forEach((el) => {
+          const key = el.dataset.i18nPlaceholder;
+          if (I18N[currentLang][key] !== undefined) {
+            el.placeholder = I18N[currentLang][key];
+          }
+        });
+
+        termInput.placeholder = t("termPlaceholder");
+
+        // Mettre à jour les indices et leçons déjà affichés
+        Object.keys(LAB_CONTENT).forEach((labId) => {
+          renderHintsForLab(labId);
+          const lesson = $("#lesson-" + labId);
+          if (lesson && lesson.classList.contains("show")) showLesson(labId);
+        });
+
+        // Préserver le statut des labs résolus
+        $$(".lab-card.completed").forEach((card) => {
+          const fb = $(".lab-feedback", card);
+          if (fb) fb.textContent = t("accessGranted");
+          const btn = $(".verify-btn", card);
+          if (btn) btn.textContent = "✓ ACCESS GRANTED (+100 pts)";
+        });
+
+        restartHeroTyped();
+        try {
+          window.localStorage.setItem(LANG_KEY, currentLang);
+        } catch {
+          // Stockage indisponible
+        }
+      };
+
+      $("#langFr").addEventListener("click", () => {
+        applyLanguage("fr");
+        showToast("Langue : Français");
+      });
+      $("#langHt").addEventListener("click", () => {
+        applyLanguage("ht");
+        showToast("Lang : Kreyòl Ayisyen");
+      });
+
+      applyLanguage(currentLang);
+      updateScoreUI(false);
+
+      /* ---------- 15. COMPTEURS ANIMÉS AU SCROLL ---------- */
       let statsAnimated = false;
       const statsSection = $("#stats");
 
@@ -3099,13 +4473,13 @@
             el.textContent = target + suffix;
             return;
           }
-          const duration = 1500;
+          const duration = 1200;
           const start = performance.now();
           const step = (now) => {
-            const t = Math.min(1, (now - start) / duration);
-            const eased = 1 - Math.pow(1 - t, 3);
+            const p = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
             el.textContent = Math.floor(target * eased) + suffix;
-            if (t < 1) window.requestAnimationFrame(step);
+            if (p < 1) window.requestAnimationFrame(step);
             else el.textContent = target + suffix;
           };
           window.requestAnimationFrame(step);
@@ -3119,47 +4493,63 @@
             statsObserver.disconnect();
           }
         },
-        { threshold: 0.3 }
+        { threshold: 0.25 }
       );
       statsObserver.observe(statsSection);
 
-      /* ---------- 16. FORMULAIRE DE CONTACT ---------- */
+      /* ---------- 16. FORMULAIRE DE CONTACT (FORMSPREE) ---------- */
       const contactForm = $("#contactForm");
       const formStatus = $("#formStatus");
+      const submitBtn = $("#contactSubmitBtn");
 
-      contactForm.addEventListener("submit", (e) => {
+      const showFormStatus = (msg, isError = false) => {
+        formStatus.className = "form-status show";
+        formStatus.style.borderColor = isError ? "var(--red)" : "var(--green)";
+        formStatus.style.color = isError ? "var(--red)" : "var(--green)";
+        formStatus.style.background = isError ? "var(--red-soft)" : "var(--green-soft)";
+        formStatus.textContent = msg;
+      };
+
+      contactForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = $("#contactName").value.trim();
         const email = $("#contactEmail").value.trim();
         const message = $("#contactMessage").value.trim();
 
         if (!name || !email || !message) {
-          formStatus.className = "form-status show";
-          formStatus.style.borderColor = "var(--red)";
-          formStatus.style.color = "var(--red)";
-          formStatus.style.background = "var(--red-soft)";
-          formStatus.textContent = "Veuillez remplir tous les champs.";
-          showToast("Veuillez remplir tous les champs.", true);
+          showFormStatus(t("formFillAll"), true);
+          showToast(t("formFillAll"), true);
           return;
         }
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          formStatus.className = "form-status show";
-          formStatus.style.borderColor = "var(--red)";
-          formStatus.style.color = "var(--red)";
-          formStatus.style.background = "var(--red-soft)";
-          formStatus.textContent = "Veuillez entrer une adresse email valide.";
-          showToast("Adresse email invalide.", true);
+          showFormStatus(t("formBadEmail"), true);
+          showToast(t("formBadEmail"), true);
           return;
         }
 
-        formStatus.className = "form-status show";
-        formStatus.style.borderColor = "var(--green)";
-        formStatus.style.color = "var(--green)";
-        formStatus.style.background = "var(--green-soft)";
-        formStatus.textContent = "Merci, message envoyé !";
-        showToast("Merci, message envoyé !");
-        contactForm.reset();
+        const actionUrl = contactForm.getAttribute("action") || "";
+        const isPlaceholder = actionUrl.includes("URL_FORMSPREE");
+
+        submitBtn.disabled = true;
+        try {
+          if (!isPlaceholder) {
+            const res = await fetch(actionUrl, {
+              method: "POST",
+              body: new FormData(contactForm),
+              headers: { Accept: "application/json" },
+            });
+            if (!res.ok) throw new Error("Formspree error");
+          }
+          showFormStatus(t("formOk"), false);
+          showToast(t("formOk"));
+          contactForm.reset();
+        } catch {
+          showFormStatus(t("formErr"), true);
+          showToast(t("formErr"), true);
+        } finally {
+          submitBtn.disabled = false;
+        }
       });
     })();
   </script>
