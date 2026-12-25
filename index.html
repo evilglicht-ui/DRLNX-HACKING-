@@ -2010,6 +2010,14 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
+    if ("scrollRestoration" in history) {
+      history.scrollRestoration = "manual";
+    }
+    window.scrollTo(0, 0);
+    window.addEventListener("load", () => { window.scrollTo(0, 0); });
+    window.addEventListener("pageshow", () => { window.scrollTo(0, 0); });
+    window.addEventListener("beforeunload", () => { window.scrollTo(0, 0); });
+
     (() => {
       "use strict";
 
@@ -3584,7 +3592,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
 
       /* ---------- NAVIGATION SPA (5 PAGES SÉPARÉES) ---------- */
       const validPages = ["accueil", "apprentissage", "defis", "jeux", "services", "contact"];
-      const navigate = (page, updateHash = true) => {
+      const navigate = (page, updateHash = true, scrollMode = "smooth") => {
         if (!validPages.includes(page)) page = "accueil";
         activePage = page;
         $$(".page").forEach((el) => el.classList.toggle("active", el.id === "page-" + page));
@@ -3595,7 +3603,6 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         if (updateHash && window.location.hash !== "#" + page) {
           window.history.replaceState(null, "", "#" + page);
         }
-        window.scrollTo({ top: 0, behavior: "instant" });
         if (page === "apprentissage") renderModules();
         if (page === "defis") renderDefis();
         if (page === "services") renderServices();
@@ -3603,6 +3610,11 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         if (page === "jeux") renderJeux();
         else stopGameTimer();
         bindSpotlights();
+        if (scrollMode === "instant") {
+          window.scrollTo(0, 0);
+        } else {
+          window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+        }
       };
 
       document.addEventListener("click", (e) => {
@@ -3968,7 +3980,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
               activeStepIdx = Math.min(4, state.stepProgress[activeModId] || 0);
               saveState();
               renderModules();
-              $("#moduleView").scrollIntoView({ behavior: "smooth", block: "start" });
+              window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
             }
           });
         }
@@ -4683,7 +4695,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         if (document.fullscreenElement && document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
         }
-        navigate("accueil");
+        navigate("accueil", true, "smooth");
       };
 
       $$(".js-launch-sim").forEach((b) => b.addEventListener("click", launchSimulation));
@@ -5380,6 +5392,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         gameState.activePack = null;
         saveGameState();
         renderJeux();
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
       });
 
       $("#gameSoundBtn").addEventListener("click", () => {
@@ -5575,7 +5588,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         if (document.fullscreenElement && document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
         }
-        navigate("apprentissage");
+        navigate("apprentissage", true, "smooth");
         if (kickMsg) showToast(kickMsg, true);
       };
 
@@ -5621,6 +5634,13 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
               state.moduleActuel = nextMod.id;
               lastUnlockedAnimMod = nextMod.id;
               nextModUnlocked = nextMod;
+              const ban = $("#modUnlockBanner");
+              if (ban) {
+                ban.textContent = `${t("modUnlockedBanner")} — MODULE ${nextMod.num} : ${nextMod.title[currentLang]}`;
+                ban.classList.remove("show");
+                void ban.offsetWidth;
+                ban.classList.add("show");
+              }
             }
           }
         }
@@ -5957,7 +5977,8 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       /* ---------- INITIALISATION ---------- */
       applyLang(currentLang);
       const initialHash = window.location.hash.replace("#", "");
-      navigate(validPages.includes(initialHash) ? initialHash : "accueil", false);
+      navigate(validPages.includes(initialHash) ? initialHash : "accueil", false, "instant");
+      window.scrollTo(0, 0);
       try {
         const savedExam = JSON.parse(window.localStorage.getItem(EXAM_STORE_KEY) || "null");
         if (savedExam && savedExam.examActive && savedExam.modId) {
