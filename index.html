@@ -1024,6 +1024,314 @@
       .game-hud, .game-packs-grid { grid-template-columns: 1fr; }
       .game-q-card { padding: 18px 14px; }
     }
+
+    /* ---- EXAMEN PLEIN ÉCRAN ANTI-TRICHE ---- */
+    body.exam-active {
+      overflow: hidden !important;
+      height: 100vh !important;
+      width: 100vw !important;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #examPage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 9500;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(0, 255, 102, 0.08), transparent 46%),
+        radial-gradient(circle at 80% 85%, rgba(40, 191, 255, 0.06), transparent 40%),
+        #050807;
+      color: var(--text);
+      padding: 18px 20px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #examPage.active { display: flex; }
+
+    .exam-topbar {
+      width: min(920px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 14px;
+      align-items: center;
+      padding: 12px 16px;
+      background: rgba(9, 17, 14, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    .exam-title-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .exam-title-lbl {
+      font-size: clamp(12px, 1.8vw, 15px);
+      font-weight: 900;
+      color: var(--green);
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .exam-shield-row {
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .exam-strike-badge {
+      color: #ffbf3f;
+      font-weight: 800;
+    }
+    .exam-strike-badge.danger { color: var(--red); }
+
+    .exam-timer-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 88px;
+    }
+    .exam-timer-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1;
+    }
+    .exam-timer-num.warn { color: #ffbf3f; }
+    .exam-timer-num.danger { color: var(--red); animation: blink 0.65s infinite; }
+    .exam-timer-bar {
+      width: 88px;
+      height: 5px;
+      border-radius: 99px;
+      background: #102019;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .exam-timer-bar > i {
+      display: block;
+      height: 100%;
+      width: 100%;
+      background: var(--green);
+      transition: width 0.25s linear, background-color 0.25s;
+    }
+    .exam-timer-bar > i.warn { background: #ffbf3f; }
+    .exam-timer-bar > i.danger { background: var(--red); }
+
+    .exam-score-pill {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--green-soft);
+      border: 1px solid rgba(0, 255, 102, 0.4);
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--green);
+      white-space: nowrap;
+    }
+
+    .exam-center {
+      flex: 1;
+      width: min(860px, 100%);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 12px 0;
+    }
+    .exam-card {
+      width: 100%;
+      max-height: 100%;
+      overflow: hidden;
+      background: linear-gradient(155deg, #0b1613, #07100d);
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: border-color 0.22s, box-shadow 0.22s;
+    }
+    .exam-card.state-ok {
+      border-color: var(--green);
+      box-shadow: 0 0 46px rgba(0, 255, 102, 0.32);
+      animation: gamePulseWin 0.55s var(--ease);
+    }
+    .exam-card.state-err {
+      border-color: var(--red);
+      box-shadow: 0 0 42px rgba(255, 49, 85, 0.35);
+      animation: gameShake 0.42s ease;
+    }
+
+    .exam-progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .exam-dot {
+      flex: 1;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background-color 0.3s, box-shadow 0.3s;
+    }
+    .exam-dot.done { background: var(--green); box-shadow: 0 0 10px var(--green-glow); }
+    .exam-dot.cur { background: var(--blue); box-shadow: 0 0 10px rgba(40, 191, 255, 0.45); }
+
+    .exam-q-text {
+      margin: 0;
+      font-size: clamp(16px, 2.5vw, 22px);
+      line-height: 1.42;
+      color: var(--text);
+    }
+    .exam-opts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .exam-opt {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: #060d0a;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 15px;
+      color: var(--text);
+      font-size: clamp(12px, 1.6vw, 14px);
+      line-height: 1.38;
+      cursor: pointer;
+      transition: border-color 0.16s, background-color 0.16s, transform 0.12s;
+    }
+    .exam-opt:hover:not(:disabled) { border-color: var(--blue); background: rgba(40, 191, 255, 0.08); }
+    .exam-opt.selected { border-color: var(--green); background: rgba(0, 255, 102, 0.13); box-shadow: 0 0 16px rgba(0, 255, 102, 0.15); }
+    .exam-opt.ok { border-color: var(--green); background: rgba(0, 255, 102, 0.22); }
+    .exam-opt.err { border-color: var(--red); background: rgba(255, 49, 85, 0.22); }
+    .exam-opt .ekey {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--blue);
+    }
+    .exam-opt.selected .ekey, .exam-opt.ok .ekey { background: var(--green); color: #02160a; border-color: var(--green); }
+    .exam-opt.err .ekey { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .exam-feedback {
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-size: 13px;
+      line-height: 1.5;
+      animation: gameSlideIn 0.28s var(--ease);
+    }
+    .exam-feedback.ok { background: rgba(0, 255, 102, 0.12); border: 1px solid var(--green); color: var(--green); font-weight: 900; text-align: center; font-size: 16px; }
+    .exam-feedback.err { background: rgba(255, 49, 85, 0.12); border: 1px solid var(--red); color: var(--text); }
+    .exam-feedback.err .ef-head { color: var(--red); font-weight: 900; font-size: 15px; margin-bottom: 4px; }
+    .exam-feedback.err .ef-ans { color: var(--green); font-weight: 800; margin-bottom: 4px; }
+    .exam-feedback.err .ef-lesson { font-size: 12px; color: var(--muted); }
+    .exam-feedback.err .ef-count { font-size: 11px; color: #ffbf3f; font-weight: 800; margin-top: 6px; }
+
+    .exam-done-box {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 10px;
+    }
+    .exam-done-box .big-icon { font-size: 62px; animation: padlockOpen 0.75s var(--ease); }
+    .exam-done-box h2 { margin: 0; font-size: clamp(22px, 3.6vw, 32px); color: var(--green); }
+    .exam-done-box p { margin: 0; color: var(--muted); font-size: 13px; max-width: 500px; }
+
+    .exam-footer {
+      width: min(860px, 100%);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      padding-top: 4px;
+    }
+    .exam-verify-btn {
+      flex: 1;
+      max-width: 440px;
+      padding: 14px 20px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .exam-quit-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 49, 85, 0.45);
+      color: var(--red);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.16s, border-color 0.16s;
+    }
+    .exam-quit-btn:hover { background: rgba(255, 49, 85, 0.12); border-color: var(--red); }
+
+    /* Popup plein écran anti-triche / alerte retour */
+    .exam-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 6, 5, 0.94);
+      backdrop-filter: blur(8px);
+    }
+    .exam-overlay.open { display: flex; }
+    .exam-overlay-card {
+      width: min(500px, 100%);
+      background: #0d1311;
+      border: 2px solid var(--red);
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(255, 49, 85, 0.28);
+      animation: gameShake 0.4s ease;
+    }
+    .exam-overlay-card.warn { border-color: #ffbf3f; box-shadow: 0 0 50px rgba(255, 191, 63, 0.22); }
+    .exam-overlay-card .ov-icon { font-size: 48px; margin-bottom: 10px; }
+    .exam-overlay-card h3 { margin: 0 0 10px; font-size: 19px; color: var(--red); line-height: 1.35; }
+    .exam-overlay-card.warn h3 { color: #ffbf3f; }
+    .exam-overlay-card p { margin: 0 0 20px; color: var(--text); font-size: 13px; line-height: 1.6; }
+    .exam-overlay-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    @media (max-width: 700px) {
+      #examPage { padding: 12px; }
+      .exam-topbar { grid-template-columns: 1fr auto; gap: 8px; padding: 10px 12px; }
+      .exam-score-pill { grid-column: 1 / -1; text-align: center; padding: 6px 10px; font-size: 12px; }
+      .exam-card { padding: 16px 14px; gap: 12px; }
+      .exam-opts { grid-template-columns: 1fr; gap: 8px; }
+      .exam-opt { padding: 11px 12px; }
+      .exam-footer { flex-direction: column; align-items: stretch; }
+      .exam-verify-btn { max-width: none; }
+    }
   </style>
 </head>
 <body>
@@ -1520,6 +1828,43 @@
     </div>
   </div>
 
+  <!-- PAGE D'EXAMEN PLEIN ÉCRAN ANTI-TRICHE (SÉPARÉE DE LA LEÇON) -->
+  <div id="examPage" role="dialog" aria-modal="true" aria-label="Examen DRLNX anti-triche">
+    <div class="exam-topbar">
+      <div class="exam-title-wrap">
+        <div class="exam-title-lbl" id="examTopTitle">QUIZ MODULE 01 - Question 1/5</div>
+        <div class="exam-shield-row">
+          <span id="examShieldText">🛡️ MODE EXAMEN ANTI-TRICHE ACTIF</span>
+          <span class="exam-strike-badge" id="examStrikeBadge"></span>
+        </div>
+      </div>
+      <div class="exam-timer-box">
+        <span class="exam-timer-num" id="examTimerNum">30s</span>
+        <div class="exam-timer-bar"><i id="examTimerFill"></i></div>
+      </div>
+      <div class="exam-score-pill" id="examScorePill">0 PTS</div>
+    </div>
+
+    <div class="exam-center">
+      <div class="exam-card" id="examCard"></div>
+    </div>
+
+    <div class="exam-footer" id="examFooter">
+      <button type="button" class="btn exam-verify-btn" id="examVerifyBtn">VÉRIFIER MA RÉPONSE</button>
+      <button type="button" class="exam-quit-btn" id="examQuitBtn">QUITTER LE QUIZ (ABANDON)</button>
+    </div>
+
+    <!-- Popup alerte anti-triche / retour navigateur -->
+    <div class="exam-overlay" id="examOverlay" role="alertdialog" aria-modal="true">
+      <div class="exam-overlay-card" id="examOverlayCard">
+        <div class="ov-icon" id="examOvIcon">⚠️</div>
+        <h3 id="examOvTitle"></h3>
+        <p id="examOvDesc"></p>
+        <div class="exam-overlay-actions" id="examOvActions"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL NIVEAU SUIVANT DÉBLOQUÉ (JEUX) -->
   <div class="modal-bg" id="gameLevelModal" role="dialog" aria-modal="true">
     <div class="modal-card" style="max-width:460px; text-align:center;">
@@ -1643,7 +1988,7 @@
           soundOn: "🔊 Son : ON", soundOff: "🔇 Son : OFF",
           stepLabel: "ÉTAPE",
           stepNames: ["Théorie", "Exemples réels", "Défense légale", "À retenir", "Validation"],
-          stepReadBtn: "✓ J'ai lu cette étape — Ouvrir les 5 quiz",
+          stepReadBtn: "🛡️ COMMENCER LE QUIZ (PLEIN ÉCRAN)",
           quizProgressText: "Validation :",
           quizNextBtn: "QUESTION SUIVANTE →",
           quizStepPassed: "🎉 Étape validée (5/5 quiz réussis) !",
@@ -1727,7 +2072,7 @@
           soundOn: "🔊 Son : ON", soundOff: "🔇 Son : OFF",
           stepLabel: "ETAP",
           stepNames: ["Teyori", "Egzanp reyèl", "Defans legal", "Pou sonje", "Validasyon"],
-          stepReadBtn: "✓ Mwen li etap sa a — Ouvri 5 quiz yo",
+          stepReadBtn: "🛡️ KÒMANSE QUIZ LA (EKRAN KONPLÈ)",
           quizProgressText: "Validasyon :",
           quizNextBtn: "KESYON KI VIN APRE A →",
           quizStepPassed: "🎉 Etap valide (5/5 quiz reyisi) !",
@@ -3192,54 +3537,17 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
               <p style="margin:0;">${t("rereadDesc")}</p>
               <div><button type="button" class="btn" id="rereadConfirmBtn">${t("rereadBtn")}</button></div>
             </div>`;
-        } else if (!quizSession.readingDone) {
+        } else {
           quizHtml = `
             <div class="step-quiz-box" style="text-align:center;">
               <div class="legal-reminder">⚖️ ${t("legalLine")}</div>
+              <p style="font-size:12px; color:var(--muted); margin:0 0 14px;">
+                ${currentLang === "ht"
+                  ? "Mòd egzamen ekran konplè anti-trich : okenn leson, okenn meni, 30s pa kesyon, 5 kesyon o aza nan yon bank 50 kesyon."
+                  : "Mode examen plein écran anti-triche : aucune leçon, aucun menu, 30s par question, 5 questions tirées au hasard dans une banque de 50 questions."}
+              </p>
               <div>
                 <button type="button" class="btn" id="markStepReadBtn">${t("stepReadBtn")}</button>
-              </div>
-            </div>`;
-        } else {
-          if (quizSession.currentQIdx < 0) pickNextQuestion(mod.id, activeStepIdx);
-          const qObj = bank[quizSession.currentQIdx];
-          const pct = (quizSession.correctCount / 5) * 100;
-          const dots = [0,1,2,3,4].map((i) => {
-            const cls = i < quizSession.correctCount ? "ok" : i === quizSession.correctCount ? "cur" : "";
-            return `<span class="quiz-dot ${cls}"></span>`;
-          }).join("");
-
-          quizHtml = `
-            <div class="step-quiz-box ${quizSession.answered ? (quizSession.lastCorrect ? "pulse-ok" : "shake-err") : ""}" id="stepQuizBox">
-              <div class="sq-head">
-                <span class="sq-title">${t("quizLabel")} · ${t("quizProgressText")} ${quizSession.correctCount}/5</span>
-                <div class="quiz-dots">${dots}</div>
-              </div>
-              <div class="sq-track"><div class="sq-fill" style="width:${pct}%;"></div></div>
-              <p class="sq-question">${qObj.q[currentLang]}</p>
-              <div class="sq-opts">
-                ${quizSession.optOrder.map((origIdx, dispIdx) => { const opt = qObj.opts[currentLang][origIdx]; const idx = origIdx;
-                  let cls = "";
-                  if (quizSession.answered) {
-                    if (idx === qObj.correct) cls = "ok";
-                    else if (idx === quizSession.selectedOpt && !quizSession.lastCorrect) cls = "err";
-                  } else if (idx === quizSession.selectedOpt) {
-                    cls = "selected";
-                  }
-                  return `<button type="button" class="sq-opt ${cls}" data-sq-opt="${idx}" ${quizSession.answered ? "disabled" : ""}>${String.fromCharCode(65 + dispIdx)}. ${opt}</button>`;
-                }).join("")}
-              </div>
-              <div class="sq-actions">
-                ${!quizSession.answered
-                  ? `<button type="button" class="btn" id="verifyQuizBtn">${t("verifyBtn")}</button>`
-                  : `<button type="button" class="btn blue" id="nextQuizBtn">${t("quizNextBtn")}</button>`
-                }
-                <span class="sq-fb ${quizSession.answered ? (quizSession.lastCorrect ? "ok" : "err") : ""}">
-                  ${quizSession.answered ? (quizSession.lastCorrect ? `${t("accessGranted")} (+10 pts)` : t("accessDenied")) : ""}
-                </span>
-              </div>
-              <div class="sq-lesson ${quizSession.answered ? "show" : ""}">
-                <strong>📘 ${t("lessonTitle")}</strong>${qObj.lesson[currentLang]}
               </div>
             </div>`;
         }
@@ -3282,13 +3590,11 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
           });
         });
 
-        // Mark read -> show 5 quiz check
+        // Lancer la page d'examen plein écran anti-triche (séparée de la leçon)
         const markReadBtn = $("#markStepReadBtn", view);
         if (markReadBtn) {
           markReadBtn.addEventListener("click", () => {
-            quizSession.readingDone = true;
-            pickNextQuestion(mod.id, activeStepIdx);
-            renderModules();
+            openAntiCheatExam(mod.id, activeStepIdx);
           });
         }
 
@@ -4856,10 +5162,565 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         $("#gameLevelModal").classList.remove("open");
       });
 
+
+      /* ---------- EXAMEN PLEIN ÉCRAN ANTI-TRICHE (SÉPARÉ DE LA LEÇON) ---------- */
+      const EXAM_STORE_KEY = "drlnx_exam_v1";
+      const EXAM_TIMER_MAX = 30;
+      const examPageEl = $("#examPage");
+      const examCardEl = $("#examCard");
+      const examFooterEl = $("#examFooter");
+      const examOverlayEl = $("#examOverlay");
+      const examOverlayCardEl = $("#examOverlayCard");
+
+      // Banque complète de 50 vraies questions par module (>= 20 demandées) !
+      const getExamModulePool = (mid) => {
+        const list = [];
+        const steps = QUIZ_BANKS[mid] || [];
+        steps.forEach((stepArr, sIdx) => {
+          stepArr.forEach((q, qIdx) => {
+            list.push({ uid: `${mid}_s${sIdx}_q${qIdx}`, sIdx, q });
+          });
+        });
+        return list;
+      };
+
+      const defaultExamState = () => ({
+        examActive: false,
+        modId: "m1",
+        stepIdx: 0,
+        correctCount: 0,
+        sessionScore: 0,
+        tricheDetectee: false,
+        tricheCount: 0,
+        lastQuestionUid: "",
+        usedUids: [],
+        currentUid: "",
+        optOrder: [0, 1, 2, 3],
+        questionErrors: 0,
+      });
+
+      let examState = defaultExamState();
+      let examSelectedOpt = null;
+      let examLockedAnswer = false;
+      let examDone = false;
+      let examTimerIv = null;
+      let examTimeLeft = EXAM_TIMER_MAX;
+      let examAutoTimer = null;
+      let examWrongTickIv = null;
+      let examLastCheatTs = 0;
+      let examStartGraceUntil = 0;
+      let examOverlayOpen = false;
+      let examHistoryArmed = false;
+
+      const saveExamState = () => {
+        try { window.localStorage.setItem(EXAM_STORE_KEY, JSON.stringify(examState)); } catch { /* ignore */ }
+      };
+      const clearExamStorage = () => {
+        try { window.localStorage.removeItem(EXAM_STORE_KEY); } catch { /* ignore */ }
+      };
+
+      const stopExamTimers = () => {
+        if (examTimerIv) { window.clearInterval(examTimerIv); examTimerIv = null; }
+        if (examAutoTimer) { window.clearTimeout(examAutoTimer); examAutoTimer = null; }
+        if (examWrongTickIv) { window.clearInterval(examWrongTickIv); examWrongTickIv = null; }
+      };
+
+      const updateExamTimerUi = () => {
+        const num = $("#examTimerNum");
+        const fill = $("#examTimerFill");
+        if (!num || !fill) return;
+        const pct = Math.max(0, Math.min(100, (examTimeLeft / EXAM_TIMER_MAX) * 100));
+        num.textContent = `${examTimeLeft}s`;
+        fill.style.width = pct + "%";
+        const cls = examTimeLeft <= 7 ? "danger" : examTimeLeft <= 14 ? "warn" : "";
+        num.className = "exam-timer-num " + cls;
+        fill.className = cls;
+      };
+
+      const startExamTimer = () => {
+        if (examTimerIv) { window.clearInterval(examTimerIv); examTimerIv = null; }
+        if (!examState.examActive || examLockedAnswer || examDone || examOverlayOpen) return;
+        examTimeLeft = EXAM_TIMER_MAX;
+        updateExamTimerUi();
+        examTimerIv = window.setInterval(() => {
+          if (!examState.examActive || examLockedAnswer || examDone || examOverlayOpen) {
+            window.clearInterval(examTimerIv);
+            examTimerIv = null;
+            return;
+          }
+          examTimeLeft -= 1;
+          updateExamTimerUi();
+          if (examTimeLeft <= 0) {
+            window.clearInterval(examTimerIv);
+            examTimerIv = null;
+            handleExamVerify(true);
+          }
+        }, 1000);
+      };
+
+      // Tire AU HASARD une NOUVELLE question différente dans la banque de 50 questions du module
+      const pickExamQuestion = (avoidUids = []) => {
+        const pool = getExamModulePool(examState.modId);
+        if (!pool.length) return null;
+        const avoidSet = new Set(avoidUids.filter(Boolean));
+        // Prioriser l'étape en cours si disponible, sinon tout le module (50 questions !)
+        let candidates = pool.filter(
+          (item) => item.sIdx === examState.stepIdx && !examState.usedUids.includes(item.uid) && !avoidSet.has(item.uid)
+        );
+        if (!candidates.length) {
+          candidates = pool.filter(
+            (item) => !examState.usedUids.includes(item.uid) && !avoidSet.has(item.uid)
+          );
+        }
+        if (!candidates.length) {
+          examState.usedUids = [];
+          candidates = pool.filter((item) => !avoidSet.has(item.uid));
+        }
+        if (!candidates.length) candidates = pool;
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        examState.currentUid = pick.uid;
+        examState.lastQuestionUid = pick.uid;
+        if (!examState.usedUids.includes(pick.uid)) examState.usedUids.push(pick.uid);
+        examState.optOrder = shuffleArr([0, 1, 2, 3]);
+        examState.questionErrors = 0;
+        examSelectedOpt = null;
+        examLockedAnswer = false;
+        saveExamState();
+        return pick;
+      };
+
+      const findExamEntry = (uid) => {
+        const pool = getExamModulePool(examState.modId);
+        return pool.find((x) => x.uid === uid) || pool[0];
+      };
+
+      const showExamOverlay = ({ warn = false, icon = "⚠️", title = "", desc = "", buttons = [] }) => {
+        examOverlayOpen = true;
+        stopExamTimers();
+        examOverlayCardEl.className = "exam-overlay-card" + (warn ? " warn" : "");
+        $("#examOvIcon").textContent = icon;
+        $("#examOvTitle").textContent = title;
+        $("#examOvDesc").textContent = desc;
+        const act = $("#examOvActions");
+        act.innerHTML = "";
+        buttons.forEach((b) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn " + (b.cls || "");
+          btn.textContent = b.label;
+          btn.addEventListener("click", () => {
+            examOverlayEl.classList.remove("open");
+            examOverlayOpen = false;
+            b.onClick();
+          });
+          act.appendChild(btn);
+        });
+        examOverlayEl.classList.add("open");
+      };
+
+      const closeExamAndReturn = (kickMsg = "") => {
+        stopExamTimers();
+        examState.examActive = false;
+        examState.tricheDetectee = false;
+        examOverlayOpen = false;
+        examDone = false;
+        examOverlayEl.classList.remove("open");
+        examPageEl.classList.remove("active");
+        document.body.classList.remove("exam-active");
+        clearExamStorage();
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        navigate("apprentissage");
+        if (kickMsg) showToast(kickMsg, true);
+      };
+
+      const updateExamHeader = () => {
+        const mod = MODULES.find((m) => m.id === examState.modId) || MODULES[0];
+        const qDisplayNum = Math.min(5, examState.correctCount + (examDone ? 0 : 1));
+        $("#examTopTitle").textContent = currentLang === "ht"
+          ? `QUIZ MODIL ${mod.num} - Kesyon ${qDisplayNum}/5`
+          : `QUIZ MODULE ${mod.num} - Question ${qDisplayNum}/5`;
+        $("#examShieldText").textContent = currentLang === "ht"
+          ? "🛡️ MÒD EGZAMEN ANTI-TRICH AKTIF"
+          : "🛡️ MODE EXAMEN ANTI-TRICHE ACTIF";
+        const sb = $("#examStrikeBadge");
+        if (examState.tricheCount > 0) {
+          sb.textContent = currentLang === "ht"
+            ? `⚠️ Sòti detekte : ${examState.tricheCount}/3`
+            : `⚠️ Sorties détectées : ${examState.tricheCount}/3`;
+          sb.className = "exam-strike-badge " + (examState.tricheCount >= 2 ? "danger" : "");
+        } else {
+          sb.textContent = "";
+        }
+        $("#examScorePill").textContent = `${examState.sessionScore} PTS`;
+      };
+
+      const renderExamDone = () => {
+        examDone = true;
+        stopExamTimers();
+        // Valider l'étape et débloquer le module suivant si 5/5 étapes terminées
+        const mod = MODULES.find((m) => m.id === examState.modId) || MODULES[0];
+        if (examState.stepIdx + 1 > (state.stepProgress[mod.id] || 0)) {
+          state.stepProgress[mod.id] = examState.stepIdx + 1;
+        }
+        let nextModUnlocked = null;
+        if (state.stepProgress[mod.id] >= 5) {
+          if (!state.completedModules.includes(mod.id)) {
+            state.completedModules.push(mod.id);
+          }
+          const mIdx = MODULES.findIndex((x) => x.id === mod.id);
+          if (mIdx >= 0 && mIdx + 1 < MODULES.length) {
+            const nextMod = MODULES[mIdx + 1];
+            if (!state.unlockedModules.includes(nextMod.id)) {
+              state.unlockedModules.push(nextMod.id);
+              state.moduleActuel = nextMod.id;
+              lastUnlockedAnimMod = nextMod.id;
+              nextModUnlocked = nextMod;
+            }
+          }
+        }
+        saveState();
+        updateAcademyTopbar(true);
+        launchFallingConfetti(2600);
+        playBeep(true);
+        updateExamHeader();
+        examFooterEl.style.display = "none";
+        examCardEl.className = "exam-card state-ok";
+        examCardEl.innerHTML = `
+          <div class="exam-done-box">
+            <div class="big-icon">🔓</div>
+            <h2>${state.stepProgress[mod.id] >= 5
+              ? (currentLang === "ht" ? "MODIL TERMINÉ 🔓" : "MODULE TERMINÉ 🔓")
+              : (currentLang === "ht" ? "ETAP VALIDÉ 🔓" : "ÉTAPE VALIDÉE 🔓")}</h2>
+            <p>${nextModUnlocked
+              ? (currentLang === "ht"
+                  ? `Bravo ! Ou reyisi 5/5 kesyon yo. MODIL ${nextModUnlocked.num} debloke kounye a !`
+                  : `Bravo ! Tu as réussi les 5/5 questions. Le MODULE ${nextModUnlocked.num} est maintenant débloqué !`)
+              : (currentLang === "ht"
+                  ? `Bravo ! Ou reyisi 5/5 kesyon yo nan quiz sa a (+${examState.sessionScore} pts).`
+                  : `Bravo ! Tu as réussi les 5/5 questions de cet examen (+${examState.sessionScore} pts).`)}</p>
+            <button type="button" class="btn" id="examReturnLearnBtn">${currentLang === "ht" ? "RETOUNEN NAN APRANTISAJ" : "RETOURNER À L'APPRENTISSAGE"}</button>
+          </div>
+        `;
+        $("#examReturnLearnBtn").addEventListener("click", () => {
+          closeExamAndReturn();
+        });
+      };
+
+      const renderExamCard = (feedbackHtml = "", cardStateClass = "") => {
+        if (examDone) return;
+        updateExamHeader();
+        examFooterEl.style.display = "flex";
+        const entry = findExamEntry(examState.currentUid);
+        const qObj = entry.q;
+        const letters = ["A", "B", "C", "D"];
+        const dots = [0, 1, 2, 3, 4].map((i) => {
+          const c = i < examState.correctCount ? "done" : i === examState.correctCount ? "cur" : "";
+          return `<span class="exam-dot ${c}"></span>`;
+        }).join("");
+
+        examCardEl.className = "exam-card " + cardStateClass;
+        examCardEl.innerHTML = `
+          <div class="exam-progress-dots">${dots}</div>
+          <p class="exam-q-text">${escHtml(qObj.q[currentLang] || qObj.q.fr)}</p>
+          <div class="exam-opts">
+            ${examState.optOrder.map((origIdx, dispIdx) => {
+              const text = (qObj.opts[currentLang] && qObj.opts[currentLang][origIdx]) || qObj.opts.fr[origIdx];
+              let cls = "";
+              if (examLockedAnswer) {
+                if (origIdx === qObj.correct) cls = "ok";
+                else if (origIdx === examSelectedOpt) cls = "err";
+              } else if (origIdx === examSelectedOpt) {
+                cls = "selected";
+              }
+              return `
+                <button type="button" class="exam-opt ${cls}" data-eopt="${origIdx}" ${examLockedAnswer ? "disabled" : ""}>
+                  <span class="ekey">${letters[dispIdx]}</span>
+                  <span>${escHtml(text)}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+          ${feedbackHtml}
+        `;
+
+        $$(".exam-opt", examCardEl).forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (examLockedAnswer) return;
+            examSelectedOpt = Number(btn.dataset.eopt);
+            $$(".exam-opt", examCardEl).forEach((b) => b.classList.remove("selected"));
+            btn.classList.add("selected");
+          });
+        });
+
+        $("#examVerifyBtn").textContent = currentLang === "ht" ? "VERIFYE REPONS MWEN" : "VÉRIFIER MA RÉPONSE";
+        $("#examVerifyBtn").disabled = examLockedAnswer;
+        $("#examQuitBtn").textContent = currentLang === "ht" ? "KITE QUIZ LA (ABANDON)" : "QUITTER LE QUIZ (ABANDON)";
+
+        if (!examLockedAnswer && !examOverlayOpen) startExamTimer();
+      };
+
+      const handleExamVerify = (timedOut = false) => {
+        if (!examState.examActive || examLockedAnswer || examDone || examOverlayOpen) return;
+        if (!timedOut && examSelectedOpt === null) {
+          showToast(t("quizPickOne"), true);
+          return;
+        }
+        stopExamTimers();
+        const entry = findExamEntry(examState.currentUid);
+        const qObj = entry.q;
+        const ok = !timedOut && examSelectedOpt === qObj.correct;
+        examLockedAnswer = true;
+
+        if (ok) {
+          examState.correctCount += 1;
+          examState.sessionScore += 10;
+          state.quizReussis += 1;
+          state.scoreTotal += 10;
+          saveState();
+          saveExamState();
+          playBeep(true);
+          flashGrantOverlay();
+          spawnConfetti(window.innerWidth / 2, window.innerHeight * 0.42);
+          const msg = currentLang === "ht" ? "✅ ACCESS GRANTED +10 PTS" : "✅ ACCESS GRANTED +10 PTS";
+          renderExamCard(`<div class="exam-feedback ok">${msg}</div>`, "state-ok");
+          examAutoTimer = window.setTimeout(() => {
+            if (!examState.examActive || examOverlayOpen) return;
+            if (examState.correctCount >= 5) {
+              renderExamDone();
+            } else {
+              pickExamQuestion([entry.uid]);
+              renderExamCard();
+            }
+          }, 1500);
+        } else {
+          examState.questionErrors += 1;
+          saveExamState();
+          playBeep(false);
+          flashGlitchOverlay();
+          const correctText = (qObj.opts[currentLang] && qObj.opts[currentLang][qObj.correct]) || qObj.opts.fr[qObj.correct];
+          const lessonText = qObj.lesson[currentLang] || qObj.lesson.fr;
+          let sec = 3;
+          const drawErr = () => {
+            renderExamCard(`
+              <div class="exam-feedback err">
+                <div class="ef-head">${timedOut ? (currentLang === "ht" ? "⏰ TAN AN FINI — ❌ ACCESS DENIED" : "⏰ TEMPS ÉCOULÉ — ❌ ACCESS DENIED") : "❌ ACCESS DENIED"}</div>
+                <div class="ef-ans">${currentLang === "ht" ? "Bòn repons :" : "Bonne réponse :"} ${escHtml(correctText)}</div>
+                <div class="ef-lesson">${escHtml(lessonText)}</div>
+                <div class="ef-count">${currentLang === "ht" ? `Nouvo kesyon diferan nan ${sec}s...` : `Nouvelle question différente dans ${sec}s...`}</div>
+              </div>
+            `, "state-err");
+          };
+          drawErr();
+          examWrongTickIv = window.setInterval(() => {
+            sec -= 1;
+            if (sec <= 0) {
+              window.clearInterval(examWrongTickIv);
+              examWrongTickIv = null;
+              if (!examState.examActive || examOverlayOpen) return;
+              pickExamQuestion([entry.uid]);
+              renderExamCard();
+            } else {
+              drawErr();
+            }
+          }, 1000);
+        }
+      };
+
+      // Déclenchement anti-triche quand l'utilisateur quitte l'onglet, change d'app ou minimise
+      const registerExamCheat = () => {
+        if (!examState.examActive || examDone || examOverlayOpen) return;
+        const now = Date.now();
+        if (now < examStartGraceUntil || now - examLastCheatTs < 1000) return;
+        examLastCheatTs = now;
+        stopExamTimers();
+        examState.tricheDetectee = true;
+        examState.tricheCount += 1;
+        examState.lastQuestionUid = examState.currentUid;
+        saveExamState();
+      };
+
+      const handleExamReturn = () => {
+        if (!examState.examActive || examDone || !examState.tricheDetectee) return;
+        examState.tricheDetectee = false;
+        const prevUid = examState.lastQuestionUid || examState.currentUid;
+        saveExamState();
+
+        if (examState.tricheCount >= 3) {
+          showExamOverlay({
+            icon: "🚫",
+            title: currentLang === "ht" ? "3 SÒTI DETEKTE" : "3 SORTIES DÉTECTÉES",
+            desc: currentLang === "ht"
+              ? "Ou kite 3 fwa. Reli leson an epi rekòmanse."
+              : "Tu as quitté 3 fois. Relis la leçon et recommence.",
+            buttons: [{
+              label: currentLang === "ht" ? "RETOUNEN NAN LESON AN" : "RETOURNER À LA LEÇON",
+              onClick: () => closeExamAndReturn(
+                currentLang === "ht"
+                  ? "Ou kite 3 fwa. Reli leson an epi rekòmanse."
+                  : "Tu as quitté 3 fois. Relis la leçon et recommence."
+              ),
+            }],
+          });
+          return;
+        }
+
+        // Nouvelle question DIFFÉRENTE, timer remis à 30s, compteur d'échec remis à 0
+        pickExamQuestion([prevUid]);
+        showExamOverlay({
+          warn: true,
+          icon: "⚠️",
+          title: currentLang === "ht" ? "⚠️ OU KITE EGZAMEN AN !" : "⚠️ TU AS QUITTÉ L'EXAMEN !",
+          desc: currentLang === "ht"
+            ? "Pou sa rete jis, ou resevwa yon NOUVO QUIZ DIFERAN. Tan an rekòmanse a 30s."
+            : "⚠️ TU AS QUITTÉ L'EXAMEN ! Pour être juste, tu reçois un NOUVEAU QUIZ DIFFÉRENT.",
+          buttons: [{
+            label: currentLang === "ht" ? "KONTINYE AK NOUVO KESYON AN →" : "NOUVELLE QUESTION →",
+            onClick: () => renderExamCard(),
+          }],
+        });
+      };
+
+      const openAntiCheatExam = (modId, stepIdx, isResumeAfterReload = false) => {
+        stopGameTimer();
+        examDone = false;
+        examLockedAnswer = false;
+        examSelectedOpt = null;
+        examOverlayOpen = false;
+        examOverlayEl.classList.remove("open");
+
+        if (!isResumeAfterReload) {
+          examState = defaultExamState();
+          examState.examActive = true;
+          examState.modId = modId;
+          examState.stepIdx = stepIdx;
+          pickExamQuestion([]);
+        } else {
+          // Recharge pendant l'examen -> nouveau quiz différent comptabilisé
+          examState.tricheDetectee = true;
+          examState.tricheCount += 1;
+          saveExamState();
+        }
+
+        examStartGraceUntil = Date.now() + 1200;
+        document.body.classList.add("exam-active");
+        examPageEl.classList.add("active");
+        if (!examHistoryArmed) {
+          window.history.pushState({ drlnxExam: true }, "", window.location.href);
+          examHistoryArmed = true;
+        }
+        if (document.documentElement.requestFullscreen && !isResumeAfterReload) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+        renderExamCard();
+        if (isResumeAfterReload) handleExamReturn();
+      };
+
+      // Boutons principaux de la page examen
+      $("#examVerifyBtn").addEventListener("click", () => handleExamVerify(false));
+      $("#examQuitBtn").addEventListener("click", () => {
+        showExamOverlay({
+          warn: true,
+          icon: "⚠️",
+          title: currentLang === "ht" ? "KITE EGZAMEN AN ?" : "QUITTER LE QUIZ ?",
+          desc: currentLang === "ht"
+            ? "Ou nan mitan yon quiz ! Si ou kite, ou ap rekòmanse ak yon nouvo quiz diferan."
+            : "Tu es en plein quiz ! Si tu quittes, tu recommences avec un nouveau quiz différent.",
+          buttons: [
+            { label: currentLang === "ht" ? "KONTINYE QUIZ LA" : "CONTINUER LE QUIZ", onClick: () => startExamTimer() },
+            { label: currentLang === "ht" ? "WI, KITE (ABANDON)" : "OUI, QUITTER (ABANDON)", cls: "secondary", onClick: () => closeExamAndReturn() },
+          ],
+        });
+      });
+
+      // Anti-triche : visibilité, blur, focus
+      document.addEventListener("visibilitychange", () => {
+        if (!examState.examActive || examDone) return;
+        if (document.hidden) registerExamCheat();
+        else handleExamReturn();
+      });
+      window.addEventListener("blur", () => {
+        if (!examState.examActive || examDone) return;
+        registerExamCheat();
+      });
+      window.addEventListener("focus", () => {
+        if (!examState.examActive || examDone) return;
+        handleExamReturn();
+      });
+
+      // Anti-triche : clic droit, sélection, copier/couper/coller, molette, clavier
+      document.addEventListener("contextmenu", (e) => {
+        if (examState.examActive) e.preventDefault();
+      });
+      ["copy", "cut", "paste", "selectstart", "dragstart"].forEach((evt) => {
+        document.addEventListener(evt, (e) => {
+          if (examState.examActive) e.preventDefault();
+        });
+      });
+      document.addEventListener("wheel", (e) => {
+        if (examState.examActive) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener("touchmove", (e) => {
+        if (examState.examActive) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener("keydown", (e) => {
+        if (!examState.examActive) return;
+        const k = e.key.toLowerCase();
+        const blockedNav = ["arrowup", "arrowdown", "arrowleft", "arrowright", "pageup", "pagedown", "home", "end", " "];
+        if (
+          k === "f12" ||
+          (e.ctrlKey && k === "u") ||
+          (e.ctrlKey && e.shiftKey && (k === "i" || k === "j" || k === "c")) ||
+          (e.metaKey && e.altKey && k === "i") ||
+          (e.metaKey && k === "u") ||
+          blockedNav.includes(k)
+        ) {
+          e.preventDefault();
+        }
+      });
+
+      // Bouton Retour du navigateur -> avertissement sans quitter (in-app, sans window.alert)
+      window.addEventListener("popstate", () => {
+        if (!examState.examActive) {
+          examHistoryArmed = false;
+          return;
+        }
+        window.history.pushState({ drlnxExam: true }, "", window.location.href);
+        showExamOverlay({
+          warn: true,
+          icon: "⚠️",
+          title: currentLang === "ht" ? "EGZAMEN AN KOU" : "EXAMEN EN COURS",
+          desc: currentLang === "ht"
+            ? "Ou nan mitan yon quiz ! Si ou kite, ou ap rekòmanse ak yon nouvo quiz diferan."
+            : "Tu es en plein quiz ! Si tu quittes, tu recommences avec un nouveau quiz différent.",
+          buttons: [
+            { label: currentLang === "ht" ? "RETE NAN QUIZ LA" : "RESTER DANS LE QUIZ", onClick: () => startExamTimer() },
+            { label: currentLang === "ht" ? "KITE (ABANDON)" : "QUITTER (ABANDON)", cls: "secondary", onClick: () => closeExamAndReturn() },
+          ],
+        });
+      });
+
+      // Avertissement natif si l'utilisateur ferme/recharge l'onglet en plein examen
+      window.addEventListener("beforeunload", (e) => {
+        if (!examState.examActive || examDone) return;
+        examState.tricheDetectee = true;
+        saveExamState();
+        e.preventDefault();
+        e.returnValue = "";
+      });
+
       /* ---------- INITIALISATION ---------- */
       applyLang(currentLang);
       const initialHash = window.location.hash.replace("#", "");
       navigate(validPages.includes(initialHash) ? initialHash : "accueil", false);
+      try {
+        const savedExam = JSON.parse(window.localStorage.getItem(EXAM_STORE_KEY) || "null");
+        if (savedExam && savedExam.examActive && savedExam.modId) {
+          examState = { ...defaultExamState(), ...savedExam };
+          openAntiCheatExam(examState.modId, Number(examState.stepIdx || 0), true);
+        }
+      } catch { /* ignore */ }
     })();
   </script>
 </body>
