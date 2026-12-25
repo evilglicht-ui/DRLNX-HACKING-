@@ -1,0 +1,3167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050807" />
+  <meta
+    name="description"
+    content="DRLNX SECURITY — Apprenez la cybersécurité de manière éthique. Formation, pentest légal, labs CTF interactifs et sensibilisation depuis Croix-des-Bouquets, Haïti."
+  />
+  <meta property="og:title" content="DRLNX SECURITY | Hacking Éthique & Cybersécurité" />
+  <meta
+    property="og:description"
+    content="Apprenez la cybersécurité de manière éthique — Services, Labs CTF interactifs et formation pratique."
+  />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>DRLNX SECURITY | Hacking Éthique &amp; Cybersécurité</title>
+
+  <style>
+    /* ============================================================
+       DRLNX SECURITY — FEUILLE DE STYLE PRINCIPALE (MODE SOMBRE & CLAIR)
+       Fichier autonome prêt pour GitHub Pages
+       ============================================================ */
+    :root {
+      --bg: #050807;
+      --bg-alt: #080f0d;
+      --panel: #0a1411;
+      --panel2: #0f1d18;
+      --green: #00ff66;
+      --green-dim: #00c950;
+      --green-soft: rgba(0, 255, 102, 0.08);
+      --green-glow: rgba(0, 255, 102, 0.35);
+      --red: #ff3155;
+      --red-soft: rgba(255, 49, 85, 0.12);
+      --blue: #28bfff;
+      --blue-soft: rgba(40, 191, 255, 0.1);
+      --text: #e6fff1;
+      --muted: #84aa99;
+      --line: rgba(0, 255, 102, 0.22);
+      --nav-bg: rgba(5, 8, 7, 0.84);
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.45), 0 0 24px rgba(0, 255, 102, 0.08);
+      --mono: "JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --radius: 14px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.light {
+      --bg: #eef7f2;
+      --bg-alt: #e3f1ea;
+      --panel: #ffffff;
+      --panel2: #e7f3ec;
+      --green: #008a3e;
+      --green-dim: #006b30;
+      --green-soft: rgba(0, 138, 62, 0.09);
+      --green-glow: rgba(0, 138, 62, 0.22);
+      --red: #d41e42;
+      --red-soft: rgba(212, 30, 66, 0.1);
+      --blue: #027bb5;
+      --blue-soft: rgba(2, 123, 181, 0.1);
+      --text: #092117;
+      --muted: #3d6352;
+      --line: rgba(0, 120, 55, 0.22);
+      --nav-bg: rgba(238, 247, 242, 0.9);
+      --shadow: 0 12px 30px rgba(0, 60, 30, 0.09);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 88px;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      overflow-x: hidden;
+      line-height: 1.65;
+      transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    img,
+    svg {
+      display: block;
+    }
+
+    ::selection {
+      background: var(--green);
+      color: #021208;
+    }
+
+    /* ============================================================
+       BARRE DE PROGRESSION DE SCROLL (EFFET #1)
+       ============================================================ */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, var(--green), var(--blue), var(--red));
+      box-shadow: 0 0 12px var(--green);
+      transition: width 0.08s linear;
+    }
+
+    /* ============================================================
+       ÉCRAN DE CHARGEMENT HACKER 0-100% (EFFET #2)
+       ============================================================ */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: #030605;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      transition: opacity 0.6s var(--ease), visibility 0.6s var(--ease);
+    }
+
+    .loader.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-box {
+      width: min(400px, 92vw);
+      text-align: center;
+      border: 1px solid rgba(0, 255, 102, 0.28);
+      border-radius: 16px;
+      padding: 36px 28px;
+      background: linear-gradient(145deg, #07100c, #040907);
+      box-shadow: 0 0 50px rgba(0, 255, 102, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .loader-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 30%,
+        rgba(0, 255, 102, 0.07) 50%,
+        transparent 70%
+      );
+      animation: shimmerSweep 2.4s linear infinite;
+    }
+
+    .loader-logo {
+      font-size: clamp(22px, 5vw, 30px);
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: #00ff66;
+      text-shadow: 0 0 20px rgba(0, 255, 102, 0.55);
+      margin-bottom: 10px;
+      animation: neonFlicker 3.2s infinite;
+    }
+
+    .loader-logo span {
+      color: #ff3155;
+    }
+
+    .loader-status {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: #28bfff;
+      margin-bottom: 22px;
+      text-transform: uppercase;
+    }
+
+    .loader-track {
+      height: 6px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(0, 255, 102, 0.12);
+      overflow: hidden;
+      border: 1px solid rgba(0, 255, 102, 0.2);
+    }
+
+    .loader-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00ff66, #28bfff);
+      box-shadow: 0 0 18px #00ff66;
+      transition: width 0.07s linear;
+    }
+
+    .loader-meta {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #84aa99;
+    }
+
+    .loader-meta strong {
+      color: #00ff66;
+    }
+
+    .loader-skip {
+      margin-top: 20px;
+      background: transparent;
+      border: 1px solid rgba(132, 170, 153, 0.35);
+      color: #84aa99;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      transition: 0.2s;
+      position: relative;
+      z-index: 2;
+    }
+
+    .loader-skip:hover {
+      border-color: #00ff66;
+      color: #00ff66;
+    }
+
+    /* ============================================================
+       ARRIÈRE-PLANS DYNAMIQUES (MATRIX, GRILLE, PARALLAX, SCAN, NOISE, GLOW)
+       ============================================================ */
+    #matrixCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -5;
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    body.light #matrixCanvas {
+      opacity: 0.1;
+    }
+
+    #particlesCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -4;
+      pointer-events: none;
+    }
+
+    .cyber-grid {
+      position: fixed;
+      inset: -10%;
+      z-index: -3;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0, 255, 102, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 102, 0.05) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at 50% 45%, #000 10%, transparent 78%);
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 10%, transparent 78%);
+      will-change: transform;
+    }
+
+    body.light .cyber-grid {
+      background-image:
+        linear-gradient(rgba(0, 120, 55, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 120, 55, 0.06) 1px, transparent 1px);
+    }
+
+    .ambient-orbs {
+      position: fixed;
+      inset: -25%;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(0, 255, 102, 0.12), transparent 28%),
+        radial-gradient(circle at 82% 70%, rgba(40, 191, 255, 0.09), transparent 28%),
+        radial-gradient(circle at 50% 90%, rgba(255, 49, 85, 0.07), transparent 24%);
+      animation: ambientDrift 18s ease-in-out infinite alternate;
+    }
+
+    .scan-laser {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 110px;
+      background: linear-gradient(
+        180deg,
+        transparent,
+        rgba(0, 255, 102, 0.055),
+        rgba(0, 255, 102, 0.16),
+        rgba(0, 255, 102, 0.03),
+        transparent
+      );
+      z-index: 3;
+      pointer-events: none;
+      animation: laserScan 8.5s linear infinite;
+    }
+
+    body.light .scan-laser {
+      opacity: 0.3;
+    }
+
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+    }
+
+    .pointer-glow {
+      position: fixed;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(circle, rgba(0, 255, 102, 0.12), transparent 68%);
+      transform: translate(-50%, -50%);
+      transition: opacity 0.3s ease;
+    }
+
+    body.light .pointer-glow {
+      background: radial-gradient(circle, rgba(0, 138, 62, 0.09), transparent 68%);
+    }
+
+    .side-telemetry {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      writing-mode: vertical-rl;
+      font-size: 9px;
+      letter-spacing: 0.32em;
+      color: rgba(0, 255, 102, 0.28);
+      z-index: 2;
+      pointer-events: none;
+      animation: sideFloat 6s ease-in-out infinite;
+    }
+
+    .side-telemetry.left {
+      left: 12px;
+    }
+
+    .side-telemetry.right {
+      right: 12px;
+      color: rgba(40, 191, 255, 0.28);
+      animation-delay: -3s;
+    }
+
+    /* ============================================================
+       CONTENEUR GLOBAL & TYPOGRAPHIE
+       ============================================================ */
+    main {
+      position: relative;
+      z-index: 5;
+    }
+
+    .wrap {
+      width: min(1160px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .section {
+      padding: 100px 0;
+      position: relative;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--green);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .section-head h2 {
+      margin: 12px 0 0;
+      font-size: clamp(28px, 4.5vw, 44px);
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+    }
+
+    .section-head h2 span {
+      color: var(--green);
+      text-shadow: 0 0 22px var(--green-soft);
+    }
+
+    .section-head p {
+      margin: 0;
+      max-width: 420px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.75;
+    }
+
+    /* Séparateur onde neon */
+    .cyber-divider {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--line),
+        rgba(40, 191, 255, 0.35),
+        var(--line),
+        transparent
+      );
+      background-size: 200% 100%;
+      animation: shimmerSweep 6s linear infinite;
+    }
+
+    /* ============================================================
+       1. NAVBAR FIXE + MENU BURGER ANIMÉ
+       ============================================================ */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      transition: box-shadow 0.3s var(--ease), background-color 0.3s var(--ease);
+    }
+
+    .topbar.scrolled {
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 13px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: var(--green);
+      text-shadow: 0 0 16px var(--green-glow);
+      white-space: nowrap;
+      flex-shrink: 0;
+      animation: neonFlicker 4.8s infinite;
+    }
+
+    .brand .underscore {
+      color: var(--red);
+      animation: blink 1s steps(2) infinite;
+    }
+
+    .brand-tag {
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      color: var(--blue);
+      letter-spacing: 0.12em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      position: relative;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 0;
+      white-space: nowrap;
+      transition: color 0.22s ease, text-shadow 0.22s ease;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.28s var(--ease);
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--green);
+      text-shadow: 0 0 10px var(--green-soft);
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .nav-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      transition: transform 0.2s var(--ease), border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--green);
+      box-shadow: 0 0 16px var(--green-soft);
+      transform: rotate(12deg) scale(1.06);
+    }
+
+    .nav-cta {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--green);
+      background: var(--green);
+      color: #02160a;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      transition: transform 0.2s var(--ease), box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 0 22px var(--green-glow);
+    }
+
+    /* Burger animé */
+    .burger {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 10px;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .burger span {
+      display: block;
+      width: 100%;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--green);
+      transition: transform 0.3s var(--ease), opacity 0.25s ease;
+    }
+
+    .burger.open span:nth-child(1) {
+      transform: translateY(9px) rotate(45deg);
+    }
+
+    .burger.open span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .burger.open span:nth-child(3) {
+      transform: translateY(-9px) rotate(-45deg);
+    }
+
+    /* ============================================================
+       BOUTONS GLOBAUX (GLOW, SHIMMER, VIBRE, SCALE)
+       ============================================================ */
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 14px 22px;
+      border-radius: 9px;
+      border: 1px solid var(--green);
+      background: var(--green);
+      color: #02160a;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      overflow: hidden;
+      box-shadow: 0 0 20px var(--green-soft);
+      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), background-color 0.2s;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.35) 50%, transparent 75%);
+      transform: translateX(-130%);
+      transition: transform 0.55s var(--ease);
+    }
+
+    .btn:hover::before {
+      transform: translateX(130%);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 0 28px var(--green-glow);
+      animation: btnVibrate 0.32s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn.secondary {
+      background: transparent;
+      color: var(--green);
+    }
+
+    .btn.secondary:hover {
+      background: var(--green-soft);
+    }
+
+    .btn.blue {
+      background: transparent;
+      border-color: var(--blue);
+      color: var(--blue);
+      box-shadow: 0 0 18px var(--blue-soft);
+    }
+
+    .btn.blue:hover {
+      background: var(--blue);
+      color: #01121c;
+      box-shadow: 0 0 26px rgba(40, 191, 255, 0.45);
+    }
+
+    .btn.solved {
+      background: #00ff66 !important;
+      border-color: #00ff66 !important;
+      color: #02160a !important;
+      box-shadow: 0 0 26px rgba(0, 255, 102, 0.5) !important;
+    }
+
+    /* ============================================================
+       2. SECTION HERO
+       ============================================================ */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      align-items: center;
+      padding: 124px 0 80px;
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      border: 1px solid var(--line);
+      background: var(--green-soft);
+      color: var(--green);
+      animation: badgePulse 3.2s ease-in-out infinite;
+    }
+
+    .badge.blue {
+      border-color: rgba(40, 191, 255, 0.35);
+      background: var(--blue-soft);
+      color: var(--blue);
+      animation-delay: -1.4s;
+    }
+
+    .badge.red {
+      border-color: rgba(255, 49, 85, 0.35);
+      background: var(--red-soft);
+      color: var(--red);
+      animation-delay: -0.7s;
+    }
+
+    /* Titre RGB Glitch */
+    .glitch {
+      position: relative;
+      display: inline-block;
+      margin: 8px 0 18px;
+      font-size: clamp(38px, 6.8vw, 76px);
+      line-height: 0.98;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      text-shadow: 2px 0 var(--red), -2px 0 var(--blue);
+      animation: glitchMain 4.5s infinite;
+    }
+
+    .glitch em {
+      display: block;
+      font-style: normal;
+      color: var(--green);
+      text-shadow: 0 0 28px var(--green-glow), 2px 0 var(--red), -2px 0 var(--blue);
+    }
+
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .glitch::before {
+      color: var(--red);
+      transform: translate(-2px, 0);
+      clip-path: polygon(0 0, 100% 0, 100% 34%, 0 34%);
+      animation: glitchSliceA 3.8s infinite linear alternate-reverse;
+    }
+
+    .glitch::after {
+      color: var(--blue);
+      transform: translate(2px, 0);
+      clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+      animation: glitchSliceB 3.1s infinite linear alternate-reverse;
+    }
+
+    .hero-sub {
+      font-size: clamp(14px, 1.8vw, 17px);
+      color: var(--text);
+      margin: 0 0 12px;
+      font-weight: 600;
+    }
+
+    .hero-desc {
+      color: var(--muted);
+      font-size: 13px;
+      max-width: 560px;
+      margin: 0;
+      line-height: 1.8;
+    }
+
+    .hero-typed {
+      margin: 22px 0 28px;
+      min-height: 28px;
+      font-size: 13px;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 9px;
+      height: 16px;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: blink 0.85s steps(2) infinite;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .hero-meta {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .hero-meta .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-right: 7px;
+      box-shadow: 0 0 12px var(--green);
+      animation: dotPulse 1.6s infinite;
+    }
+
+    /* Colonne droite Hero : Terminal vivant + Noyau hologramme */
+    .hero-right {
+      display: grid;
+      gap: 20px;
+    }
+
+    .holo-core {
+      position: relative;
+      height: 220px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, var(--panel), var(--panel2));
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      animation: floatY 5.5s ease-in-out infinite;
+    }
+
+    .holo-ring {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      border: 1px dashed rgba(40, 191, 255, 0.55);
+      animation: spinSlow 20s linear infinite;
+    }
+
+    .holo-ring.r2 {
+      width: 126px;
+      height: 126px;
+      border-color: rgba(255, 49, 85, 0.55);
+      animation: spinSlow 13s linear infinite reverse;
+    }
+
+    .holo-ring.r3 {
+      width: 210px;
+      height: 210px;
+      border-style: solid;
+      border-color: rgba(0, 255, 102, 0.22);
+      animation: ringWave 4s ease-in-out infinite;
+    }
+
+    .holo-center {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .holo-icon {
+      font-size: 46px;
+      filter: drop-shadow(0 0 16px var(--green-glow));
+      animation: bounceSoft 3.2s ease-in-out infinite;
+    }
+
+    .holo-center small {
+      display: block;
+      margin-top: 6px;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      color: var(--green);
+    }
+
+    .holo-tag {
+      position: absolute;
+      font-size: 10px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--blue);
+    }
+
+    .holo-tag.t1 {
+      top: 14px;
+      right: 14px;
+    }
+
+    .holo-tag.t2 {
+      bottom: 14px;
+      left: 14px;
+      color: var(--red);
+      border-color: rgba(255, 49, 85, 0.4);
+    }
+
+    /* Terminal vivant */
+    .terminal {
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #030705;
+      color: #a8ffc8;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .term-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(0, 255, 102, 0.06);
+      border-bottom: 1px solid rgba(0, 255, 102, 0.18);
+      font-size: 11px;
+      color: #84aa99;
+    }
+
+    .term-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .term-dots i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .term-dots i:nth-child(1) { background: #ff3155; }
+    .term-dots i:nth-child(2) { background: #ffc857; }
+    .term-dots i:nth-child(3) { background: #00ff66; }
+
+    .term-body {
+      padding: 16px;
+      min-height: 196px;
+      max-height: 240px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.75;
+    }
+
+    .term-line {
+      margin-bottom: 4px;
+      word-break: break-word;
+      animation: slideInLeft 0.28s var(--ease);
+    }
+
+    .term-prompt {
+      color: #00ff66;
+    }
+
+    .term-out {
+      color: #28bfff;
+    }
+
+    .term-warn {
+      color: #ff6b86;
+    }
+
+    .term-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-top: 1px solid rgba(0, 255, 102, 0.14);
+      background: rgba(0, 255, 102, 0.03);
+    }
+
+    .term-form input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #e6fff1;
+      font-size: 12px;
+    }
+
+    /* ============================================================
+       3. SERVICES — 4 CARTES 3D FLIP / TILT
+       ============================================================ */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .card-3d {
+      position: relative;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: linear-gradient(150deg, var(--panel), var(--panel2));
+      padding: 26px 22px;
+      min-height: 295px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.25s var(--ease), border-color 0.25s, box-shadow 0.25s;
+      box-shadow: var(--shadow);
+    }
+
+    .card-3d::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        125deg,
+        transparent 20%,
+        rgba(0, 255, 102, 0.09) 50%,
+        transparent 80%
+      );
+      transform: translateX(-125%);
+      transition: transform 0.7s var(--ease);
+      pointer-events: none;
+    }
+
+    .card-3d:hover::before {
+      transform: translateX(125%);
+    }
+
+    .card-3d:hover {
+      border-color: var(--green);
+      box-shadow: 0 20px 44px rgba(0, 255, 102, 0.16);
+    }
+
+    /* Coins cyber décoratifs */
+    .card-3d::after {
+      content: "";
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 14px;
+      height: 14px;
+      border-top: 2px solid var(--blue);
+      border-right: 2px solid var(--blue);
+      opacity: 0.5;
+      transition: transform 0.3s var(--ease), opacity 0.3s;
+    }
+
+    .card-3d:hover::after {
+      opacity: 1;
+      transform: translate(2px, -2px);
+    }
+
+    .card-num {
+      font-size: 10px;
+      color: var(--red);
+      letter-spacing: 0.2em;
+    }
+
+    .card-icon {
+      margin: 18px 0 14px;
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      border: 1px solid var(--line);
+      background: var(--green-soft);
+      transition: transform 0.35s var(--ease);
+    }
+
+    .card-3d:hover .card-icon {
+      transform: translateZ(20px) scale(1.1) rotate(-6deg);
+    }
+
+    .card-3d h3 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--text);
+    }
+
+    .card-3d p {
+      margin: 0 0 20px;
+      font-size: 12px;
+      color: var(--muted);
+      flex: 1;
+      line-height: 1.75;
+    }
+
+    .card-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      transition: background-color 0.22s, color 0.22s, border-color 0.22s, transform 0.2s;
+    }
+
+    .card-btn:hover {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #01131d;
+      transform: translateY(-2px);
+    }
+
+    /* ============================================================
+       4. LABS / CTF INTERACTIFS
+       ============================================================ */
+    .labs-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      font-size: 12px;
+    }
+
+    .score-display strong {
+      color: var(--green);
+      font-size: 15px;
+    }
+
+    .labs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .lab-card {
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: linear-gradient(155deg, var(--panel), var(--panel2));
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s var(--ease), border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .lab-card:hover {
+      transform: translateY(-7px);
+      border-color: var(--blue);
+      box-shadow: 0 18px 38px rgba(40, 191, 255, 0.12);
+    }
+
+    .lab-card.completed {
+      border-color: var(--green);
+      box-shadow: 0 0 28px rgba(0, 255, 102, 0.18);
+    }
+
+    .lab-top {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--green-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .lab-top .diff {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .lab-card.completed .lab-top .diff {
+      color: var(--green);
+    }
+
+    .lab-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 12px;
+    }
+
+    .lab-body h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .lab-body p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .lab-clue {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px dashed var(--line);
+      color: var(--blue);
+      font-size: 11px;
+    }
+
+    .lab-input {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .lab-input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 14px var(--green-soft);
+    }
+
+    .lab-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .lab-feedback {
+      min-height: 22px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 6px;
+      transition: opacity 0.2s;
+    }
+
+    .lab-feedback.ok {
+      color: var(--green);
+    }
+
+    .lab-feedback.err {
+      color: var(--red);
+    }
+
+    .hint-btn {
+      align-self: flex-start;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 2px 0;
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+
+    .hint-btn:hover {
+      color: var(--blue);
+    }
+
+    .hint-box {
+      display: none;
+      font-size: 11px;
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      border: 1px solid rgba(40, 191, 255, 0.3);
+    }
+
+    .hint-box.show {
+      display: block;
+      animation: popIn 0.25s var(--ease);
+    }
+
+    .shake {
+      animation: shakeX 0.38s ease;
+    }
+
+    /* ============================================================
+       5. STATISTIQUES (COMPTEURS ANIMÉS)
+       ============================================================ */
+    .stats-band {
+      padding: 72px 0;
+      background: linear-gradient(180deg, transparent, var(--green-soft), transparent);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .stat-card {
+      padding: 32px 22px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--panel);
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s var(--ease), border-color 0.3s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: var(--green);
+    }
+
+    .stat-emoji {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .stat-value {
+      font-size: clamp(32px, 4.5vw, 48px);
+      font-weight: 900;
+      color: var(--green);
+      text-shadow: 0 0 24px var(--green-soft);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      margin-top: 8px;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       6. À PROPOS
+       ============================================================ */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 44px;
+      align-items: start;
+    }
+
+    .about-copy h2 {
+      font-size: clamp(28px, 4vw, 42px);
+      margin: 12px 0 18px;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+
+    .about-copy h2 span {
+      color: var(--green);
+    }
+
+    .about-copy p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.85;
+      margin: 0 0 16px;
+    }
+
+    .ethics-rule {
+      margin-top: 22px;
+      padding: 16px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 49, 85, 0.35);
+      background: var(--red-soft);
+      font-size: 12px;
+      line-height: 1.75;
+    }
+
+    .ethics-rule strong {
+      color: var(--red);
+    }
+
+    .haiti-note {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(40, 191, 255, 0.3);
+      background: var(--blue-soft);
+    }
+
+    .advantages {
+      display: grid;
+      gap: 16px;
+    }
+
+    .adv-card {
+      padding: 22px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, var(--panel), var(--panel2));
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      transition: transform 0.28s var(--ease), border-color 0.28s;
+      box-shadow: var(--shadow);
+    }
+
+    .adv-card:hover {
+      transform: translateX(8px);
+      border-color: var(--green);
+    }
+
+    .adv-icon {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: var(--green-soft);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+
+    .adv-card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .adv-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ============================================================
+       7. CONTACT
+       ============================================================ */
+    .contact-box {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 40px;
+      padding: 40px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, var(--panel), var(--panel2));
+      box-shadow: var(--shadow);
+    }
+
+    .contact-info h2 {
+      font-size: clamp(26px, 3.8vw, 38px);
+      margin: 12px 0 14px;
+      line-height: 1.15;
+    }
+
+    .contact-info h2 span {
+      color: var(--green);
+    }
+
+    .contact-info p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+      margin: 0 0 24px;
+    }
+
+    .contact-items {
+      display: grid;
+      gap: 14px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-size: 12px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .contact-item:hover {
+      border-color: var(--green);
+      transform: translateX(4px);
+    }
+
+    .contact-item span.ico {
+      font-size: 20px;
+    }
+
+    .contact-item small {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .contact-form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 16px var(--green-soft);
+    }
+
+    .field textarea {
+      min-height: 125px;
+      resize: vertical;
+    }
+
+    .form-status {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .form-status.show {
+      display: block;
+      animation: popIn 0.3s var(--ease);
+    }
+
+    /* ============================================================
+       8. FOOTER
+       ============================================================ */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 36px 0;
+      position: relative;
+      z-index: 5;
+      background: var(--bg-alt);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .footer-copy strong {
+      color: var(--green);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-links a {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      font-size: 11px;
+      color: var(--text);
+      transition: border-color 0.2s, color 0.2s, transform 0.2s;
+    }
+
+    .footer-links a:hover {
+      border-color: var(--green);
+      color: var(--green);
+      transform: translateY(-3px);
+    }
+
+    /* ============================================================
+       TOAST, BOUTON RETOUR HAUT ↑, PARTICULES CONFETTI
+       ============================================================ */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 90;
+      max-width: min(360px, calc(100vw - 48px));
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--green);
+      background: var(--panel);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), 0 0 20px var(--green-soft);
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast.err {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .back-top {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 80;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--green);
+      background: var(--panel);
+      color: var(--green);
+      font-size: 20px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 20px var(--green-soft);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(16px);
+      transition: opacity 0.28s, transform 0.28s var(--ease), visibility 0.28s, background-color 0.2s;
+    }
+
+    .back-top.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .back-top:hover {
+      background: var(--green);
+      color: #02160a;
+      transform: translateY(-4px) scale(1.06);
+    }
+
+    .confetti-bit {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 95;
+      animation: confettiFly 0.95s var(--ease) forwards;
+    }
+
+    /* ============================================================
+       ANIMATIONS D'APPARITION AU SCROLL (REVEAL)
+       ============================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    }
+
+    .reveal.from-left {
+      transform: translateX(-28px);
+    }
+
+    .reveal.from-right {
+      transform: translateX(28px);
+    }
+
+    .reveal.zoom {
+      transform: scale(0.92);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ============================================================
+       KEYFRAMES (50+ EFFETS CUMULÉS)
+       ============================================================ */
+    @keyframes ambientDrift {
+      to { transform: translate(4%, -3%) rotate(8deg); }
+    }
+
+    @keyframes laserScan {
+      0% { transform: translateY(-130vh); }
+      100% { transform: translateY(130vh); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    @keyframes neonFlicker {
+      0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
+      20%, 24%, 55% { opacity: 0.72; }
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.65; }
+    }
+
+    @keyframes badgePulse {
+      0%, 100% { box-shadow: 0 0 0 rgba(0, 255, 102, 0); }
+      50% { box-shadow: 0 0 18px var(--green-soft); }
+    }
+
+    @keyframes glitchMain {
+      0%, 91%, 100% {
+        text-shadow: 2px 0 var(--red), -2px 0 var(--blue);
+        transform: none;
+      }
+      92% {
+        text-shadow: -4px 0 var(--red), 4px 0 var(--blue);
+        transform: skew(2deg);
+      }
+      94% {
+        text-shadow: 4px 0 var(--red), -4px 0 var(--blue);
+        transform: skew(-1.5deg);
+      }
+      96% {
+        text-shadow: -2px 2px var(--red), 2px -2px var(--blue);
+        transform: translate(1px, -1px);
+      }
+    }
+
+    @keyframes glitchSliceA {
+      0%, 88%, 100% { opacity: 0; transform: translate(0, 0); }
+      90% { opacity: 0.85; transform: translate(-4px, -1px); }
+      93% { opacity: 0.6; transform: translate(3px, 1px); }
+    }
+
+    @keyframes glitchSliceB {
+      0%, 85%, 100% { opacity: 0; transform: translate(0, 0); }
+      87% { opacity: 0.85; transform: translate(4px, 1px); }
+      91% { opacity: 0.55; transform: translate(-3px, -1px); }
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes ringWave {
+      0%, 100% { transform: scale(0.95); opacity: 0.5; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes bounceSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes sideFloat {
+      0%, 100% { transform: translateY(-50%); }
+      50% { transform: translateY(calc(-50% - 14px)); }
+    }
+
+    @keyframes btnVibrate {
+      0%, 100% { transform: translateY(-3px) scale(1.03); }
+      25% { transform: translateY(-3px) scale(1.03) rotate(-0.8deg); }
+      75% { transform: translateY(-3px) scale(1.03) rotate(0.8deg); }
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-14px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes confettiFly {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.4) rotate(540deg); opacity: 0; }
+    }
+
+    /* ============================================================
+       RESPONSIVE — TABLETTE & MOBILE
+       ============================================================ */
+    @media (max-width: 1024px) {
+      .hero-grid,
+      .about-grid,
+      .contact-box {
+        grid-template-columns: 1fr;
+      }
+
+      .services-grid,
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .labs-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .nav-cta,
+      .brand-tag,
+      .side-telemetry {
+        display: none;
+      }
+
+      .burger {
+        display: flex;
+      }
+
+      .nav-links {
+        position: fixed;
+        top: 68px;
+        left: 14px;
+        right: 14px;
+        padding: 16px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-12px) scale(0.98);
+        transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), visibility 0.25s;
+      }
+
+      .nav-links.open {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+      }
+
+      .nav-links a {
+        padding: 12px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+      }
+
+      .nav-links a:hover {
+        background: var(--green-soft);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .wrap {
+        width: calc(100% - 28px);
+      }
+
+      .hero {
+        padding: 106px 0 60px;
+      }
+
+      .services-grid,
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        padding: 72px 0;
+      }
+
+      .contact-box {
+        padding: 24px 18px;
+      }
+
+      .footer-inner {
+        justify-content: center;
+        text-align: center;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Barre de progression de scroll -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- Écran de chargement hacker 0 à 100% -->
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader-box">
+      <div class="loader-logo">DRLNX<span>_</span>SECURITY</div>
+      <div class="loader-status">INITIALISATION DU SYSTEME</div>
+      <div class="loader-track">
+        <div class="loader-bar" id="loaderBar"></div>
+      </div>
+      <div class="loader-meta">
+        <span id="loaderStep">Chargement des modules...</span>
+        <strong id="loaderPct">0%</strong>
+      </div>
+      <button type="button" class="loader-skip" id="skipLoader">PASSER →</button>
+    </div>
+  </div>
+
+  <!-- Couches d'arrière-plan animées -->
+  <canvas id="matrixCanvas" aria-hidden="true"></canvas>
+  <canvas id="particlesCanvas" aria-hidden="true"></canvas>
+  <div class="cyber-grid" id="cyberGrid" aria-hidden="true"></div>
+  <div class="ambient-orbs" aria-hidden="true"></div>
+  <div class="scan-laser" aria-hidden="true"></div>
+  <div class="noise-overlay" aria-hidden="true"></div>
+  <div class="pointer-glow" id="pointerGlow" aria-hidden="true"></div>
+
+  <div class="side-telemetry left" aria-hidden="true">ETHICAL HACKING • CROIX-DES-BOUQUETS • HAÏTI</div>
+  <div class="side-telemetry right" aria-hidden="true">DEFEND • EDUCATE • SECURE • DRLNX 2026</div>
+
+  <!-- ============================================================
+       1. NAVBAR FIXE
+       ============================================================ -->
+  <header class="topbar" id="topbar">
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#akey" class="brand">
+        🛡️ DRLNX<span class="underscore">_</span>
+        <span class="brand-tag">HT</span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="#akey" class="active">Akèy</a>
+        <a href="#sevis">Sèvis</a>
+        <a href="#labs">Labs</a>
+        <a href="#apropos">A propos</a>
+        <a href="#kontak">Kontak</a>
+      </div>
+
+      <div class="nav-tools">
+        <button
+          type="button"
+          class="icon-btn"
+          id="themeToggle"
+          aria-label="Changer le thème clair ou sombre"
+          title="Changer le thème"
+        >
+          🌙
+        </button>
+        <a href="#labs" class="nav-cta">Commencer</a>
+        <button
+          type="button"
+          class="burger"
+          id="burgerBtn"
+          aria-label="Ouvrir le menu mobile"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============================================================
+         2. SECTION HERO
+         ============================================================ -->
+    <section class="hero" id="akey">
+      <div class="wrap hero-grid">
+        <div class="reveal from-left">
+          <div class="hero-badges">
+            <span class="badge">🛡️ 100% Légal</span>
+            <span class="badge blue">⚖️ 100% Éthique</span>
+            <span class="badge red">🇭🇹 Haïti &amp; International</span>
+          </div>
+
+          <h1 class="glitch" data-text="DRLNX SECURITY">
+            DRLNX <em>SECURITY</em>
+          </h1>
+
+          <p class="hero-sub">Apprenez la cybersécurité de manière éthique</p>
+          <p class="hero-desc">
+            Plateforme dédiée au hacking éthique légal, à la défense des systèmes
+            numériques et à la formation pratique. Protégez les entreprises, les
+            réseaux et les données avec des méthodes reconnues internationalement.
+          </p>
+
+          <div class="hero-typed" aria-live="polite">
+            <span style="color: var(--green);">&gt;</span>
+            <span id="heroTyped"></span>
+            <span class="cursor" aria-hidden="true"></span>
+          </div>
+
+          <div class="hero-actions">
+            <a href="#sevis" class="btn">⚡ COMMENCER</a>
+            <a href="#labs" class="btn secondary">🧪 VOIR LES LABS</a>
+          </div>
+
+          <div class="hero-meta">
+            <span><i class="dot"></i>Plateforme éducative active</span>
+            <span>📍 Croix-des-Bouquets, Haïti</span>
+            <span>🔐 Formation &amp; CTF locaux</span>
+          </div>
+        </div>
+
+        <div class="hero-right reveal from-right">
+          <div class="holo-core" aria-hidden="true">
+            <div class="holo-ring r3"></div>
+            <div class="holo-ring"></div>
+            <div class="holo-ring r2"></div>
+            <div class="holo-center">
+              <div class="holo-icon">🛡️</div>
+              <small>DEFENSE ACTIVE</small>
+            </div>
+            <span class="holo-tag t1">TLS 1.3 : ON</span>
+            <span class="holo-tag t2">MODE : ÉTHIQUE</span>
+          </div>
+
+          <!-- Terminal vivant dans le Hero -->
+          <div class="terminal" aria-label="Terminal interactif DRLNX">
+            <div class="term-bar">
+              <div class="term-dots"><i></i><i></i><i></i></div>
+              <span>drlnx@security:~</span>
+            </div>
+            <div class="term-body" id="termBody"></div>
+            <form class="term-form" id="termForm" autocomplete="off">
+              <span class="term-prompt">$</span>
+              <input
+                type="text"
+                id="termInput"
+                placeholder="Tapez help, whoami, mission ou clear..."
+                aria-label="Commande terminal"
+              />
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="cyber-divider"></div>
+
+    <!-- ============================================================
+         3. SECTION SERVICES (4 CARTES 3D)
+         ============================================================ -->
+    <section class="section" id="sevis">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Nos expertises</span>
+            <h2>Nos <span>Services</span></h2>
+          </div>
+          <p>
+            Des solutions complètes et une approche pédagogique claire pour
+            identifier les risques, sécuriser vos infrastructures et former vos équipes.
+          </p>
+        </div>
+
+        <div class="services-grid">
+          <article class="card-3d reveal" data-delay="0">
+            <div class="card-num">01 // ANALYSE</div>
+            <div class="card-icon">🎯</div>
+            <h3>Pentest Éthique</h3>
+            <p>
+              Tests d'intrusion autorisés sur vos applications web et systèmes
+              afin de détecter les failles avant qu'elles ne soient exploitées.
+            </p>
+            <button type="button" class="card-btn" data-subject="Pentest Éthique">
+              Demander ce service →
+            </button>
+          </article>
+
+          <article class="card-3d reveal" data-delay="80">
+            <div class="card-num">02 // RÉSEAU</div>
+            <div class="card-icon">🌐</div>
+            <h3>Sécurité Réseau</h3>
+            <p>
+              Audit d'architecture, pare-feu, segmentation Wi-Fi/LAN et
+              surveillance active pour bloquer toute tentative d'intrusion.
+            </p>
+            <button type="button" class="card-btn" data-subject="Sécurité Réseau">
+              Sécuriser mon réseau →
+            </button>
+          </article>
+
+          <article class="card-3d reveal" data-delay="160">
+            <div class="card-num">03 // DONNÉES</div>
+            <div class="card-icon">🔐</div>
+            <h3>Protection des Données</h3>
+            <p>
+              Chiffrement, politique de mots de passe forts, sauvegardes
+              sécurisées et prévention des fuites d'informations sensibles.
+            </p>
+            <button type="button" class="card-btn" data-subject="Protection des Données">
+              Protéger mes données →
+            </button>
+          </article>
+
+          <article class="card-3d reveal" data-delay="240">
+            <div class="card-num">04 // ACADÉMIE</div>
+            <div class="card-icon">🎓</div>
+            <h3>Formation Complète</h3>
+            <p>
+              Parcours progressif du niveau débutant à intermédiaire avec
+              exercices guidés, bonnes pratiques et labs CTF réalistes.
+            </p>
+            <button type="button" class="card-btn" data-subject="Formation Complète">
+              Voir la formation →
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="cyber-divider"></div>
+
+    <!-- ============================================================
+         4. SECTION LABS / CTF INTERACTIFS
+         ============================================================ -->
+    <section class="section" id="labs">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Entraînement pratique</span>
+            <h2>Labs / <span>CTF Interactifs</span></h2>
+          </div>
+          <p>
+            Testez vos connaissances sur trois défis locaux et éthiques.
+            Les réponses acceptent majuscules comme minuscules.
+          </p>
+        </div>
+
+        <div class="labs-toolbar reveal">
+          <div class="score-display">
+            🏆 Score actuel : <strong id="totalScore">0</strong> / 300 points
+          </div>
+          <div>
+            Défis validés : <strong id="solvedCount" style="color: var(--blue);">0 / 3</strong>
+          </div>
+          <button
+            type="button"
+            class="hint-btn"
+            id="resetLabsBtn"
+            style="font-size: 11px;"
+          >
+            ↺ Réinitialiser mes scores
+          </button>
+        </div>
+
+        <div class="labs-grid">
+          <!-- LAB 1 -->
+          <article class="lab-card reveal" data-lab-id="lab1" data-answer="dragon">
+            <div class="lab-top">
+              <span>LAB_01 // MOT DE PASSE</span>
+              <span class="diff">DÉBUTANT • +100 PTS</span>
+            </div>
+            <div class="lab-body">
+              <h3>Mot de passe</h3>
+              <p>
+                Retrouvez le mot de passe très courant caché dans cet exercice
+                d'audit. Il illustre pourquoi il faut éviter les mots simples.
+              </p>
+              <div class="lab-clue">
+                Indice technique : créature mythique qui crache du feu (6 lettres)
+              </div>
+              <input
+                type="text"
+                class="lab-input"
+                placeholder="Entrez votre réponse..."
+                aria-label="Réponse Lab 1 Mot de passe"
+              />
+              <button type="button" class="hint-btn" data-toggle-hint="h1">
+                💡 Afficher un indice
+              </button>
+              <div class="hint-box" id="h1">
+                C'est l'un des mots de passe les plus piratés au monde : commence par « d » et finit par « n ».
+              </div>
+              <div class="lab-actions">
+                <div class="lab-feedback" aria-live="polite"></div>
+                <button type="button" class="btn blue verify-btn">
+                  VERIFIER MA REPONSE
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- LAB 2 -->
+          <article class="lab-card reveal" data-lab-id="lab2" data-answer="V!olet-7_Route#92">
+            <div class="lab-top">
+              <span>LAB_02 // ROBUSTESSE</span>
+              <span class="diff">INTERMÉDIAIRE • +100 PTS</span>
+            </div>
+            <div class="lab-body">
+              <h3>Mot de passe fort</h3>
+              <p>
+                Identifiez et recopiez l'exemple le plus résistant aux attaques
+                par force brute parmi ces trois propositions pédagogiques.
+              </p>
+              <div class="lab-clue">
+                123456 &nbsp;|&nbsp; drlnx2026 &nbsp;|&nbsp; V!olet-7_Route#92
+              </div>
+              <input
+                type="text"
+                class="lab-input"
+                placeholder="Recopiez le mot de passe fort..."
+                aria-label="Réponse Lab 2 Mot de passe fort"
+              />
+              <button type="button" class="hint-btn" data-toggle-hint="h2">
+                💡 Afficher un indice
+              </button>
+              <div class="hint-box" id="h2">
+                Un bon mot de passe combine longueur élevée, majuscules, minuscules, chiffres et caractères spéciaux.
+              </div>
+              <div class="lab-actions">
+                <div class="lab-feedback" aria-live="polite"></div>
+                <button type="button" class="btn blue verify-btn">
+                  VERIFIER MA REPONSE
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- LAB 3 -->
+          <article class="lab-card reveal" data-lab-id="lab3" data-answer="192.168.1.1">
+            <div class="lab-top">
+              <span>LAB_03 // RÉSEAU</span>
+              <span class="diff">RÉSEAU • +100 PTS</span>
+            </div>
+            <div class="lab-body">
+              <h3>Réseau local</h3>
+              <p>
+                Quelle est l'adresse IPv4 privée la plus fréquemment utilisée
+                comme passerelle par défaut d'un routeur domestique ?
+              </p>
+              <div class="lab-clue">
+                Format attendu : XXX.XXX.X.X (réseau privé classe C)
+              </div>
+              <input
+                type="text"
+                class="lab-input"
+                placeholder="Ex. 10.0.0.1"
+                aria-label="Réponse Lab 3 Réseau"
+              />
+              <button type="button" class="hint-btn" data-toggle-hint="h3">
+                💡 Afficher un indice
+              </button>
+              <div class="hint-box" id="h3">
+                Elle commence par 192.168 et se termine par .1.1.
+              </div>
+              <div class="lab-actions">
+                <div class="lab-feedback" aria-live="polite"></div>
+                <button type="button" class="btn blue verify-btn">
+                  VERIFIER MA REPONSE
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="cyber-divider"></div>
+
+    <!-- ============================================================
+         5. SECTION STATISTIQUES (COMPTEURS ANIMÉS)
+         ============================================================ -->
+    <section class="stats-band" id="stats" aria-label="Statistiques DRLNX SECURITY">
+      <div class="wrap">
+        <div class="stats-grid">
+          <div class="stat-card reveal zoom">
+            <div class="stat-emoji">👨‍💻</div>
+            <div class="stat-value" data-target="1200" data-suffix="+">0+</div>
+            <div class="stat-label">Étudiants</div>
+          </div>
+
+          <div class="stat-card reveal zoom">
+            <div class="stat-emoji">🧪</div>
+            <div class="stat-value" data-target="50" data-suffix="+">0+</div>
+            <div class="stat-label">Labs</div>
+          </div>
+
+          <div class="stat-card reveal zoom">
+            <div class="stat-emoji">🛡️</div>
+            <div class="stat-value" data-target="99" data-suffix="%">0%</div>
+            <div class="stat-label">Sécurité</div>
+          </div>
+
+          <div class="stat-card reveal zoom">
+            <div class="stat-emoji">⚡</div>
+            <div class="stat-value" data-static="24/7">24/7</div>
+            <div class="stat-label">Support</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="cyber-divider"></div>
+
+    <!-- ============================================================
+         6. SECTION À PROPOS
+         ============================================================ -->
+    <section class="section" id="apropos">
+      <div class="wrap about-grid">
+        <div class="about-copy reveal from-left">
+          <span class="eyebrow">À propos de DRLNX</span>
+          <h2>Le hacking éthique au service de la <span>protection.</span></h2>
+          <p>
+            Le hacking éthique légal consiste à tester la sécurité d'un site,
+            d'une application ou d'un réseau avec l'autorisation écrite de son
+            propriétaire. L'objectif est unique : découvrir les vulnérabilités
+            avant les attaquants malveillants et aider à les corriger.
+          </p>
+          <p>
+            <strong>Pourquoi nous sommes différents :</strong> nous combinons la
+            rigueur technique des standards internationaux de cybersécurité avec
+            une pédagogie accessible, concrète et ancrée en Haïti. Chaque notion
+            est expliquée simplement pour transformer les curieux en défenseurs
+            compétents et responsables.
+          </p>
+
+          <div class="ethics-rule">
+            <strong>⚖️ RÈGLE FONDAMENTALE :</strong> Ne testez jamais un système,
+            un compte ou un réseau sans autorisation explicite. Tout apprentissage
+            sur DRLNX SECURITY se fait dans un cadre strictement légal et défensif.
+          </div>
+
+          <div class="haiti-note">
+            🇭🇹 Fierement basé à Croix-des-Bouquets, Haïti — ouvert au monde.
+          </div>
+        </div>
+
+        <div class="advantages reveal from-right">
+          <article class="adv-card">
+            <div class="adv-icon">🧠</div>
+            <div>
+              <h3>Pédagogie 100% pratique</h3>
+              <p>
+                Fini la théorie abstraite : chaque concept est immédiatement
+                appliqué à travers des scénarios concrets, des réflexes métier
+                et des mini-labs sécurisés.
+              </p>
+            </div>
+          </article>
+
+          <article class="adv-card">
+            <div class="adv-icon">📜</div>
+            <div>
+              <h3>Approche légale &amp; transparente</h3>
+              <p>
+                Chaque audit et chaque formation respecte une charte éthique
+                stricte : consentement clair, confidentialité totale et rapports
+                orientés solutions.
+              </p>
+            </div>
+          </article>
+
+          <article class="adv-card">
+            <div class="adv-icon">🚀</div>
+            <div>
+              <h3>Accompagnement de proximité</h3>
+              <p>
+                Que vous soyez étudiant, entrepreneur ou administrateur réseau,
+                nous vous aidons à bâtir une défense numérique durable adaptée
+                à vos réalités.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="cyber-divider"></div>
+
+    <!-- ============================================================
+         7. SECTION CONTACT
+         ============================================================ -->
+    <section class="section" id="kontak">
+      <div class="wrap">
+        <div class="contact-box reveal">
+          <div class="contact-info">
+            <span class="eyebrow">Contactez-nous</span>
+            <h2>Construisons ensemble un web <span>plus sûr.</span></h2>
+            <p>
+              Une question sur nos formations, un besoin d'audit ou une idée de
+              collaboration ? Envoyez-nous un message, notre équipe vous répondra
+              rapidement.
+            </p>
+
+            <div class="contact-items">
+              <a href="mailto:contact@drlnx-security.ht" class="contact-item">
+                <span class="ico">📧</span>
+                <div>
+                  <small>Email</small>
+                  <strong>contact@drlnx-security.ht</strong>
+                </div>
+              </a>
+              <div class="contact-item">
+                <span class="ico">📍</span>
+                <div>
+                  <small>Localisation</small>
+                  <strong>Croix-des-Bouquets, Haïti</strong>
+                </div>
+              </div>
+              <div class="contact-item">
+                <span class="ico">🛡️</span>
+                <div>
+                  <small>Engagement</small>
+                  <strong>100% Hacking Éthique &amp; Légal</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form class="contact-form" id="contactForm" novalidate>
+            <div class="field">
+              <label for="contactName">Nom</label>
+              <input
+                type="text"
+                id="contactName"
+                name="name"
+                placeholder="Votre nom complet"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="contactEmail">Email</label>
+              <input
+                type="email"
+                id="contactEmail"
+                name="email"
+                placeholder="exemple@domaine.com"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="contactMessage">Message</label>
+              <textarea
+                id="contactMessage"
+                name="message"
+                placeholder="Décrivez votre demande ou votre question..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+
+            <button type="submit" class="btn">
+              📨 ENVOYER
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       8. FOOTER
+       ============================================================ -->
+  <footer>
+    <div class="wrap footer-inner">
+      <div class="footer-copy">
+        © 2026 <strong>DRLNX SECURITY</strong> - Hacking Éthique Seulement
+      </div>
+
+      <div class="footer-links" aria-label="Réseaux sociaux">
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">📸 Instagram</a>
+        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">🎵 TikTok</a>
+        <a href="https://github.com/" target="_blank" rel="noopener noreferrer">💻 GitHub</a>
+        <a href="https://wa.me/50900000000" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast de notification & Bouton retour en haut -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <button type="button" class="back-top" id="backTop" aria-label="Retourner en haut">↑</button>
+
+  <script>
+    /* ============================================================
+       DRLNX SECURITY — SCRIPT PRINCIPAL (100% AUTONOME)
+       Toutes les interactions, animations et persistances locales
+       ============================================================ */
+    (() => {
+      "use strict";
+
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ---------- 1. TOAST NOTIFICATION ---------- */
+      let toastTimer = null;
+      const showToast = (message, isError = false) => {
+        const el = $("#toast");
+        if (!el) return;
+        el.textContent = message;
+        el.classList.toggle("err", isError);
+        el.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => el.classList.remove("show"), 3200);
+      };
+
+      /* ---------- 2. ÉCRAN DE CHARGEMENT (0 À 100%) ---------- */
+      const loader = $("#loader");
+      const loaderBar = $("#loaderBar");
+      const loaderPct = $("#loaderPct");
+      const loaderStep = $("#loaderStep");
+      const skipLoader = $("#skipLoader");
+
+      const bootSteps = [
+        "Initialisation du noyau...",
+        "Vérification de la charte éthique...",
+        "Activation des labs CTF locaux...",
+        "Système prêt.",
+      ];
+
+      let pct = 0;
+      let bootDone = false;
+      const finishBoot = () => {
+        if (bootDone) return;
+        bootDone = true;
+        window.clearInterval(bootInterval);
+        loaderBar.style.width = "100%";
+        loaderPct.textContent = "100%";
+        loaderStep.textContent = "Système prêt.";
+        window.setTimeout(() => loader.classList.add("done"), 220);
+      };
+
+      const bootInterval = window.setInterval(() => {
+        pct = Math.min(100, pct + (reducedMotion ? 50 : Math.floor(Math.random() * 9) + 5));
+        loaderBar.style.width = pct + "%";
+        loaderPct.textContent = pct + "%";
+        const idx = Math.min(bootSteps.length - 1, Math.floor((pct / 100) * bootSteps.length));
+        loaderStep.textContent = bootSteps[idx];
+        if (pct >= 100) finishBoot();
+      }, 65);
+
+      skipLoader.addEventListener("click", finishBoot);
+
+      /* ---------- 3. PLUIE MATRIX (CANVAS) ---------- */
+      const matrixCanvas = $("#matrixCanvas");
+      const mCtx = matrixCanvas.getContext("2d");
+      const matrixChars = "アカサタナハマヤラワ0123456789DRLNXHT<>/{}[]#$";
+      let mw = 0, mh = 0, mDrops = [];
+      const mSize = 16;
+
+      const resizeMatrix = () => {
+        mw = matrixCanvas.width = window.innerWidth;
+        mh = matrixCanvas.height = window.innerHeight;
+        const cols = Math.floor(mw / mSize);
+        mDrops = Array.from({ length: cols }, () => Math.random() * -30);
+      };
+      resizeMatrix();
+      window.addEventListener("resize", resizeMatrix);
+
+      if (!reducedMotion) {
+        let lastMatrix = 0;
+        const drawMatrix = (now) => {
+          window.requestAnimationFrame(drawMatrix);
+          if (now - lastMatrix < 48) return;
+          lastMatrix = now;
+          const isLight = document.body.classList.contains("light");
+          mCtx.fillStyle = isLight ? "rgba(238, 247, 242, 0.14)" : "rgba(5, 8, 7, 0.085)";
+          mCtx.fillRect(0, 0, mw, mh);
+          mCtx.fillStyle = isLight ? "#008a3e" : "#00ff66";
+          mCtx.font = mSize + "px monospace";
+          for (let i = 0; i < mDrops.length; i++) {
+            const ch = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+            mCtx.fillText(ch, i * mSize, mDrops[i] * mSize);
+            if (mDrops[i] * mSize > mh && Math.random() > 0.975) mDrops[i] = 0;
+            mDrops[i]++;
+          }
+        };
+        window.requestAnimationFrame(drawMatrix);
+      }
+
+      /* ---------- 4. PARTICULES FLOTTANTES (CANVAS) ---------- */
+      const pCanvas = $("#particlesCanvas");
+      const pCtx = pCanvas.getContext("2d");
+      let pw = 0, ph = 0, particles = [];
+
+      const resizeParticles = () => {
+        pw = pCanvas.width = window.innerWidth;
+        ph = pCanvas.height = window.innerHeight;
+        const count = Math.min(48, Math.floor((pw * ph) / 30000));
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * pw,
+          y: Math.random() * ph,
+          r: Math.random() * 2 + 0.8,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          c: Math.random() > 0.4 ? "#00ff66" : "#28bfff",
+        }));
+      };
+      resizeParticles();
+      window.addEventListener("resize", resizeParticles);
+
+      if (!reducedMotion) {
+        const drawParticles = () => {
+          pCtx.clearRect(0, 0, pw, ph);
+          const isLight = document.body.classList.contains("light");
+          pCtx.globalAlpha = isLight ? 0.25 : 0.45;
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0) p.x = pw;
+            if (p.x > pw) p.x = 0;
+            if (p.y < 0) p.y = ph;
+            if (p.y > ph) p.y = 0;
+            pCtx.fillStyle = p.c;
+            pCtx.beginPath();
+            pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            pCtx.fill();
+          }
+          window.requestAnimationFrame(drawParticles);
+        };
+        window.requestAnimationFrame(drawParticles);
+      }
+
+      /* ---------- 5. GLOW SOURIS & PARALLAX DE FOND ---------- */
+      const glow = $("#pointerGlow");
+      const cyberGrid = $("#cyberGrid");
+      window.addEventListener("pointermove", (e) => {
+        glow.style.left = e.clientX + "px";
+        glow.style.top = e.clientY + "px";
+        if (!reducedMotion && window.innerWidth > 900) {
+          const px = (e.clientX / window.innerWidth - 0.5) * -18;
+          const py = (e.clientY / window.innerHeight - 0.5) * -18;
+          cyberGrid.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+        }
+      });
+
+      /* ---------- 6. TEXTE AUTO-TAPÉ DANS LE HERO (CHANGE TOUTES LES 3s) ---------- */
+      const heroTyped = $("#heroTyped");
+      const phrases = [
+        "Comprendre les menaces. Renforcer les défenses.",
+        "Hacking éthique 100% légal et responsable.",
+        "Entraînez-vous sur nos labs CTF interactifs.",
+        "Fièrement propulsé depuis Croix-des-Bouquets, Haïti.",
+      ];
+      let pIndex = 0;
+      let cIndex = 0;
+      let deleting = false;
+
+      const tickHeroType = () => {
+        const current = phrases[pIndex];
+        heroTyped.textContent = current.slice(0, cIndex);
+        if (!deleting && cIndex < current.length) {
+          cIndex++;
+          window.setTimeout(tickHeroType, 45);
+        } else if (!deleting) {
+          deleting = true;
+          window.setTimeout(tickHeroType, 3000);
+        } else if (cIndex > 0) {
+          cIndex--;
+          window.setTimeout(tickHeroType, 22);
+        } else {
+          deleting = false;
+          pIndex = (pIndex + 1) % phrases.length;
+          window.setTimeout(tickHeroType, 280);
+        }
+      };
+      if (reducedMotion) {
+        heroTyped.textContent = phrases[0];
+      } else {
+        tickHeroType();
+      }
+
+      /* ---------- 7. TERMINAL VIVANT + INTERACTIF ---------- */
+      const termBody = $("#termBody");
+      const termForm = $("#termForm");
+      const termInput = $("#termInput");
+
+      const appendTerm = (html) => {
+        const div = document.createElement("div");
+        div.className = "term-line";
+        div.innerHTML = html;
+        termBody.appendChild(div);
+        termBody.scrollTop = termBody.scrollHeight;
+      };
+
+      const autoScript = [
+        '<span class="term-prompt">guest@drlnx:~$</span> whoami',
+        '<span class="term-out">ethical_security_learner</span>',
+        '<span class="term-prompt">guest@drlnx:~$</span> status --ethics',
+        '<span class="term-out">[OK] Mode légal actif • Autorisation requise</span>',
+        '<span class="term-prompt">guest@drlnx:~$</span> ls /labs',
+        '<span class="term-out">lab_01_password  lab_02_strength  lab_03_network</span>',
+        '<span class="term-prompt">guest@drlnx:~$</span> echo "Bienvenue chez DRLNX SECURITY 🇭🇹"',
+        '<span class="term-out">Bienvenue chez DRLNX SECURITY 🇭🇹</span>',
+      ];
+
+      let autoIdx = 0;
+      const runAutoTerm = () => {
+        if (autoIdx >= autoScript.length) return;
+        appendTerm(autoScript[autoIdx++]);
+        window.setTimeout(runAutoTerm, reducedMotion ? 20 : 620);
+      };
+      window.setTimeout(runAutoTerm, 450);
+
+      const safeEscape = (str) =>
+        str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+      termForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const raw = termInput.value.trim();
+        if (!raw) return;
+        const cmd = raw.toLowerCase();
+        appendTerm(`<span class="term-prompt">guest@drlnx:~$</span> ${safeEscape(raw)}`);
+
+        if (cmd === "clear") {
+          termBody.innerHTML = "";
+        } else if (cmd === "help") {
+          appendTerm('<span class="term-out">Commandes : help, whoami, mission, labs, contact, date, clear</span>');
+        } else if (cmd === "whoami") {
+          appendTerm('<span class="term-out">ethical_security_learner @ DRLNX</span>');
+        } else if (cmd === "mission") {
+          appendTerm('<span class="term-out">Apprendre · Prévenir · Protéger (100% légal &amp; éthique)</span>');
+        } else if (cmd === "labs") {
+          appendTerm('<span class="term-out">3 défis disponibles ci-dessous — +100 pts par lab réussi.</span>');
+          $("#labs").scrollIntoView({ behavior: "smooth" });
+        } else if (cmd === "contact") {
+          appendTerm('<span class="term-out">contact@drlnx-security.ht • Croix-des-Bouquets, Haïti</span>');
+        } else if (cmd === "date") {
+          appendTerm(`<span class="term-out">${new Date().toLocaleString("fr-FR")}</span>`);
+        } else {
+          appendTerm(`<span class="term-warn">Commande inconnue : ${safeEscape(raw)} (tapez help)</span>`);
+        }
+        termInput.value = "";
+      });
+
+      /* ---------- 8. THÈME CLAIR / SOMBRE PERSISTANT ---------- */
+      const themeToggle = $("#themeToggle");
+      const applyTheme = (isLight) => {
+        document.body.classList.toggle("light", isLight);
+        themeToggle.textContent = isLight ? "☀️" : "🌙";
+        themeToggle.setAttribute(
+          "aria-label",
+          isLight ? "Activer le mode sombre" : "Activer le mode clair"
+        );
+      };
+
+      try {
+        applyTheme(window.localStorage.getItem("drlnx_theme") === "light");
+      } catch {
+        applyTheme(false);
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const nextLight = !document.body.classList.contains("light");
+        applyTheme(nextLight);
+        try {
+          window.localStorage.setItem("drlnx_theme", nextLight ? "light" : "dark");
+        } catch {
+          // Stockage indisponible
+        }
+        showToast(nextLight ? "Mode clair activé" : "Mode sombre activé");
+      });
+
+      /* ---------- 9. MENU BURGER MOBILE & LIENS ACTIFS ---------- */
+      const burgerBtn = $("#burgerBtn");
+      const navLinks = $("#navLinks");
+
+      burgerBtn.addEventListener("click", () => {
+        const open = navLinks.classList.toggle("open");
+        burgerBtn.classList.toggle("open", open);
+        burgerBtn.setAttribute("aria-expanded", String(open));
+      });
+
+      $$("a", navLinks).forEach((link) => {
+        link.addEventListener("click", () => {
+          navLinks.classList.remove("open");
+          burgerBtn.classList.remove("open");
+          burgerBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      /* ---------- 10. BARRE DE SCROLL, HEADER SHADOW & BOUTON ↑ ---------- */
+      const scrollProgress = $("#scrollProgress");
+      const backTop = $("#backTop");
+      const topbar = $("#topbar");
+      const navAnchors = $$("#navLinks a");
+      const sections = navAnchors.map((a) => $(a.getAttribute("href"))).filter(Boolean);
+
+      const onScroll = () => {
+        const y = window.scrollY;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        scrollProgress.style.width = max > 0 ? (y / max) * 100 + "%" : "0%";
+        topbar.classList.toggle("scrolled", y > 30);
+        backTop.classList.toggle("visible", y > 420);
+
+        let activeId = sections[0]?.id || "akey";
+        for (const sec of sections) {
+          if (y >= sec.offsetTop - 160) activeId = sec.id;
+        }
+        navAnchors.forEach((a) => {
+          a.classList.toggle("active", a.getAttribute("href") === "#" + activeId);
+        });
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+
+      backTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      /* ---------- 11. REVEAL AU SCROLL ---------- */
+      const revealEls = $$(".reveal");
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const delay = Number(entry.target.dataset.delay || 0);
+            window.setTimeout(() => entry.target.classList.add("visible"), delay);
+            revealObserver.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.12 }
+      );
+      revealEls.forEach((el) => revealObserver.observe(el));
+
+      /* ---------- 12. CARTES SERVICES 3D TILT + PRÉ-REMPLISSAGE CONTACT ---------- */
+      $$(".card-3d").forEach((card) => {
+        card.addEventListener("pointermove", (e) => {
+          if (window.innerWidth < 800 || reducedMotion) return;
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transform = `perspective(900px) rotateX(${-y * 10}deg) rotateY(${x * 10}deg) translateY(-8px)`;
+        });
+        card.addEventListener("pointerleave", () => {
+          card.style.transform = "";
+        });
+      });
+
+      $$(".card-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const subject = btn.dataset.subject || "Cybersécurité";
+          const msgField = $("#contactMessage");
+          if (msgField) {
+            msgField.value = `Bonjour DRLNX SECURITY, je souhaite en savoir plus sur : ${subject}.`;
+          }
+          $("#kontak").scrollIntoView({ behavior: "smooth" });
+          window.setTimeout(() => msgField?.focus(), 600);
+          showToast(`Demande préparée : ${subject}`);
+        });
+      });
+
+      /* ---------- 13. EFFET CONFETTI LORS D'UN LAB RÉUSSI ---------- */
+      const spawnConfetti = (originEl) => {
+        if (reducedMotion) return;
+        const r = originEl.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const colors = ["#00ff66", "#28bfff", "#ff3155", "#e6fff1"];
+        for (let i = 0; i < 18; i++) {
+          const bit = document.createElement("span");
+          bit.className = "confetti-bit";
+          const angle = (Math.PI * 2 * i) / 18 + Math.random() * 0.3;
+          const dist = 55 + Math.random() * 90;
+          bit.style.left = cx + "px";
+          bit.style.top = cy + "px";
+          bit.style.background = colors[i % colors.length];
+          bit.style.setProperty("--tx", Math.cos(angle) * dist + "px");
+          bit.style.setProperty("--ty", Math.sin(angle) * dist - 20 + "px");
+          document.body.appendChild(bit);
+          window.setTimeout(() => bit.remove(), 980);
+        }
+      };
+
+      /* ---------- 14. LABS / CTF INTERACTIFS (SAUVEGARDE LOCALE) ---------- */
+      const LABS_KEY = "drlnx_ctf_solved_v1";
+      let solvedLabs = new Set();
+
+      const updateScoreUI = () => {
+        const count = solvedLabs.size;
+        $("#totalScore").textContent = String(count * 100);
+        $("#solvedCount").textContent = `${count} / 3`;
+      };
+
+      const markCardSolved = (card) => {
+        card.classList.add("completed");
+        const btn = $(".verify-btn", card);
+        const fb = $(".lab-feedback", card);
+        btn.classList.add("solved");
+        btn.textContent = "✓ BRAVO +100 points";
+        fb.className = "lab-feedback ok";
+        fb.textContent = "BRAVO +100 points";
+      };
+
+      try {
+        const saved = JSON.parse(window.localStorage.getItem(LABS_KEY) || "[]");
+        if (Array.isArray(saved)) {
+          saved.forEach((id) => solvedLabs.add(id));
+        }
+      } catch {
+        solvedLabs = new Set();
+      }
+
+      $$(".lab-card").forEach((card) => {
+        const id = card.dataset.labId;
+        const expected = (card.dataset.answer || "").toUpperCase();
+        const input = $(".lab-input", card);
+        const btn = $(".verify-btn", card);
+        const fb = $(".lab-feedback", card);
+
+        if (solvedLabs.has(id)) {
+          markCardSolved(card);
+        }
+
+        const verify = () => {
+          const val = input.value.trim().toUpperCase();
+          if (!val) {
+            fb.className = "lab-feedback err";
+            fb.textContent = "Réessaie";
+            card.classList.remove("shake");
+            void card.offsetWidth;
+            card.classList.add("shake");
+            return;
+          }
+
+          if (val === expected) {
+            const firstTime = !solvedLabs.has(id);
+            solvedLabs.add(id);
+            try {
+              window.localStorage.setItem(LABS_KEY, JSON.stringify([...solvedLabs]));
+            } catch {
+              // Ignorer si stockage bloqué
+            }
+            markCardSolved(card);
+            updateScoreUI();
+            if (firstTime) spawnConfetti(btn);
+            showToast("BRAVO +100 points !");
+          } else {
+            fb.className = "lab-feedback err";
+            fb.textContent = "Réessaie";
+            btn.classList.remove("solved");
+            card.classList.remove("shake");
+            void card.offsetWidth;
+            card.classList.add("shake");
+            showToast("Réessaie !", true);
+          }
+        };
+
+        btn.addEventListener("click", verify);
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            verify();
+          }
+        });
+      });
+
+      $$("[data-toggle-hint]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const box = $("#" + btn.dataset.toggleHint);
+          if (!box) return;
+          const shown = box.classList.toggle("show");
+          btn.textContent = shown ? "🙈 Masquer l'indice" : "💡 Afficher un indice";
+        });
+      });
+
+      $("#resetLabsBtn").addEventListener("click", () => {
+        solvedLabs.clear();
+        try {
+          window.localStorage.removeItem(LABS_KEY);
+        } catch {
+          // Ignorer
+        }
+        $$(".lab-card").forEach((card) => {
+          card.classList.remove("completed");
+          $(".lab-input", card).value = "";
+          const btn = $(".verify-btn", card);
+          btn.classList.remove("solved");
+          btn.textContent = "VERIFIER MA REPONSE";
+          const fb = $(".lab-feedback", card);
+          fb.className = "lab-feedback";
+          fb.textContent = "";
+        });
+        updateScoreUI();
+        showToast("Scores des labs réinitialisés.");
+      });
+
+      updateScoreUI();
+
+      /* ---------- 15. COMPTEURS ANIMÉS (0 → 1200+, 50+, 99%) ---------- */
+      let statsAnimated = false;
+      const statsSection = $("#stats");
+
+      const animateCounters = () => {
+        if (statsAnimated) return;
+        statsAnimated = true;
+        $$(".stat-value[data-target]").forEach((el) => {
+          const target = Number(el.dataset.target || 0);
+          const suffix = el.dataset.suffix || "";
+          if (reducedMotion) {
+            el.textContent = target + suffix;
+            return;
+          }
+          const duration = 1500;
+          const start = performance.now();
+          const step = (now) => {
+            const t = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - t, 3);
+            el.textContent = Math.floor(target * eased) + suffix;
+            if (t < 1) window.requestAnimationFrame(step);
+            else el.textContent = target + suffix;
+          };
+          window.requestAnimationFrame(step);
+        });
+      };
+
+      const statsObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            animateCounters();
+            statsObserver.disconnect();
+          }
+        },
+        { threshold: 0.3 }
+      );
+      statsObserver.observe(statsSection);
+
+      /* ---------- 16. FORMULAIRE DE CONTACT ---------- */
+      const contactForm = $("#contactForm");
+      const formStatus = $("#formStatus");
+
+      contactForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = $("#contactName").value.trim();
+        const email = $("#contactEmail").value.trim();
+        const message = $("#contactMessage").value.trim();
+
+        if (!name || !email || !message) {
+          formStatus.className = "form-status show";
+          formStatus.style.borderColor = "var(--red)";
+          formStatus.style.color = "var(--red)";
+          formStatus.style.background = "var(--red-soft)";
+          formStatus.textContent = "Veuillez remplir tous les champs.";
+          showToast("Veuillez remplir tous les champs.", true);
+          return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          formStatus.className = "form-status show";
+          formStatus.style.borderColor = "var(--red)";
+          formStatus.style.color = "var(--red)";
+          formStatus.style.background = "var(--red-soft)";
+          formStatus.textContent = "Veuillez entrer une adresse email valide.";
+          showToast("Adresse email invalide.", true);
+          return;
+        }
+
+        formStatus.className = "form-status show";
+        formStatus.style.borderColor = "var(--green)";
+        formStatus.style.color = "var(--green)";
+        formStatus.style.background = "var(--green-soft)";
+        formStatus.textContent = "Merci, message envoyé !";
+        showToast("Merci, message envoyé !");
+        contactForm.reset();
+      });
+    })();
+  </script>
+</body>
+</html>

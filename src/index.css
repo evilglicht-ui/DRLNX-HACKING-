@@ -1,0 +1,219 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #eaf5ef;
+  --panel: #f8fcfa;
+  --panel2: #dfeee6;
+  --text: #092117;
+  --muted: #3d5f50;
+  --line: rgba(0, 125, 58, 0.22);
+  --green: #007d3a;
+  --green-soft: rgba(0, 125, 58, 0.1);
+  --green-glow: rgba(0, 125, 58, 0.18);
+  --blue: #0369a1;
+  --red: #be123c;
+  --term-bg: #07120e;
+  --term-text: #a7f3d0;
+  --term-muted: #6ee7b7;
+  --shadow: 0 12px 32px rgba(0, 60, 30, 0.08);
+  --matrix-fade: rgba(234, 245, 239, 0.12);
+  --matrix-color: #007d3a;
+}
+
+.dark {
+  --bg: #050807;
+  --panel: #0a1210;
+  --panel2: #0d1916;
+  --text: #e4fff0;
+  --muted: #8fb3a2;
+  --line: rgba(0, 255, 102, 0.18);
+  --green: #00ff66;
+  --green-soft: rgba(0, 255, 102, 0.08);
+  --green-glow: rgba(0, 255, 102, 0.25);
+  --blue: #38bdf8;
+  --red: #ff4769;
+  --term-bg: #030705;
+  --term-text: #a5ffc4;
+  --term-muted: #5c8a73;
+  --shadow: 0 0 28px rgba(0, 255, 102, 0.1);
+  --matrix-fade: rgba(3, 8, 5, 0.08);
+  --matrix-color: #00ff66;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: "Outfit", system-ui, sans-serif;
+    text-wrap: balance;
+  }
+
+  code,
+  pre,
+  .font-mono-tech {
+    font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  }
+}
+
+/* Custom keyframes matching the DRLNX aesthetic */
+@keyframes drlnx-ambient {
+  to {
+    transform: translate(4%, -3%) rotate(8deg);
+  }
+}
+
+@keyframes drlnx-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes drlnx-scan {
+  0% {
+    transform: translateY(-120vh);
+  }
+  100% {
+    transform: translateY(120vh);
+  }
+}
+
+@keyframes drlnx-float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes drlnx-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes drlnx-glitch {
+  0%,
+  93%,
+  100% {
+    text-shadow: 1.5px 0 var(--red), -1.5px 0 var(--blue);
+    transform: none;
+  }
+  94% {
+    text-shadow: -3px 0 var(--red), 3px 0 var(--blue);
+    transform: skew(1.5deg);
+  }
+  96% {
+    text-shadow: 3px 0 var(--red), -3px 0 var(--blue);
+    transform: skew(-1.2deg);
+  }
+}
+
+.drlnx-ambient {
+  background: radial-gradient(
+      circle at 18% 22%,
+      rgba(0, 255, 102, 0.1),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 82% 68%,
+      rgba(40, 191, 255, 0.08),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 50% 92%,
+      rgba(255, 49, 85, 0.06),
+      transparent 28%
+    );
+  animation: drlnx-ambient 20s ease-in-out infinite alternate;
+}
+
+.drlnx-scanline {
+  background: linear-gradient(
+    transparent,
+    rgba(0, 255, 102, 0.045),
+    transparent
+  );
+  animation: drlnx-scan 10s linear infinite;
+}
+
+.drlnx-glitch {
+  animation: drlnx-glitch 6s infinite;
+}
+
+.drlnx-float {
+  animation: drlnx-float 6s ease-in-out infinite;
+}
+
+.drlnx-orbit {
+  animation: drlnx-orbit 24s linear infinite;
+}
+
+.drlnx-orbit-reverse {
+  animation: drlnx-orbit 16s linear infinite reverse;
+}
+
+.drlnx-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  background-color: var(--green);
+  vertical-align: middle;
+  margin-left: 4px;
+  animation: drlnx-blink 0.9s steps(2) infinite;
+}
+
+.drlnx-card {
+  background: linear-gradient(145deg, var(--panel), var(--panel2));
+  border: 1px solid var(--line);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drlnx-card:hover {
+  border-color: var(--green);
+  box-shadow: 0 14px 34px var(--green-soft);
+}
+
+.drlnx-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drlnx-reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .drlnx-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
