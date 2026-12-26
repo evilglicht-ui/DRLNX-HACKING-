@@ -531,16 +531,78 @@
         const k = e.key.toLowerCase();
         if (k === "f12" || (e.ctrlKey && k === "u") || (e.ctrlKey && e.shiftKey && k === "i")) e.preventDefault();
       });
+      // Anti-triche juste : PAUSE si caché, compte SEULEMENT si absent > 10s, 5 sorties max, reset 1h
+      const AE_STRIKE_KEY = "drlnx_arena_strikes_v1";
+      let aeHiddenAt = 0;
+      const readAeStrikes = () => {
+        try {
+          const obj = JSON.parse(localStorage.getItem(AE_STRIKE_KEY) || "null");
+          if (!obj || (obj.ts && Date.now() - obj.ts > 3600000)) {
+            localStorage.removeItem(AE_STRIKE_KEY);
+            return { count: 0, ts: 0 };
+          }
+          return { count: Number(obj.count || 0), ts: Number(obj.ts || 0) };
+        } catch { return { count: 0, ts: 0 }; }
+      };
+      const saveAeStrikes = (count) => {
+        try {
+          if (count <= 0) localStorage.removeItem(AE_STRIKE_KEY);
+          else localStorage.setItem(AE_STRIKE_KEY, JSON.stringify({ count, ts: Date.now() }));
+        } catch { /* ignore */ }
+      };
+      const resumeAeTimer = () => {
+        stopExTimer();
+        exTimerIv = setInterval(() => {
+          if (!exActive || exLocked) { stopExTimer(); return; }
+          exSec--;
+          document.getElementById("aeTimer").textContent = exSec + "s";
+          if (exSec <= 0) verifyExamQ(true);
+        }, 1000);
+      };
       document.addEventListener("visibilitychange", () => {
-        if (exActive && document.hidden) {
+        if (!exActive) return;
+        if (document.hidden) {
+          if (!aeHiddenAt) aeHiddenAt = Date.now();
+          stopExTimer(); // PAUSE le chrono sans réinitialiser la question
+          return;
+        }
+        if (!aeHiddenAt) return;
+        const awayMs = Date.now() - aeHiddenAt;
+        aeHiddenAt = 0;
+        if (awayMs < 10000) {
+          resumeAeTimer(); // Moins de 10s : notification / écran verrouillé vite -> pas compté !
+          return;
+        }
+        const st = readAeStrikes();
+        const nextCount = st.count + 1;
+        saveAeStrikes(nextCount);
+        if (nextCount >= 5) {
           closeExam();
           showPopup({
-            err: true, ico: "⚠️",
-            title: lang==="ht"?"OU KITE EGZAMEN AN":"TU AS QUITTÉ L'EXAMEN !",
-            desc: lang==="ht"?"Pou sa rete jis, ou dwe rekòmanse egzamen an depi kòmansman.":"Pour rester juste, tu dois recommencer l'examen depuis le début.",
-            buttons: [{ label: "RECOMMENCER", fn: openExam }],
+            err: true, ico: "🚫",
+            title: lang==="ht"?"5 SÒTI DETEKTE":"5 SORTIES DÉTECTÉES",
+            desc: lang==="ht"?"Ou kite 5 fwa plis pase 10 segonn.":"Tu as quitté 5 fois pendant plus de 10 secondes.",
+            buttons: [
+              { label: lang==="ht"?"🔄 REKÒMANSE QUIZ LA":"🔄 RECOMMENCER LE QUIZ", fn: openExam },
+              { label: lang==="ht"?"🐛 SE YON BUG - REYINISYALIZE":"🐛 C'EST UN BUG - RÉINITIALISER", cls: "sec", fn: () => { saveAeStrikes(0); openExam(); } },
+              { label: lang==="ht"?"RETOUNEN NAN LESON AN":"RETOURNER À LA LEÇON", cls: "sec", fn: () => { activeStep = 1; renderStep(); } },
+            ],
           });
+          return;
         }
+        showPopup({
+          err: true, ico: "⚠️",
+          title: nextCount === 1
+            ? (lang==="ht"?"⚠️ Atansyon, pa kite quiz la":"⚠️ Attention, ne quitte pas le quiz")
+            : (lang==="ht"?"⚠️ Dènye chans":"⚠️ Dernière chance"),
+          desc: lang==="ht"
+            ? `Quiz la te nan poz (${nextCount}/5). Ou ka kontinye kote w te ye a.`
+            : `Le quiz était en pause (${nextCount}/5 sortie(s) > 10s). Reprends là où tu étais.`,
+          buttons: [
+            { label: lang==="ht"?"▶ KONTINYE QUIZ LA":"▶ REPRENDRE LE QUIZ", fn: resumeAeTimer },
+            { label: lang==="ht"?"🐛 SE YON BUG - REYINISYALIZE":"🐛 C'EST UN BUG - RÉINITIALISER", cls: "sec", fn: () => { saveAeStrikes(0); resumeAeTimer(); } },
+          ],
+        });
       });
 
       const renderExamIntro = (box) => {

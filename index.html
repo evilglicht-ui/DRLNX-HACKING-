@@ -5607,6 +5607,9 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       /* ---------- EXAMEN PLEIN ÉCRAN ANTI-TRICHE (SÉPARÉ DE LA LEÇON) ---------- */
       const EXAM_STORE_KEY = "drlnx_exam_v1";
       const EXAM_TIMER_MAX = 30;
+      const EXAM_AWAY_GRACE_MS = 10000;       // 10 secondes d'absence continue avant de compter une sortie
+      const EXAM_MAX_STRIKES = 5;             // 5 sorties longues avant blocage
+      const EXAM_STRIKE_TTL_MS = 3600000;     // 1 heure : remise à zéro automatique du compteur
       const examPageEl = $("#examPage");
       const examCardEl = $("#examCard");
       const examFooterEl = $("#examFooter");
@@ -5633,6 +5636,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         sessionScore: 0,
         tricheDetectee: false,
         tricheCount: 0,
+        tricheTimestamp: 0,
         lastQuestionUid: "",
         usedUids: [],
         currentUid: "",
@@ -5648,7 +5652,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       let examTimeLeft = EXAM_TIMER_MAX;
       let examAutoTimer = null;
       let examWrongTickIv = null;
-      let examLastCheatTs = 0;
+      let examHiddenAt = 0;
       let examStartGraceUntil = 0;
       let examOverlayOpen = false;
       let examHistoryArmed = false;
@@ -5678,10 +5682,10 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         fill.className = cls;
       };
 
-      const startExamTimer = () => {
+      const startExamTimer = (keepRemaining = false) => {
         if (examTimerIv) { window.clearInterval(examTimerIv); examTimerIv = null; }
         if (!examState.examActive || examLockedAnswer || examDone || examOverlayOpen) return;
-        examTimeLeft = EXAM_TIMER_MAX;
+        if (!keepRemaining || examTimeLeft <= 0) examTimeLeft = EXAM_TIMER_MAX;
         updateExamTimerUi();
         examTimerIv = window.setInterval(() => {
           if (!examState.examActive || examLockedAnswer || examDone || examOverlayOpen) {
@@ -5788,8 +5792,8 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         const sb = $("#examStrikeBadge");
         if (examState.tricheCount > 0) {
           sb.textContent = currentLang === "ht"
-            ? `⚠️ Sòti detekte : ${examState.tricheCount}/3`
-            : `⚠️ Sorties détectées : ${examState.tricheCount}/3`;
+            ? `⚠️ Sòti detekte : ${examState.tricheCount}/${EXAM_MAX_STRIKES}`
+            : `⚠️ Sorties détectées : ${examState.tricheCount}/${EXAM_MAX_STRIKES}`;
           sb.className = "exam-strike-badge " + (examState.tricheCount >= 2 ? "danger" : "");
         } else {
           sb.textContent = "";
@@ -5978,57 +5982,106 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         }
       };
 
-      // Déclenchement anti-triche quand l'utilisateur quitte l'onglet, change d'app ou minimise
-      const registerExamCheat = () => {
-        if (!examState.examActive || examDone || examOverlayOpen) return;
-        const now = Date.now();
-        if (now < examStartGraceUntil || now - examLastCheatTs < 1000) return;
-        examLastCheatTs = now;
-        stopExamTimers();
-        examState.tricheDetectee = true;
-        examState.tricheCount += 1;
-        examState.lastQuestionUid = examState.currentUid;
+      const expireExamStrikesIfOld = () => {
+        if (examState.tricheTimestamp && Date.now() - Number(examState.tricheTimestamp) > EXAM_STRIKE_TTL_MS) {
+          examState.tricheCount = 0;
+          examState.tricheTimestamp = 0;
+          examState.tricheDetectee = false;
+          saveExamState();
+        }
+      };
+
+      const resetExamStrikesAndResume = (restartQuiz = false) => {
+        examState.tricheCount = 0;
+        examState.tricheTimestamp = 0;
+        examState.tricheDetectee = false;
+        examHiddenAt = 0;
         saveExamState();
+        if (restartQuiz) {
+          openAntiCheatExam(examState.modId, examState.stepIdx, false);
+        } else {
+          updateExamHeader();
+          startExamTimer(true);
+        }
+      };
+
+      // Anti-triche juste : PAUSE quand l'onglet est caché, compte SEULEMENT si absent > 10s
+      const handleExamPause = () => {
+        if (!examState.examActive || examDone || examOverlayOpen) return;
+        if (Date.now() < examStartGraceUntil) return;
+        if (!examHiddenAt) examHiddenAt = Date.now();
+        stopExamTimers(); // met le quiz en PAUSE sans perdre le temps ni la question
       };
 
       const handleExamReturn = () => {
-        if (!examState.examActive || examDone || !examState.tricheDetectee) return;
-        examState.tricheDetectee = false;
-        const prevUid = examState.lastQuestionUid || examState.currentUid;
-        saveExamState();
+        if (!examState.examActive || examDone) return;
+        expireExamStrikesIfOld();
+        if (!examHiddenAt) return;
+        const awayMs = Date.now() - examHiddenAt;
+        examHiddenAt = 0;
 
-        if (examState.tricheCount >= 3) {
+        // Moins de 10s (notification, écran verrouillé vite, coup d'œil) : PAS de sortie comptée !
+        if (awayMs < EXAM_AWAY_GRACE_MS) {
+          if (!examOverlayOpen) startExamTimer(true);
+          return;
+        }
+
+        examState.tricheCount += 1;
+        examState.tricheTimestamp = Date.now();
+        saveExamState();
+        updateExamHeader();
+
+        if (examState.tricheCount >= EXAM_MAX_STRIKES) {
           showExamOverlay({
             icon: "🚫",
-            title: currentLang === "ht" ? "3 SÒTI DETEKTE" : "3 SORTIES DÉTECTÉES",
+            title: currentLang === "ht" ? `${EXAM_MAX_STRIKES} SÒTI DETEKTE` : `${EXAM_MAX_STRIKES} SORTIES DÉTECTÉES`,
             desc: currentLang === "ht"
-              ? "Ou kite 3 fwa. Reli leson an epi rekòmanse."
-              : "Tu as quitté 3 fois. Relis la leçon et recommence.",
-            buttons: [{
-              label: currentLang === "ht" ? "RETOUNEN NAN LESON AN" : "RETOURNER À LA LEÇON",
-              onClick: () => closeExamAndReturn(
-                currentLang === "ht"
-                  ? "Ou kite 3 fwa. Reli leson an epi rekòmanse."
-                  : "Tu as quitté 3 fois. Relis la leçon et recommence."
-              ),
-            }],
+              ? `Ou kite ${EXAM_MAX_STRIKES} fwa pou plis pase 10 segonn. Ou ka rekòmanse quiz la oswa reyinisyalize si se yon bug.`
+              : `Tu as quitté ${EXAM_MAX_STRIKES} fois pendant plus de 10 secondes. Tu peux recommencer le quiz ou réinitialiser si c'est un bug.`,
+            buttons: [
+              {
+                label: currentLang === "ht" ? "🔄 REKÒMANSE QUIZ LA" : "🔄 RECOMMENCER LE QUIZ",
+                onClick: () => openAntiCheatExam(examState.modId, examState.stepIdx, false),
+              },
+              {
+                label: currentLang === "ht" ? "🐛 SE YON BUG - REYINISYALIZE" : "🐛 C'EST UN BUG - RÉINITIALISER",
+                cls: "secondary",
+                onClick: () => resetExamStrikesAndResume(true),
+              },
+              {
+                label: currentLang === "ht" ? "RETOUNEN NAN LESON AN" : "RETOURNER À LA LEÇON",
+                cls: "secondary",
+                onClick: () => closeExamAndReturn(),
+              },
+            ],
           });
           return;
         }
 
-        // Nouvelle question DIFFÉRENTE, timer remis à 30s, compteur d'échec remis à 0
-        pickExamQuestion([prevUid]);
+        // 1ère sortie longue : avertissement doux ; 2ème : dernière chance ; toujours en PAUSE sur la même question
+        const warnTitle = examState.tricheCount === 1
+          ? (currentLang === "ht" ? "⚠️ Atansyon, pa kite quiz la" : "⚠️ Attention, ne quitte pas le quiz")
+          : (currentLang === "ht" ? "⚠️ Dènye chans" : "⚠️ Dernière chance");
+        const warnDesc = currentLang === "ht"
+          ? `Quiz la te nan poz (${examState.tricheCount}/${EXAM_MAX_STRIKES}). Ou ka kontinye kote w te ye a.`
+          : `Le quiz était en pause (${examState.tricheCount}/${EXAM_MAX_STRIKES} sortie(s) > 10s). Reprends là où tu étais.`;
+
         showExamOverlay({
           warn: true,
           icon: "⚠️",
-          title: currentLang === "ht" ? "⚠️ OU KITE EGZAMEN AN !" : "⚠️ TU AS QUITTÉ L'EXAMEN !",
-          desc: currentLang === "ht"
-            ? "Pou sa rete jis, ou resevwa yon NOUVO QUIZ DIFERAN. Tan an rekòmanse a 30s."
-            : "⚠️ TU AS QUITTÉ L'EXAMEN ! Pour être juste, tu reçois un NOUVEAU QUIZ DIFFÉRENT.",
-          buttons: [{
-            label: currentLang === "ht" ? "KONTINYE AK NOUVO KESYON AN →" : "NOUVELLE QUESTION →",
-            onClick: () => renderExamCard(),
-          }],
+          title: warnTitle,
+          desc: warnDesc,
+          buttons: [
+            {
+              label: currentLang === "ht" ? "▶ KONTINYE QUIZ LA" : "▶ REPRENDRE LE QUIZ",
+              onClick: () => startExamTimer(true),
+            },
+            {
+              label: currentLang === "ht" ? "🐛 SE YON BUG - REYINISYALIZE" : "🐛 C'EST UN BUG - RÉINITIALISER",
+              cls: "secondary",
+              onClick: () => resetExamStrikesAndResume(false),
+            },
+          ],
         });
       };
 
@@ -6038,6 +6091,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         examLockedAnswer = false;
         examSelectedOpt = null;
         examOverlayOpen = false;
+        examHiddenAt = 0;
         examOverlayEl.classList.remove("open");
 
         if (!isResumeAfterReload) {
@@ -6047,13 +6101,11 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
           examState.stepIdx = stepIdx;
           pickExamQuestion([]);
         } else {
-          // Recharge pendant l'examen -> nouveau quiz différent comptabilisé
-          examState.tricheDetectee = true;
-          examState.tricheCount += 1;
+          expireExamStrikesIfOld();
           saveExamState();
         }
 
-        examStartGraceUntil = Date.now() + 1200;
+        examStartGraceUntil = Date.now() + 1500;
         document.body.classList.add("exam-active");
         examPageEl.classList.add("active");
         if (!examHistoryArmed) {
@@ -6064,7 +6116,6 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
           document.documentElement.requestFullscreen().catch(() => {});
         }
         renderExamCard();
-        if (isResumeAfterReload) handleExamReturn();
       };
 
       // Boutons principaux de la page examen
@@ -6075,28 +6126,20 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
           icon: "⚠️",
           title: currentLang === "ht" ? "KITE EGZAMEN AN ?" : "QUITTER LE QUIZ ?",
           desc: currentLang === "ht"
-            ? "Ou nan mitan yon quiz ! Si ou kite, ou ap rekòmanse ak yon nouvo quiz diferan."
-            : "Tu es en plein quiz ! Si tu quittes, tu recommences avec un nouveau quiz différent.",
+            ? "Quiz la an poz. Si ou kite, pwogrè sesyon sa a ap fèmen."
+            : "Le quiz est en pause. Si tu quittes, cette session sera fermée.",
           buttons: [
-            { label: currentLang === "ht" ? "KONTINYE QUIZ LA" : "CONTINUER LE QUIZ", onClick: () => startExamTimer() },
+            { label: currentLang === "ht" ? "KONTINYE QUIZ LA" : "CONTINUER LE QUIZ", onClick: () => startExamTimer(true) },
             { label: currentLang === "ht" ? "WI, KITE (ABANDON)" : "OUI, QUITTER (ABANDON)", cls: "secondary", onClick: () => closeExamAndReturn() },
           ],
         });
       });
 
-      // Anti-triche : visibilité, blur, focus
+      // Anti-triche : UNIQUEMENT visibilitychange (jamais blur seul) avec délai de grâce 10s
       document.addEventListener("visibilitychange", () => {
         if (!examState.examActive || examDone) return;
-        if (document.hidden) registerExamCheat();
+        if (document.hidden) handleExamPause();
         else handleExamReturn();
-      });
-      window.addEventListener("blur", () => {
-        if (!examState.examActive || examDone) return;
-        registerExamCheat();
-      });
-      window.addEventListener("focus", () => {
-        if (!examState.examActive || examDone) return;
-        handleExamReturn();
       });
 
       // Anti-triche : clic droit, sélection, copier/couper/coller, molette, clavier
@@ -6368,6 +6411,11 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         const savedExam = JSON.parse(window.localStorage.getItem(EXAM_STORE_KEY) || "null");
         if (savedExam && savedExam.examActive && savedExam.modId) {
           examState = { ...defaultExamState(), ...savedExam };
+          if (examState.tricheTimestamp && Date.now() - Number(examState.tricheTimestamp) > EXAM_STRIKE_TTL_MS) {
+            examState.tricheCount = 0;
+            examState.tricheTimestamp = 0;
+            saveExamState();
+          }
           openAntiCheatExam(examState.modId, Number(examState.stepIdx || 0), true);
         }
       } catch { /* ignore */ }
