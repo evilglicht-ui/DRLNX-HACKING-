@@ -1521,7 +1521,7 @@
   <div class="glitch-overlay" id="glitchOverlay" aria-hidden="true"></div>
   <div class="grant-overlay" id="grantOverlay" aria-hidden="true"></div>
 
-  <!-- Écran de chargement CYBER plein écran <= 2.5s (1x par session via sessionStorage dejaVu) -->
+  <!-- Écran de chargement CYBER plein écran <= 2.5s (se joue à chaque entrée et chaque refresh) -->
   <div class="loader" id="loader" role="status" aria-live="polite" aria-label="Chargement DRLNX SECURITY">
     <canvas id="loaderMatrix" aria-hidden="true"></canvas>
     <div class="loader-scan-once" id="loaderScan" aria-hidden="true"></div>
@@ -2163,7 +2163,6 @@
       const WA_DEFAULT_URL = "https://wa.me/18092508472?text=Bonjour%20DRLNX%20SECURITY%2C%20je%20veux%20en%20savoir%20plus%20sur%20la%20formation";
       const STORE_KEY = "drlnx_academy_v1";
       const LANG_KEY = "drlnx_lang";
-      const BOOT_KEY = "drlnx_boot_seen";
       const THEME_KEY = "drlnx_theme";
 
       const $ = (s, r = document) => r.querySelector(s);
@@ -3614,12 +3613,9 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         if (loaderFinished) return;
         loaderFinished = true;
         stopLoaderEffects();
-        try {
-          window.sessionStorage.setItem("dejaVu", "true");
-          window.sessionStorage.setItem(BOOT_KEY, "1");
-        } catch { /* ignore */ }
         document.body.classList.remove("booting");
         loader.classList.add("done");
+        window.scrollTo(0, 0);
         scrambleHero();
       };
 
@@ -3654,18 +3650,11 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         }, 50);
       };
 
-      let seen = false;
-      try {
-        seen = window.sessionStorage.getItem("dejaVu") === "true" || window.sessionStorage.getItem(BOOT_KEY) === "1";
-      } catch { /* ignore */ }
-
       if (loaderSkipBtn) loaderSkipBtn.addEventListener("click", finishLoader);
+      window.scrollTo(0, 0);
 
-      if (seen) {
-        loaderFinished = true;
-        loader.classList.add("done");
-        scrambleHero();
-      } else if (reducedMotion) {
+      // Toujours rejouer le loading cyber à chaque chargement / refresh (jamais bloqué par dejaVu)
+      if (reducedMotion) {
         document.body.classList.add("booting");
         loaderLogo.textContent = "DRLNX SECURITY";
         loaderTerm.innerHTML = `<div class="loader-term-line">&gt; <span class="ok">[OK]</span> INITIALISATION DU SYSTÈME...</div>`;

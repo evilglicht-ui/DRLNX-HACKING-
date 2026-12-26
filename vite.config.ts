@@ -28,7 +28,7 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir)) {
             const extraFiles = [
               'module-01.html', 'module-02.html', 'module-03.html', 'module-04.html', 'module-05.html',
-              'sounds.js', 'keys.js', 'practice-data.js', 'practice-level.html',
+              'sounds.js', 'keys.js', 'loader.js', 'practice-data.js', 'practice-level.html',
             ];
             for (const name of extraFiles) {
               const srcFile = path.resolve(__dirname, name);
