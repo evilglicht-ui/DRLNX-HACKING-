@@ -2147,6 +2147,7 @@
   <script src="./sounds.js"></script>
   <script src="./music.js"></script>
   <script src="./keys.js"></script>
+  <script src="./profile.js"></script>
   <script src="./practice-data.js"></script>
   <script>
     if ("scrollRestoration" in history) {
@@ -4383,7 +4384,8 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       const certCtx = certCanvas.getContext("2d");
       const drawCert = () => {
         const isExpert = certMode === "expert";
-        const name = ($("#certName").value.trim() || (isExpert ? "EXPERT DRLNX" : "ETHICAL HACKER")).toUpperCase();
+        const profUser = window.DRLNXProfile && typeof window.DRLNXProfile.getUsername === "function" ? window.DRLNXProfile.getUsername() : "";
+        const name = ($("#certName").value.trim() || profUser || (isExpert ? "EXPERT DRLNX" : "ETHICAL HACKER")).toUpperCase();
         const w = certCanvas.width, h = certCanvas.height;
         certCtx.fillStyle = "#050807";
         certCtx.fillRect(0, 0, w, h);
@@ -4402,7 +4404,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         certCtx.fillText(isExpert ? "CERTIFICAT D'EXPERT DRLNX" : "CERTIFICAT DE RÉUSSITE", w / 2, 220);
         certCtx.fillStyle = "#84aa99";
         certCtx.font = "22px monospace";
-        certCtx.fillText("Décerné avec fierté à :", w / 2, 296);
+        certCtx.fillText("Certificat délivré à :", w / 2, 296);
         certCtx.fillStyle = "#e6fff1";
         certCtx.font = "bold 54px monospace";
         certCtx.fillText(name, w / 2, 382);
@@ -4426,7 +4428,13 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         certCtx.fillText(`Délivré le ${new Date().toLocaleDateString("fr-FR")}  •  100% Éthique & Légal`, w / 2, 646);
       };
 
-      $("#openCertBtn").addEventListener("click", () => { certMode = "academy"; $("#certModal").classList.add("open"); drawCert(); });
+      $("#openCertBtn").addEventListener("click", () => {
+        certMode = "academy";
+        const u = window.DRLNXProfile && typeof window.DRLNXProfile.getUsername === "function" ? window.DRLNXProfile.getUsername() : "";
+        if (u && !$("#certName").value.trim()) $("#certName").value = u;
+        $("#certModal").classList.add("open");
+        drawCert();
+      });
       $("#closeCertModal").addEventListener("click", () => $("#certModal").classList.remove("open"));
       $("#closeRankModal").addEventListener("click", () => $("#rankModal").classList.remove("open"));
       $("#refreshCert").addEventListener("click", drawCert);

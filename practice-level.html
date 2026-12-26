@@ -178,6 +178,7 @@
   <script src="./sounds.js"></script>
   <script src="./music.js"></script>
   <script src="./keys.js"></script>
+  <script src="./profile.js"></script>
   <script src="./practice-data.js"></script>
   <script src="./practice-sim.js"></script>
   <script>
@@ -247,6 +248,7 @@
           if (st.niveauxTermines.includes(b.level) && !st.badges.includes(b.id)) st.badges.push(b.id);
         });
         Keys.saveArenaStore(st);
+        if (window.DRLNXProfile && typeof window.DRLNXProfile.refresh === "function") window.DRLNXProfile.refresh();
         refreshTop();
       };
 
@@ -442,6 +444,9 @@
         closeExam();
         const pct = Math.round((exRight / 5) * 100);
         const passed = pct >= 70; // 70% minimum (4/5)
+        if (window.DRLNXProfile && typeof window.DRLNXProfile.recordExam === "function") {
+          window.DRLNXProfile.recordExam(passed, exWrongList.length);
+        }
         if (passed) {
           const code = Keys.issuePracticeKey(levelNum);
           const bonus = exRight === 5 ? 50 : 0;

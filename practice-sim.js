@@ -929,6 +929,9 @@
           (!stoppedByUser ? 1 : 0)
       );
       const passed = score >= 60 || stoppedByUser;
+      if (window.DRLNXProfile && typeof window.DRLNXProfile.recordSim === "function") {
+        window.DRLNXProfile.recordSim(passed, score);
+      }
       if (passed) {
         playNotifSound("win");
         if (callbacks && typeof callbacks.onPass === "function") callbacks.onPass(score);
@@ -1043,7 +1046,18 @@
         msgIdx++;
         receivedCount++;
         playNotifSound("msg");
-        const rawText = m[lang] || m.fr;
+        const uname = window.DRLNXProfile && typeof window.DRLNXProfile.getUsername === "function"
+          ? window.DRLNXProfile.getUsername()
+          : "";
+        let rawText = m[lang] || m.fr;
+        if (msgIdx === 1 && uname) {
+          if (/^Salut\s/i.test(rawText)) rawText = rawText.replace(/^Salut\s+(?:👋\s*)?/i, `Salut ${uname}, `);
+          else if (/^Sali\s/i.test(rawText)) rawText = rawText.replace(/^Sali\s+(?:👋\s*)?/i, `Sali ${uname}, `);
+          else if (/^Hey\s/i.test(rawText)) rawText = rawText.replace(/^Hey\s+(?:😊\s*)?/i, `Hey ${uname}, `);
+          else if (/^Frère\s/i.test(rawText)) rawText = rawText.replace(/^Frère\s/i, `${uname}, `);
+          else if (/^Frè m\s/i.test(rawText)) rawText = rawText.replace(/^Frè m\s/i, `${uname}, `);
+          else rawText = `${uname}, ${rawText}`;
+        }
         appendBubble("in", renderRichText(rawText));
 
         // Enchaîne le message suivant automatiquement (les 10 messages de spam arrivent en rafale !)
