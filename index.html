@@ -1617,7 +1617,7 @@
         <span class="eyebrow" data-i18n="learnEyebrow">Académie DRLNX · 5 Modules Verrouillés</span>
         <h2 class="page-title" data-i18n-html="learnTitle">Centre d'<span>Apprentissage</span></h2>
         <p class="page-lead" data-i18n="learnLead">
-          Formation complète 100% défensive et légale (15–25 min/module). Seul le Module 01 est ouvert au départ : validez les 5 étapes et leurs quiz (5/5 tirés d'une banque de 10 questions) pour débloquer le module suivant.
+          Choisis ton module débloqué pour ouvrir sa page de formation complète dédiée (20–25 min). Termine les 5 quiz d'un module pour débloquer le suivant.
         </p>
 
         <div class="spot-card academy-topbar">
@@ -1638,7 +1638,6 @@
         <div class="mod-unlock-banner" id="modUnlockBanner" role="status"></div>
 
         <div class="module-road-grid" id="moduleRoadGrid"></div>
-        <div class="spot-card module-view" id="moduleView"></div>
 
         <div class="academy-reset-row">
           <button type="button" class="btn secondary" id="resetAcademyBtn" data-i18n="resetAcademyBtn">↺ Réinitialiser ma progression</button>
@@ -2058,7 +2057,7 @@
           hubContactTitle: "Contact", hubContactDesc: "Formulaire Formspree direct ou discussion WhatsApp : +1 (809) 250-8472.",
           hubOpen: "Ouvrir la page →",
           learnEyebrow: "Académie DRLNX · 5 Modules Verrouillés", learnTitle: "Centre d'<span>Apprentissage</span>",
-          learnLead: "Formation complète 100% défensive et légale (15–25 min/module). Seul le Module 01 est ouvert au départ : validez les 5 étapes et leurs quiz (5/5 tirés d'une banque de 10 questions) pour débloquer le module suivant.",
+          learnLead: "Choisis ton module débloqué pour ouvrir sa page de formation complète dédiée (20–25 min). Termine les 5 quiz d'un module pour débloquer le suivant.",
           keepLabel: "À RETENIR", avoidLabel: "ERREUR À NE JAMAIS FAIRE", legalLabel: "LÉGALITÉ : Ne teste jamais sans autorisation",
           exLabel: "EXEMPLE RÉEL", quizLabel: "QUIZ DE VALIDATION",
           goChallengeBtn: "Passer aux Défis du Module →",
@@ -2142,7 +2141,7 @@
           hubContactTitle: "Kontak", hubContactDesc: "Fòm Formspree dirèk oswa diskisyon WhatsApp : +1 (809) 250-8472.",
           hubOpen: "Ouvri paj la →",
           learnEyebrow: "Akademi DRLNX · 5 Modil Bloke", learnTitle: "Sant <span>Aprantisaj</span>",
-          learnLead: "Fòmasyon konplè 100% defansif ak legal (15–25 min/modil). Sèlman Modil 01 ki ouvè okòmansman : valide tout 5 etap yo ak quiz yo (5/5 nan yon bank 10 kesyon) pou debloke modil ki vin apre a.",
+          learnLead: "Chwazi modil ki debloke a pou ouvri paj fòmasyon konplè li a (20–25 min). Fini 5 quiz yon modil pou debloke sa ki vin apre a.",
           keepLabel: "POU SONJE", avoidLabel: "ERÈ POU PA JANM FÈ", legalLabel: "LEGALITE : Pa janm teste san otorizasyon",
           exLabel: "EGZANP REYÈL", quizLabel: "QUIZ VALIDASYON",
           goChallengeBtn: "Ale nan Defi Modil la →",
@@ -3740,10 +3739,8 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
           return `
             <div class="spot-card mod-lock-card ${unlocked ? (done ? "done" : "unlocked") : "locked"} ${isCur ? "active" : ""}">
               <div class="lock-icon ${m.id === lastUnlockedAnimMod ? "unlock-anim" : ""}">${icon}</div>
-              <div class="m-num">MODULE ${m.num} · ${m.duration} · ${stepsDone}/5</div>
+              <div class="m-num">MODULE ${m.num} · ${m.duration} · ${stepsDone}/5 ${currentLang === "ht" ? "etap" : "étapes"}</div>
               <h3>${m.title[currentLang]}</h3>
-              <p class="m-sub">${m.short[currentLang]}</p>
-              ${!unlocked ? `<div class="m-lock-msg">${t("modLockedText")}</div>` : ""}
               <button type="button" class="m-btn" data-open-mod="${m.id}" ${!unlocked ? "disabled" : ""}>${btnLabel}</button>
             </div>
           `;
@@ -3752,15 +3749,20 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         $$("[data-open-mod]", road).forEach((btn) => {
           btn.addEventListener("click", () => {
             const targetId = btn.dataset.openMod;
-            if (!state.unlockedModules.includes(targetId)) return;
+            if (!state.unlockedModules.includes(targetId)) {
+              showToast(currentLang === "ht" ? "FINI MODIL ANVAN AN" : "TERMINE D'ABORD LE MODULE PRÉCÉDENT", true);
+              return;
+            }
+            const num = targetId.replace("m", "").padStart(2, "0");
             activeModId = targetId;
             state.moduleActuel = targetId;
-            activeStepIdx = Math.min(4, state.stepProgress[targetId] || 0);
             saveState();
-            renderModules();
-            $("#moduleView").scrollIntoView({ behavior: "smooth", block: "start" });
+            window.location.href = `./module-${num}.html`;
           });
         });
+
+        bindSpotlights();
+        return;
 
         const mod = MODULES.find((m) => m.id === activeModId) || MODULES[0];
         const stepsDone = state.stepProgress[mod.id] || 0;
@@ -5979,6 +5981,50 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       const initialHash = window.location.hash.replace("#", "");
       navigate(validPages.includes(initialHash) ? initialHash : "accueil", false, "instant");
       window.scrollTo(0, 0);
+
+      // Gérer les redirections depuis module-01..05.html (?locked=1 ou ?startExam=m1..m5)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("locked") === "1") {
+          navigate("apprentissage", false, "instant");
+          const msg = currentLang === "ht"
+            ? "🔒 FINI MODIL ANVAN AN"
+            : "TERMINE D'ABORD LE MODULE PRÉCÉDENT";
+          const ban = $("#modUnlockBanner");
+          if (ban) {
+            ban.textContent = "🔒 " + msg;
+            ban.classList.remove("show");
+            void ban.offsetWidth;
+            ban.classList.add("show");
+          }
+          showToast(msg, true);
+          window.history.replaceState(null, "", window.location.pathname + "#apprentissage");
+        }
+        const startExamMod = params.get("startExam");
+        if (startExamMod && ["m1", "m2", "m3", "m4", "m5"].includes(startExamMod)) {
+          if (state.unlockedModules.includes(startExamMod)) {
+            const reqStep = params.get("step");
+            const stepToRun = reqStep !== null
+              ? Math.max(0, Math.min(4, Number(reqStep) || 0))
+              : Math.min(4, state.stepProgress[startExamMod] || 0);
+            window.history.replaceState(null, "", window.location.pathname + "#apprentissage");
+            navigate("apprentissage", false, "instant");
+            activeModId = startExamMod;
+            activeStepIdx = stepToRun;
+            state.moduleActuel = startExamMod;
+            saveState();
+            openAntiCheatExam(startExamMod, stepToRun, false);
+          } else {
+            navigate("apprentissage", false, "instant");
+            showToast(
+              currentLang === "ht" ? "FINI MODIL ANVAN AN" : "TERMINE D'ABORD LE MODULE PRÉCÉDENT",
+              true
+            );
+            window.history.replaceState(null, "", window.location.pathname + "#apprentissage");
+          }
+        }
+      } catch { /* ignore */ }
+
       try {
         const savedExam = JSON.parse(window.localStorage.getItem(EXAM_STORE_KEY) || "null");
         if (savedExam && savedExam.examActive && savedExam.modId) {

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050807" />
+  <title>DRLNX SECURITY — MODULE 02 : Mots de Passe & Authentification</title>
+  <style>
+:root {
+  --bg: #050807; --bg2: #08110e; --panel: #0a1411; --panel2: #0d1c17;
+  --green: #00ff66; --green-soft: rgba(0,255,102,0.12); --green-glow: rgba(0,255,102,0.34);
+  --blue: #28bfff; --red: #ff3155; --amber: #ffbf3f;
+  --text: #e6fff1; --muted: #84aa99; --line: rgba(0,255,102,0.22);
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono);
+  line-height: 1.72; overflow-x: hidden;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(0,255,102,0.07), transparent 36%),
+    radial-gradient(circle at 88% 72%, rgba(40,191,255,0.06), transparent 34%);
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+
+/* Barre supérieure fixe */
+.mtop {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(5, 8, 7, 0.94); border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+.mtop-in {
+  max-width: 1120px; margin: 0 auto; padding: 12px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 13px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--green);
+  font-size: 11px; font-weight: 800; white-space: nowrap;
+  transition: border-color 0.16s, background-color 0.16s;
+}
+.back-btn:hover { border-color: var(--green); background: var(--green-soft); }
+.mtop-mid { flex: 1; min-width: 220px; }
+.mtop-title { font-size: 13px; font-weight: 900; color: var(--green); letter-spacing: 0.06em; }
+.mtop-meta { font-size: 10px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; margin-top: 2px; }
+.mtop-meta strong { color: var(--blue); }
+.mtop-bar { height: 5px; border-radius: 99px; background: var(--bg2); border: 1px solid var(--line); margin-top: 6px; overflow: hidden; }
+.mtop-bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), var(--blue)); transition: width 0.35s ease; }
+.mtop-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.lang-sw { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--panel); gap: 2px; }
+.lang-b { border: none; background: transparent; color: var(--muted); font-size: 10px; font-weight: 900; padding: 5px 8px; border-radius: 6px; }
+.lang-b.active { background: var(--green); color: #02160a; }
+.wa-b {
+  padding: 7px 11px; border-radius: 8px; background: var(--green); color: #02160a;
+  font-size: 10px; font-weight: 900; white-space: nowrap;
+}
+
+/* Conteneur principal */
+.wrap { width: min(960px, calc(100% - 32px)); margin: 0 auto; padding: 34px 0 80px; }
+.hero-box {
+  background: linear-gradient(155deg, var(--panel), var(--panel2));
+  border: 1px solid var(--line); border-radius: 16px; padding: 28px 26px; margin-bottom: 28px;
+}
+.eyebrow {
+  display: inline-block; font-size: 10px; letter-spacing: 0.16em; font-weight: 800;
+  color: var(--blue); text-transform: uppercase; margin-bottom: 8px;
+}
+.hero-box h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.15; color: var(--text); }
+.hero-box h1 span { color: var(--green); }
+.hero-box p { margin: 0; color: var(--muted); font-size: 13px; max-width: 720px; }
+.step-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.step-chip {
+  font-size: 10px; font-weight: 800; padding: 6px 11px; border-radius: 99px;
+  border: 1px solid var(--line); background: var(--bg2); color: var(--muted);
+}
+.step-chip.done { background: var(--green-soft); color: var(--green); border-color: rgba(0,255,102,0.45); }
+.step-chip:hover { border-color: var(--blue); color: var(--blue); }
+
+/* Étapes longues */
+.step-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+  padding: 26px 26px; margin-bottom: 24px;
+}
+.step-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 18px; }
+.step-num { font-size: 10px; font-weight: 900; letter-spacing: 0.16em; color: var(--green); }
+.step-card h2 { margin: 4px 0 0; font-size: clamp(18px, 2.8vw, 24px); color: var(--text); }
+.step-card h3 { margin: 22px 0 10px; font-size: 15px; color: var(--blue); }
+.step-card p { margin: 0 0 12px; font-size: 13px; color: var(--text); }
+.step-card ul, .step-card ol { margin: 8px 0 14px 20px; padding: 0; font-size: 13px; color: var(--text); }
+.step-card li { margin-bottom: 6px; }
+.muted { color: var(--muted); }
+
+/* Blocs de code colorés */
+pre.code {
+  margin: 12px 0 14px; padding: 16px 18px; border-radius: 12px;
+  background: #020504; border: 1px solid rgba(40,191,255,0.35);
+  color: #d6ffe8; font-size: 12px; line-height: 1.7; overflow-x: auto;
+}
+code.inline {
+  background: rgba(40,191,255,0.12); border: 1px solid rgba(40,191,255,0.28);
+  color: #8be2ff; padding: 1px 6px; border-radius: 5px; font-size: 12px;
+}
+.t-tag { color: #00ff66; font-weight: 700; }
+.t-attr { color: #28bfff; }
+.t-str { color: #ffbf3f; }
+.t-kw { color: #ff6b8b; font-weight: 700; }
+.t-com { color: #618273; font-style: italic; }
+
+/* Table d'explication ligne par ligne */
+.line-tbl { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 12px; }
+.line-tbl th, .line-tbl td { border: 1px solid var(--line); padding: 9px 11px; text-align: left; vertical-align: top; }
+.line-tbl th { background: rgba(0,255,102,0.08); color: var(--green); font-size: 11px; }
+.line-tbl td code { color: #8be2ff; }
+
+/* Encadrés pédagogiques */
+.callout {
+  border-radius: 12px; padding: 15px 17px; margin: 16px 0; font-size: 12px; line-height: 1.65;
+}
+.callout strong { display: block; font-size: 11px; letter-spacing: 0.12em; margin-bottom: 5px; }
+.callout.keep { background: rgba(0,255,102,0.07); border-left: 3px solid var(--green); border: 1px solid rgba(0,255,102,0.3); }
+.callout.keep strong { color: var(--green); }
+.callout.warn { background: rgba(255,49,85,0.08); border-left: 3px solid var(--red); border: 1px solid rgba(255,49,85,0.38); }
+.callout.warn strong { color: var(--red); }
+.callout.legal { background: rgba(40,191,255,0.07); border: 1px solid rgba(40,191,255,0.35); }
+.callout.legal strong { color: var(--blue); }
+
+/* Cartes exemples email (Module 03) */
+.email-sample {
+  background: #040907; border: 1px solid rgba(255,49,85,0.35); border-radius: 12px;
+  padding: 14px 16px; margin: 12px 0; font-size: 12px;
+}
+.email-sample .eh { color: #ff6b8b; font-weight: 800; font-size: 11px; margin-bottom: 4px; }
+.email-sample .ef { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+
+/* Mini décodeur interactif (Module 05) */
+.decoder-box {
+  background: #040a08; border: 1px solid var(--blue); border-radius: 12px;
+  padding: 16px; margin: 14px 0;
+}
+.decoder-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.decoder-in {
+  flex: 1; min-width: 190px; background: var(--bg); color: var(--text);
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 12px var(--mono);
+}
+.decoder-out { margin-top: 10px; font-size: 12px; color: var(--green); min-height: 18px; word-break: break-all; }
+
+/* CTA bas de page */
+.cta-box {
+  background: linear-gradient(150deg, #071911, #0a1411);
+  border: 2px solid var(--green); border-radius: 16px; padding: 28px 24px;
+  text-align: center; box-shadow: 0 0 38px rgba(0,255,102,0.14);
+}
+.cta-box h2 { margin: 0 0 8px; color: var(--green); font-size: clamp(20px, 3vw, 26px); }
+.cta-box p { margin: 0 auto 20px; max-width: 560px; color: var(--muted); font-size: 13px; }
+.cta-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 20px; border-radius: 10px; border: 1px solid var(--green);
+  background: var(--green); color: #02160a; font-size: 12px; font-weight: 900;
+  transition: transform 0.16s, box-shadow 0.16s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 0 24px var(--green-glow); }
+.btn.sec { background: transparent; color: var(--green); }
+.mfoot {
+  border-top: 1px solid var(--line); padding: 20px 16px; text-align: center;
+  font-size: 11px; color: var(--muted);
+}
+.mfoot a { color: var(--green); }
+
+@media (max-width: 640px) {
+  .mtop-in { padding: 10px 12px; }
+  .step-card, .hero-box, .cta-box { padding: 18px 14px; }
+  .line-tbl { display: block; overflow-x: auto; }
+  .wa-b .lbl { display: none; }
+}
+</style>
+</head>
+<body>
+  <header class="mtop">
+    <div class="mtop-in">
+      <a class="back-btn" href="./index.html#apprentissage">
+        <span data-fr>← RETOUR AUX MODULES</span>
+        <span data-ht style="display:none">← TOUNEN NAN MODIL YO</span>
+      </a>
+      <div class="mtop-mid">
+        <div class="mtop-title">
+          <span data-fr>MODULE 02 · Mots de Passe & Authentification</span>
+          <span data-ht style="display:none">MODIL 02 · Modpas & Otantifikasyon</span>
+        </div>
+        <div class="mtop-meta">
+          <span id="mStepTxt">0/5 étapes</span>
+          <span>22 min</span>
+          <span><strong id="mRankTxt">🟢 DÉBUTANT</strong></span>
+          <span><strong id="mScoreTxt">0 PTS</strong></span>
+        </div>
+        <div class="mtop-bar"><i id="mTopBar"></i></div>
+      </div>
+      <div class="mtop-tools">
+        <div class="lang-sw">
+          <button type="button" class="lang-b active" id="btnFr">FR</button>
+          <button type="button" class="lang-b" id="btnHt">HT</button>
+        </div>
+        <a class="wa-b" href="https://wa.me/18092508472?text=Bonjour%20DRLNX%20SECURITY%2C%20j'ai%20une%20question%20sur%20le%20Module%2002" target="_blank" rel="noopener noreferrer">💬 <span class="lbl">WhatsApp</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-box">
+      <span class="eyebrow">DRLNX ACADEMY · MODULE 02 · 22 min</span>
+      <h1>
+        <span data-fr>Mots de Passe & Authentification</span>
+        <span data-ht style="display:none">Modpas & Otantifikasyon</span>
+      </h1>
+      <p data-fr>Découvre le code d'un champ password, le hashage, les attaques brute-force, la double authentification 2FA et Bitwarden.</p>
+      <p data-ht style="display:none">Dekouvri kòd modpas, hash, atak brute-force, 2FA ak Bitwarden.</p>
+      <div class="step-chips" data-fr><a class="step-chip" data-step="0" href="#etape-1">01 Formulaire password</a><a class="step-chip" data-step="1" href="#etape-2">02 Hash & vérification</a><a class="step-chip" data-step="2" href="#etape-3">03 Brute-force</a><a class="step-chip" data-step="3" href="#etape-4">04 2FA & Bitwarden</a><a class="step-chip" data-step="4" href="#etape-5">05 Quiz</a></div>
+      <div class="step-chips" data-ht style="display:none"><a class="step-chip" data-step="0" href="#etape-1">01 Fòm password</a><a class="step-chip" data-step="1" href="#etape-2">02 Hash</a><a class="step-chip" data-step="2" href="#etape-3">03 Brute-force</a><a class="step-chip" data-step="3" href="#etape-4">04 2FA & Bitwarden</a><a class="step-chip" data-step="4" href="#etape-5">05 Quiz</a></div>
+    </section>
+
+    <div data-fr>
+<article class="step-card" id="etape-1">
+  <div class="step-head"><div><div class="step-num">ÉTAPE 01 / 05</div><h2>Le code d'un formulaire de mot de passe</h2></div></div>
+  <p>Sur un site web, un champ de mot de passe s'écrit en HTML avec <code class="inline">type="password"</code> afin que les caractères tapés soient masqués par des points (•••••).</p>
+  <pre class="code"><span class="t-tag">&lt;form</span> <span class="t-attr">method</span>=<span class="t-str">"POST"</span> <span class="t-attr">action</span>=<span class="t-str">"/login"</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;input</span> <span class="t-attr">type</span>=<span class="t-str">"email"</span> <span class="t-attr">name</span>=<span class="t-str">"email"</span> <span class="t-attr">required</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;input</span> <span class="t-attr">type</span>=<span class="t-str">"password"</span> <span class="t-attr">name</span>=<span class="t-str">"mdp"</span> <span class="t-attr">required</span><span class="t-tag">&gt;</span>
+  <span class="t-tag">&lt;button</span> <span class="t-attr">type</span>=<span class="t-str">"submit"</span><span class="t-tag">&gt;</span>Se connecter<span class="t-tag">&lt;/button&gt;</span>
+<span class="t-tag">&lt;/form&gt;</span></pre>
+  <p>Attention : <code class="inline">type="password"</code> masque seulement l'affichage à l'écran ! C'est <strong>HTTPS</strong> qui chiffre le transport entre ton navigateur et le serveur, et <code class="inline">method="POST"</code> évite d'afficher le mot de passe dans l'URL.</p>
+</article>
+
+<article class="step-card" id="etape-2">
+  <div class="step-head"><div><div class="step-num">ÉTAPE 02 / 05</div><h2>Comment un site vérifie un mot de passe : le HASH</h2></div></div>
+  <p>Un site sérieux ne stocke <strong>JAMAIS</strong> ton vrai mot de passe en clair. Il le transforme en une empreinte mathématique à sens unique appelée <strong>hash</strong> (avec un sel aléatoire via Argon2id ou bcrypt).</p>
+  <pre class="code"><span class="t-com">// Exemple conceptuel SHA-256 (en prod : toujours Argon2id ou bcrypt !)</span>
+Entrée : <span class="t-str">"123456"</span>
+Hash   : <span class="t-attr">8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92</span>
+
+<span class="t-com">// Lors de la connexion, le serveur compare les DEUX empreintes :</span>
+<span class="t-kw">si</span> hash(mdp_saisi) == hash_en_base_de_donnees :
+    autoriser_connexion()
+<span class="t-kw">sinon</span> :
+    refuser_connexion()</pre>
+  <div class="callout keep"><strong>✓ À RETENIR</strong>Un hash est à sens unique : on ne le « déchiffre » pas. Si la base fuite, des mots de passe longs + sel + Argon2id ralentissent fortement les attaquants.</div>
+</article>
+
+<article class="step-card" id="etape-3">
+  <div class="step-head"><div><div class="step-num">ÉTAPE 03 / 05</div><h2>Attaque Brute-Force &amp; Dictionnaire (pseudo-code)</h2></div></div>
+  <p>Une attaque par dictionnaire essaie automatiquement des millions de mots courants fuités :</p>
+  <pre class="code"><span class="t-com">// Pseudo-code pédagogique (NE JAMAIS exécuter sur un compte tiers !)</span>
+liste_mots = [<span class="t-str">"123456"</span>, <span class="t-str">"password"</span>, <span class="t-str">"azerty"</span>, <span class="t-str">"drlnx2026"</span>]
+<span class="t-kw">pour chaque</span> mot <span class="t-kw">dans</span> liste_mots :       <span class="t-com">// teste un mot à la fois</span>
+    <span class="t-kw">si</span> hash(mot) == hash_cible :        <span class="t-com">// compare l'empreinte</span>
+        afficher(<span class="t-str">"Mot faible trouvé : "</span> + mot)
+        arreter()</pre>
+  <p>C'est pourquoi <strong>123456</strong> tombe en moins d'une seconde, alors qu'une phrase secrète de <strong>14+ caractères</strong> comme <code class="inline">V!olet-7_Route#92</code> résiste extrêmement longtemps.</p>
+</article>
+
+<article class="step-card" id="etape-4">
+  <div class="step-head"><div><div class="step-num">ÉTAPE 04 / 05</div><h2>Défense : 2FA &amp; Gestionnaires (Bitwarden / KeePass)</h2></div></div>
+  <ul>
+    <li><strong>Mot de passe unique par site :</strong> si un forum fuite, ton Gmail et ta banque restent intacts.</li>
+    <li><strong>Gestionnaire chiffré (Bitwarden, KeePassXC) :</strong> génère et retient des mots de passe de 20+ caractères aléatoires.</li>
+    <li><strong>Double authentification (2FA / MFA) :</strong> application TOTP (Aegis, Ente Auth, Authy) ou clé physique FIDO2 plutôt que le SMS.</li>
+    <li><strong>Défense serveur :</strong> limitation du nombre d'essais (rate-limiting), verrouillage temporaire et alertes sur échecs répétés.</li>
+  </ul>
+  <div class="callout warn"><strong>✕ ERREUR À NE JAMAIS FAIRE</strong>Ne réutilise jamais le même mot de passe sur plusieurs sites et ne le stocke jamais dans un fichier texte non chiffré ni sur WhatsApp.</div>
+</article>
+</div>
+    <div data-ht style="display:none">
+<article class="step-card" id="etape-1">
+  <div class="step-head"><div><div class="step-num">ETAP 01 / 05</div><h2>Kòd yon fòm modpas</h2></div></div>
+  <pre class="code"><span class="t-tag">&lt;input</span> <span class="t-attr">type</span>=<span class="t-str">"password"</span> <span class="t-attr">name</span>=<span class="t-str">"mdp"</span> <span class="t-attr">required</span><span class="t-tag">&gt;</span></pre>
+  <p><code>type="password"</code> kache lèt yo sou ekran an, men se <strong>HTTPS</strong> ki chifre done yo sou rezo a.</p>
+</article>
+<article class="step-card" id="etape-2">
+  <div class="step-head"><div><div class="step-num">ETAP 02 / 05</div><h2>Kisa yon Hash ye ?</h2></div></div>
+  <p>Yon sit serye pa janm estoke modpas an klè : li estoke yon <strong>hash</strong> (Argon2id/bcrypt) ki konpare lè w konekte.</p>
+</article>
+<article class="step-card" id="etape-3">
+  <div class="step-head"><div><div class="step-num">ETAP 03 / 05</div><h2>Brute-Force &amp; Diksyonè</h2></div></div>
+  <p>Pwogram teste milyon mo komen (tankou 123456). Yon modpas <strong>14+ karaktè inik</strong> bloke atak sa yo.</p>
+</article>
+<article class="step-card" id="etape-4">
+  <div class="step-head"><div><div class="step-num">ETAP 04 / 05</div><h2>2FA &amp; Bitwarden</h2></div></div>
+  <div class="callout keep"><strong>✓ POU SONJE</strong>Aktive 2FA (aplikasyon TOTP), itilize Bitwarden oswa KeePass, epi pa janm repete menm modpas la.</div>
+  <div class="callout warn"><strong>✕ ERÈ POU PA JANM FÈ</strong>Pa janm voye modpas ou sou WhatsApp oswa SMS.</div>
+</article>
+</div>
+
+    <section class="cta-box" id="etape-5">
+      <h2 data-fr>🎯 Prêt pour le Quiz de Validation ?</h2>
+      <h2 data-ht style="display:none">🎯 Pare pou Quiz Validasyon an ?</h2>
+      <p data-fr>Le quiz s'ouvre dans une page d'examen plein écran séparée et anti-triche : 5 questions tirées au hasard dans la banque de 50 questions du Module 02, 30s par question.</p>
+      <p data-ht style="display:none">Quiz la ap ouvri nan yon paj egzamen ekran konplè anti-trich ki separe : 5 kesyon o aza nan bank 50 kesyon Modil 02 la, 30s pa kesyon.</p>
+      <div class="cta-actions">
+        <button type="button" class="btn js-start-quiz">
+          <span data-fr>J'AI COMPRIS, JE PASSE AU QUIZ →</span>
+          <span data-ht style="display:none">MWEN KONPRANN, MWEN PASE NAN QUIZ LA →</span>
+        </button>
+        <button type="button" class="btn sec js-start-quiz">
+          <span data-fr>🛡️ QUIZ DU MODULE 02</span>
+          <span data-ht style="display:none">🛡️ QUIZ MODIL 02</span>
+        </button>
+        <a class="btn sec" href="./index.html#apprentissage">
+          <span data-fr>← RETOUR AUX MODULES</span>
+          <span data-ht style="display:none">← TOUNEN NAN MODIL YO</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mfoot">
+    DRLNX SECURITY — Croix-des-Bouquets, Haïti · WhatsApp : <a href="https://wa.me/18092508472" target="_blank" rel="noopener noreferrer">+1 (809) 250-8472</a> · 100% Éthique &amp; Légal
+  </footer>
+
+  <script>
+(() => {
+  "use strict";
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.scrollTo(0, 0);
+  window.addEventListener("load", () => window.scrollTo(0, 0));
+
+  const STORE_KEY = "drlnx_academy_v1";
+  const LANG_KEY = "drlnx_lang";
+  const MOD_ID = "m2";
+  const PREV_MOD = "m1";
+
+  let st = { unlockedModules: ["m1"], completedModules: [], stepProgress: { m1:0,m2:0,m3:0,m4:0,m5:0 }, scoreTotal: 0, solvedChallenges: [] };
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (raw && typeof raw === "object") {
+      st.unlockedModules = Array.isArray(raw.unlockedModules) ? raw.unlockedModules : ["m1"];
+      st.completedModules = Array.isArray(raw.completedModules) ? raw.completedModules : [];
+      if (raw.stepProgress) st.stepProgress = { ...st.stepProgress, ...raw.stepProgress };
+      st.scoreTotal = Number(raw.scoreTotal || 0);
+      st.solvedChallenges = Array.isArray(raw.solvedChallenges) ? raw.solvedChallenges : [];
+    }
+  } catch {}
+
+  // Verrouillage strict : redirige vers Apprentissage si le module précédent n'est pas terminé
+  if (PREV_MOD) {
+    const prevDone = st.completedModules.includes(PREV_MOD) || (st.stepProgress[PREV_MOD] || 0) >= 5;
+    const isUnlocked = st.unlockedModules.includes(MOD_ID) || prevDone;
+    if (!isUnlocked) {
+      window.location.replace("./index.html?locked=1#apprentissage");
+      return;
+    }
+  }
+
+  const RANKS = [
+    { min:0, max:50, fr:"DÉBUTANT", ht:"DEBUTAN", icon:"🟢" },
+    { min:51, max:150, fr:"APPRENTI", ht:"APRANTI", icon:"🔵" },
+    { min:151, max:300, fr:"HACKER JUNIOR", ht:"HACKER JUNIOR", icon:"⚡" },
+    { min:301, max:500, fr:"HACKER CONFIRMÉ", ht:"HACKER KONFIME", icon:"🛡️" },
+    { min:501, max:999999, fr:"EXPERT DRLNX", ht:"EKSPÈ DRLNX", icon:"👑" },
+  ];
+  const getRank = (s) => RANKS.find(r => s >= r.min && s <= r.max) || RANKS[0];
+
+  let lang = "fr";
+  try { if (localStorage.getItem(LANG_KEY) === "ht") lang = "ht"; } catch {}
+
+  const updateTop = () => {
+    const done = Math.min(5, st.stepProgress[MOD_ID] || 0);
+    const pct = Math.round((done / 5) * 100);
+    const score = st.scoreTotal || 0;
+    const rank = getRank(score);
+    const bar = document.getElementById("mTopBar");
+    if (bar) bar.style.width = pct + "%";
+    const sEl = document.getElementById("mStepTxt");
+    if (sEl) sEl.textContent = lang === "ht" ? (done + "/5 etap") : (done + "/5 étapes");
+    const rEl = document.getElementById("mRankTxt");
+    if (rEl) rEl.textContent = rank.icon + " " + rank[lang];
+    const pEl = document.getElementById("mScoreTxt");
+    if (pEl) pEl.textContent = score + " PTS";
+    document.querySelectorAll(".step-chip[data-step]").forEach((ch) => {
+      ch.classList.toggle("done", Number(ch.dataset.step) < done);
+    });
+  };
+
+  const applyLang = (next) => {
+    lang = next === "ht" ? "ht" : "fr";
+    document.documentElement.lang = lang;
+    document.getElementById("btnFr").classList.toggle("active", lang === "fr");
+    document.getElementById("btnHt").classList.toggle("active", lang === "ht");
+    document.querySelectorAll("[data-fr]").forEach((el) => {
+      el.style.display = lang === "fr" ? "" : "none";
+    });
+    document.querySelectorAll("[data-ht]").forEach((el) => {
+      el.style.display = lang === "ht" ? "" : "none";
+    });
+    try { localStorage.setItem(LANG_KEY, lang); } catch {}
+    updateTop();
+  };
+
+  document.getElementById("btnFr").addEventListener("click", () => applyLang("fr"));
+  document.getElementById("btnHt").addEventListener("click", () => applyLang("ht"));
+
+  // Lancer la page quiz séparée plein écran anti-triche
+  document.querySelectorAll(".js-start-quiz").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextStep = Math.min(4, st.stepProgress[MOD_ID] || 0);
+      window.location.href = "./index.html?startExam=" + MOD_ID + "&step=" + nextStep + "#apprentissage";
+    });
+  });
+
+  // Mini-outils interactifs Module 05 (Base64 & César)
+  const b64Btn = document.getElementById("b64DecodeBtn");
+  if (b64Btn) {
+    b64Btn.addEventListener("click", () => {
+      const v = (document.getElementById("b64Input").value || "").trim();
+      const out = document.getElementById("b64Out");
+      try { out.textContent = "→ " + atob(v); } catch { out.textContent = "⚠ Base64 invalide"; }
+    });
+  }
+  const cBtn = document.getElementById("caesarDecodeBtn");
+  if (cBtn) {
+    cBtn.addEventListener("click", () => {
+      const v = (document.getElementById("caesarInput").value || "").trim();
+      const shift = Number(document.getElementById("caesarShift").value || 3);
+      const res = v.replace(/[a-zA-Z]/g, (c) => {
+        const base = c <= "Z" ? 65 : 97;
+        return String.fromCharCode(((c.charCodeAt(0) - base - shift + 260) % 26) + base);
+      });
+      document.getElementById("caesarOut").textContent = "→ " + res;
+    });
+  }
+
+  applyLang(lang);
+})();
+</script>
+</body>
+</html>

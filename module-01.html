@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050807" />
+  <title>DRLNX SECURITY — MODULE 01 : Les Bases & C'est quoi le Code ?</title>
+  <style>
+:root {
+  --bg: #050807; --bg2: #08110e; --panel: #0a1411; --panel2: #0d1c17;
+  --green: #00ff66; --green-soft: rgba(0,255,102,0.12); --green-glow: rgba(0,255,102,0.34);
+  --blue: #28bfff; --red: #ff3155; --amber: #ffbf3f;
+  --text: #e6fff1; --muted: #84aa99; --line: rgba(0,255,102,0.22);
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono);
+  line-height: 1.72; overflow-x: hidden;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(0,255,102,0.07), transparent 36%),
+    radial-gradient(circle at 88% 72%, rgba(40,191,255,0.06), transparent 34%);
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+
+/* Barre supérieure fixe */
+.mtop {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(5, 8, 7, 0.94); border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+.mtop-in {
+  max-width: 1120px; margin: 0 auto; padding: 12px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 13px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--green);
+  font-size: 11px; font-weight: 800; white-space: nowrap;
+  transition: border-color 0.16s, background-color 0.16s;
+}
+.back-btn:hover { border-color: var(--green); background: var(--green-soft); }
+.mtop-mid { flex: 1; min-width: 220px; }
+.mtop-title { font-size: 13px; font-weight: 900; color: var(--green); letter-spacing: 0.06em; }
+.mtop-meta { font-size: 10px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; margin-top: 2px; }
+.mtop-meta strong { color: var(--blue); }
+.mtop-bar { height: 5px; border-radius: 99px; background: var(--bg2); border: 1px solid var(--line); margin-top: 6px; overflow: hidden; }
+.mtop-bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), var(--blue)); transition: width 0.35s ease; }
+.mtop-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.lang-sw { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--panel); gap: 2px; }
+.lang-b { border: none; background: transparent; color: var(--muted); font-size: 10px; font-weight: 900; padding: 5px 8px; border-radius: 6px; }
+.lang-b.active { background: var(--green); color: #02160a; }
+.wa-b {
+  padding: 7px 11px; border-radius: 8px; background: var(--green); color: #02160a;
+  font-size: 10px; font-weight: 900; white-space: nowrap;
+}
+
+/* Conteneur principal */
+.wrap { width: min(960px, calc(100% - 32px)); margin: 0 auto; padding: 34px 0 80px; }
+.hero-box {
+  background: linear-gradient(155deg, var(--panel), var(--panel2));
+  border: 1px solid var(--line); border-radius: 16px; padding: 28px 26px; margin-bottom: 28px;
+}
+.eyebrow {
+  display: inline-block; font-size: 10px; letter-spacing: 0.16em; font-weight: 800;
+  color: var(--blue); text-transform: uppercase; margin-bottom: 8px;
+}
+.hero-box h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.15; color: var(--text); }
+.hero-box h1 span { color: var(--green); }
+.hero-box p { margin: 0; color: var(--muted); font-size: 13px; max-width: 720px; }
+.step-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.step-chip {
+  font-size: 10px; font-weight: 800; padding: 6px 11px; border-radius: 99px;
+  border: 1px solid var(--line); background: var(--bg2); color: var(--muted);
+}
+.step-chip.done { background: var(--green-soft); color: var(--green); border-color: rgba(0,255,102,0.45); }
+.step-chip:hover { border-color: var(--blue); color: var(--blue); }
+
+/* Étapes longues */
+.step-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+  padding: 26px 26px; margin-bottom: 24px;
+}
+.step-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 18px; }
+.step-num { font-size: 10px; font-weight: 900; letter-spacing: 0.16em; color: var(--green); }
+.step-card h2 { margin: 4px 0 0; font-size: clamp(18px, 2.8vw, 24px); color: var(--text); }
+.step-card h3 { margin: 22px 0 10px; font-size: 15px; color: var(--blue); }
+.step-card p { margin: 0 0 12px; font-size: 13px; color: var(--text); }
+.step-card ul, .step-card ol { margin: 8px 0 14px 20px; padding: 0; font-size: 13px; color: var(--text); }
+.step-card li { margin-bottom: 6px; }
+.muted { color: var(--muted); }
+
+/* Blocs de code colorés */
+pre.code {
+  margin: 12px 0 14px; padding: 16px 18px; border-radius: 12px;
+  background: #020504; border: 1px solid rgba(40,191,255,0.35);
+  color: #d6ffe8; font-size: 12px; line-height: 1.7; overflow-x: auto;
+}
+code.inline {
+  background: rgba(40,191,255,0.12); border: 1px solid rgba(40,191,255,0.28);
+  color: #8be2ff; padding: 1px 6px; border-radius: 5px; font-size: 12px;
+}
+.t-tag { color: #00ff66; font-weight: 700; }
+.t-attr { color: #28bfff; }
+.t-str { color: #ffbf3f; }
+.t-kw { color: #ff6b8b; font-weight: 700; }
+.t-com { color: #618273; font-style: italic; }
+
+/* Table d'explication ligne par ligne */
+.line-tbl { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 12px; }
+.line-tbl th, .line-tbl td { border: 1px solid var(--line); padding: 9px 11px; text-align: left; vertical-align: top; }
+.line-tbl th { background: rgba(0,255,102,0.08); color: var(--green); font-size: 11px; }
+.line-tbl td code { color: #8be2ff; }
+
+/* Encadrés pédagogiques */
+.callout {
+  border-radius: 12px; padding: 15px 17px; margin: 16px 0; font-size: 12px; line-height: 1.65;
+}
+.callout strong { display: block; font-size: 11px; letter-spacing: 0.12em; margin-bottom: 5px; }
+.callout.keep { background: rgba(0,255,102,0.07); border-left: 3px solid var(--green); border: 1px solid rgba(0,255,102,0.3); }
+.callout.keep strong { color: var(--green); }
+.callout.warn { background: rgba(255,49,85,0.08); border-left: 3px solid var(--red); border: 1px solid rgba(255,49,85,0.38); }
+.callout.warn strong { color: var(--red); }
+.callout.legal { background: rgba(40,191,255,0.07); border: 1px solid rgba(40,191,255,0.35); }
+.callout.legal strong { color: var(--blue); }
+
+/* Cartes exemples email (Module 03) */
+.email-sample {
+  background: #040907; border: 1px solid rgba(255,49,85,0.35); border-radius: 12px;
+  padding: 14px 16px; margin: 12px 0; font-size: 12px;
+}
+.email-sample .eh { color: #ff6b8b; font-weight: 800; font-size: 11px; margin-bottom: 4px; }
+.email-sample .ef { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+
+/* Mini décodeur interactif (Module 05) */
+.decoder-box {
+  background: #040a08; border: 1px solid var(--blue); border-radius: 12px;
+  padding: 16px; margin: 14px 0;
+}
+.decoder-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.decoder-in {
+  flex: 1; min-width: 190px; background: var(--bg); color: var(--text);
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 12px var(--mono);
+}
+.decoder-out { margin-top: 10px; font-size: 12px; color: var(--green); min-height: 18px; word-break: break-all; }
+
+/* CTA bas de page */
+.cta-box {
+  background: linear-gradient(150deg, #071911, #0a1411);
+  border: 2px solid var(--green); border-radius: 16px; padding: 28px 24px;
+  text-align: center; box-shadow: 0 0 38px rgba(0,255,102,0.14);
+}
+.cta-box h2 { margin: 0 0 8px; color: var(--green); font-size: clamp(20px, 3vw, 26px); }
+.cta-box p { margin: 0 auto 20px; max-width: 560px; color: var(--muted); font-size: 13px; }
+.cta-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 20px; border-radius: 10px; border: 1px solid var(--green);
+  background: var(--green); color: #02160a; font-size: 12px; font-weight: 900;
+  transition: transform 0.16s, box-shadow 0.16s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 0 24px var(--green-glow); }
+.btn.sec { background: transparent; color: var(--green); }
+.mfoot {
+  border-top: 1px solid var(--line); padding: 20px 16px; text-align: center;
+  font-size: 11px; color: var(--muted);
+}
+.mfoot a { color: var(--green); }
+
+@media (max-width: 640px) {
+  .mtop-in { padding: 10px 12px; }
+  .step-card, .hero-box, .cta-box { padding: 18px 14px; }
+  .line-tbl { display: block; overflow-x: auto; }
+  .wa-b .lbl { display: none; }
+}
+</style>
+</head>
+<body>
+  <header class="mtop">
+    <div class="mtop-in">
+      <a class="back-btn" href="./index.html#apprentissage">
+        <span data-fr>← RETOUR AUX MODULES</span>
+        <span data-ht style="display:none">← TOUNEN NAN MODIL YO</span>
+      </a>
+      <div class="mtop-mid">
+        <div class="mtop-title">
+          <span data-fr>MODULE 01 · Les Bases & C'est quoi le Code ?</span>
+          <span data-ht style="display:none">MODIL 01 · Baz yo & Kisa Kòd ye ?</span>
+        </div>
+        <div class="mtop-meta">
+          <span id="mStepTxt">0/5 étapes</span>
+          <span>25 min</span>
+          <span><strong id="mRankTxt">🟢 DÉBUTANT</strong></span>
+          <span><strong id="mScoreTxt">0 PTS</strong></span>
+        </div>
+        <div class="mtop-bar"><i id="mTopBar"></i></div>
+      </div>
+      <div class="mtop-tools">
+        <div class="lang-sw">
+          <button type="button" class="lang-b active" id="btnFr">FR</button>
+          <button type="button" class="lang-b" id="btnHt">HT</button>
+        </div>
+        <a class="wa-b" href="https://wa.me/18092508472?text=Bonjour%20DRLNX%20SECURITY%2C%20j'ai%20une%20question%20sur%20le%20Module%2001" target="_blank" rel="noopener noreferrer">💬 <span class="lbl">WhatsApp</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-box">
+      <span class="eyebrow">DRLNX ACADEMY · MODULE 01 · 25 min</span>
+      <h1>
+        <span data-fr>Les Bases & C'est quoi le Code ?</span>
+        <span data-ht style="display:none">Baz yo & Kisa Kòd ye ?</span>
+      </h1>
+      <p data-fr>Comprends la cybersécurité éthique, la loi, HTML, CSS, JavaScript, le fonctionnement du web et les métiers avant ton premier quiz.</p>
+      <p data-ht style="display:none">Konprann sibèsekirite etik, lwa a, HTML, CSS, JavaScript, kijan web la fonksyone ak metye yo.</p>
+      <div class="step-chips" data-fr><a class="step-chip" data-step="0" href="#etape-1">01 Cybersécurité & CIA</a><a class="step-chip" data-step="1" href="#etape-2">02 C'est quoi le Code ?</a><a class="step-chip" data-step="2" href="#etape-3">03 Navigateur / IP / DNS</a><a class="step-chip" data-step="3" href="#etape-4">04 Métiers & Éthique</a><a class="step-chip" data-step="4" href="#etape-5">05 Quiz</a></div>
+      <div class="step-chips" data-ht style="display:none"><a class="step-chip" data-step="0" href="#etape-1">01 Sibèsekirite & CIA</a><a class="step-chip" data-step="1" href="#etape-2">02 Kisa Kòd ye ?</a><a class="step-chip" data-step="2" href="#etape-3">03 Navigatè / IP / DNS</a><a class="step-chip" data-step="3" href="#etape-4">04 Metye & Etik</a><a class="step-chip" data-step="4" href="#etape-5">05 Quiz</a></div>
+    </section>
+
+    <div data-fr>
+<article class="step-card" id="etape-1">
+  <div class="step-head"><div><div class="step-num">ÉTAPE 01 / 05</div><h2>Qu'est-ce que la Cybersécurité &amp; l'Éthique ?</h2></div></div>
+  <p>La <strong>cybersécurité</strong> regroupe toutes les méthodes utilisées pour protéger les ordinateurs, téléphones, sites web, réseaux et données personnelles contre les attaques, le vol ou la destruction.</p>
+  <h3>Les 3 types de hackers (« chapeaux »)</h3>
+  <ul>
+    <li><strong>White Hat (Chapeau blanc — Éthique) :</strong> professionnel autorisé par écrit à tester la sécurité d'une entreprise pour trouver les failles et les corriger avant les pirates.</li>
+    <li><strong>Black Hat (Chapeau noir — Cybercriminel) :</strong> personne qui s'introduit sans autorisation pour voler des données, extorquer de l'argent ou saboter un système. C'est illégal.</li>
+    <li><strong>Grey Hat (Chapeau gris) :</strong> agit parfois sans autorisation préalable, même s'il ne veut pas toujours détruire. En droit, tester sans accord écrit reste interdit.</li>
+  </ul>
+  <h3>La Triade CIA (les 3 piliers)</h3>
+  <ul>
+    <li><strong>C — Confidentialité :</strong> seules les personnes autorisées peuvent lire les données (ex. mot de passe, chiffrement).</li>
+    <li><strong>I — Intégrité :</strong> les données ne doivent pas être modifiées sans permission (ex. montant d'un virement bancaire).</li>
+    <li><strong>A — Disponibilité :</strong> le service doit rester accessible quand les utilisateurs légitimes en ont besoin (ex. serveur protégé contre un ransomware ou DDoS).</li>
+  </ul>
+  <div class="callout legal">
+    <strong>⚖️ AUTORISATION ÉCRITE &amp; LÉGALITÉ EN HAÏTI</strong>
+    Ne teste JAMAIS un site, un Wi-Fi, un compte ou un téléphone qui ne t'appartient pas sans <strong>contrat de périmètre signé</strong> par le propriétaire. En Haïti comme à l'international, l'accès frauduleux à un système informatique est un délit. Entraîne-toi uniquement sur ton propre laboratoire isolé ou sur des plateformes légales.
+  </div>
+</article>
+
+<article class="step-card" id="etape-2">
+  <div class="step-head"><div><div class="step-num">ÉTAPE 02 / 05 · SPÉCIAL DÉBUTANT TOTAL</div><h2>C'est quoi le CODE ? (HTML, CSS, JavaScript)</h2></div></div>
+  <p>Un site web n'est pas de la magie : c'est simplement un ensemble de fichiers texte écrits dans <strong>3 langages</strong> que ton navigateur (Chrome, Firefox, Safari) sait lire et transformer en page visuelle.</p>
+
+  <h3>1. HTML — HyperText Markup Language (la structure)</h3>
+  <p>Le HTML sert à organiser le contenu d'une page : titres, paragraphes, liens, images, boutons. Il utilise des <strong>balises</strong> entourées de <code class="inline">&lt; &gt;</code>.</p>
+  <pre class="code"><span class="t-tag">&lt;h1&gt;</span>Bonjour<span class="t-tag">&lt;/h1&gt;</span>
+<span class="t-tag">&lt;p&gt;</span>Bienvenue sur DRLNX SECURITY.<span class="t-tag">&lt;/p&gt;</span>
+<span class="t-tag">&lt;a</span> <span class="t-attr">href</span>=<span class="t-str">"https://example.org"</span><span class="t-tag">&gt;</span>Visiter le site<span class="t-tag">&lt;/a&gt;</span>
+<span class="t-tag">&lt;img</span> <span class="t-attr">src</span>=<span class="t-str">"logo.png"</span> <span class="t-attr">alt</span>=<span class="t-str">"Logo"</span><span class="t-tag">&gt;</span></pre>
+  <table class="line-tbl">
+    <thead><tr><th>Balise HTML</th><th>Rôle expliqué simplement</th></tr></thead>
+    <tbody>
+      <tr><td><code>&lt;h1&gt;Bonjour&lt;/h1&gt;</code></td><td>Un <strong>gros titre principal</strong>. <code>&lt;h1&gt;</code> ouvre le titre, <code>&lt;/h1&gt;</code> le ferme.</td></tr>
+      <tr><td><code>&lt;p&gt;Texte&lt;/p&gt;</code></td><td>Un <strong>paragraphe</strong> de texte normal.</td></tr>
+      <tr><td><code>&lt;a href=""&gt;</code></td><td>Un <strong>lien cliquable</strong>. L'adresse de destination se trouve dans <code>href="..."</code> (très important pour repérer le phishing !).</td></tr>
+      <tr><td><code>&lt;img src=""&gt;</code></td><td>Une <strong>image</strong>. <code>src="..."</code> indique le fichier image à afficher, et <code>alt</code> son texte descriptif.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2. CSS — Cascading Style Sheets (le design &amp; les couleurs)</h3>
+  <p>Si le HTML est le squelette d'une maison, le CSS est la peinture, la décoration et la mise en forme (couleurs, tailles, bordures, espacements).</p>
+  <pre class="code"><span class="t-tag">body</span> {
+  <span class="t-attr">background</span>: <span class="t-str">black</span>;   <span class="t-com">/* fond noir */</span>
+  <span class="t-attr">color</span>: <span class="t-str">green</span>;        <span class="t-com">/* texte vert */</span>
+  <span class="t-attr">font-size</span>: <span class="t-str">16px</span>;     <span class="t-com">/* taille du texte */</span>
+}</pre>
+
+  <h3>3. JavaScript (l'interactivité &amp; la logique)</h3>
+  <p>JavaScript donne vie à la page : il fait réagir les boutons, vérifie un quiz, lance un chronomètre ou affiche un message.</p>
+  <pre class="code"><span class="t-com">// Affiche une fenêtre de message simple dans le navigateur</span>
+<span class="t-kw">alert</span>(<span class="t-str">"Bonjour"</span>);</pre>
+  <p class="muted">Astuce sécurité : en cybersécurité, on comprend JavaScript pour repérer les scripts dangereux (faille XSS) et vérifier qu'un site ne vole pas nos cookies.</p>
+
+  <h3>4. C'est quoi un fichier <code class="inline">.html</code> ?</h3>
+  <p>Un fichier <code class="inline">index.html</code> est un simple fichier texte qui termine par <code class="inline">.html</code>. Quand tu double-cliques dessus ou que tu visites une adresse web, le navigateur lit le fichier <strong>de haut en bas</strong> : il construit la structure (HTML), applique les couleurs (CSS), puis exécute les interactions (JavaScript).</p>
+
+  <div class="callout keep"><strong>✓ À RETENIR</strong>HTML = structure (<code class="inline">&lt;h1&gt;</code>, <code class="inline">&lt;p&gt;</code>, <code class="inline">&lt;a&gt;</code>, <code class="inline">&lt;img&gt;</code>) · CSS = apparence (<code class="inline">color: green;</code>, <code class="inline">background: black;</code>) · JavaScript = interactivité (<code class="inline">alert("Bonjour")</code>). Comprendre le code permet de comprendre comment protéger un site !</div>
+  <div class="callout warn"><strong>✕ ERREUR À NE JAMAIS FAIRE</strong>Ne copie-colle jamais un code JavaScript inconnu dans la console de ton navigateur (Self-XSS) : un inconnu pourrait voler ta session connectée ou tes données.</div>
+</article>
+
+<article class="step-card" id="etape-3">
+  <div class="step-head"><div><div class="step-num">ÉTAPE 03 / 05</div><h2>Comment un site web fonctionne ?</h2></div></div>
+  <p>Quand tu tapes une adresse comme <code class="inline">www.mon-site.com</code> dans ton navigateur, 4 acteurs travaillent ensemble en moins d'une seconde :</p>
+  <pre class="code">[1] TON NAVIGATEUR  --demande IP--&gt;  [2] DNS (annuaire d'Internet)
+[2] DNS             --répond IP---&gt;  198.51.100.42
+[1] TON NAVIGATEUR  --requête HTTP-&gt; [3] SERVEUR WEB
+[3] SERVEUR WEB     --envoie code--&gt; index.html + CSS + JavaScript</pre>
+  <ul>
+    <li><strong>Navigateur :</strong> le programme qui affiche la page (Chrome, Firefox, Edge, Safari).</li>
+    <li><strong>Adresse IP :</strong> le « numéro de téléphone » numérique d'un appareil sur Internet (ex. <code class="inline">198.51.100.42</code>).</li>
+    <li><strong>DNS (Domain Name System) :</strong> l'annuaire qui traduit un nom facile à retenir en adresse IP.</li>
+    <li><strong>Serveur :</strong> un ordinateur puissant allumé 24h/24 qui stocke les fichiers du site et répond aux visiteurs.</li>
+  </ul>
+</article>
+
+<article class="step-card" id="etape-4">
+  <div class="step-head"><div><div class="step-num">ÉTAPE 04 / 05</div><h2>Métiers &amp; Code de Conduite du Hacker Éthique</h2></div></div>
+  <ul>
+    <li><strong>Analyste SOC :</strong> surveille les alertes et logs pour détecter les intrusions en temps réel.</li>
+    <li><strong>Pentester (Testeur d'intrusion) :</strong> simule des attaques autorisées et rédige un rapport de correction.</li>
+    <li><strong>Ingénieur Sécurité Cloud / Réseau :</strong> configure pare-feux, VPN, chiffrement et segmentation.</li>
+    <li><strong>Spécialiste Réponse à Incident :</strong> intervient après une attaque pour stopper la fuite et restaurer les systèmes.</li>
+  </ul>
+  <div class="callout keep"><strong>✓ CODE DE CONDUITE DRLNX</strong>1. Toujours demander une autorisation écrite. · 2. Respecter strictement le périmètre. · 3. Ne jamais modifier ni voler de vraies données. · 4. Documenter chaque faille avec sa solution défensive.</div>
+</article>
+</div>
+    <div data-ht style="display:none">
+<article class="step-card" id="etape-1">
+  <div class="step-head"><div><div class="step-num">ETAP 01 / 05</div><h2>Kisa Sibèsekirite &amp; Etik ye ?</h2></div></div>
+  <p><strong>Sibèsekirite</strong> se ansanm metòd pou pwoteje òdinatè, telefòn, sit web, rezo ak done pèsonèl kont atak, vòl ak destriksyon.</p>
+  <ul>
+    <li><strong>White Hat (Chapo blan) :</strong> ekspè ki gen otorizasyon ekri pou teste sekirite epi korije fay yo.</li>
+    <li><strong>Black Hat (Chapo nwa) :</strong> kriminèl ki antre san pèmisyon pou vòlè oswa detwi. Sa ilegal.</li>
+    <li><strong>Grey Hat (Chapo gri) :</strong> aji san otorizasyon alavans. Teste san akò ekri rete entèdi.</li>
+  </ul>
+  <h3>Triyad CIA</h3>
+  <ul>
+    <li><strong>Konfidansyalite :</strong> sèl moun otorize ka li done yo.</li>
+    <li><strong>Entegrite :</strong> done yo pa dwe modifye san pèmisyon.</li>
+    <li><strong>Disponibilite :</strong> sèvis la dwe rete aksesib pou itilizatè lejitim yo.</li>
+  </ul>
+  <div class="callout legal"><strong>⚖️ LEGALITE</strong>Pa janm teste yon sit oswa Wi-Fi ki pa pou ou san otorizasyon ekri siyen.</div>
+</article>
+<article class="step-card" id="etape-2">
+  <div class="step-head"><div><div class="step-num">ETAP 02 / 05 · POU DEBUTAN TOTAL</div><h2>Kisa KÒD ye ? (HTML, CSS, JavaScript)</h2></div></div>
+  <p>Yon sit web fèt ak <strong>3 langaj</strong> ke navigatè w la li :</p>
+  <h3>1. HTML — HyperText Markup Language (estrikti)</h3>
+  <pre class="code"><span class="t-tag">&lt;h1&gt;</span>Bonjour<span class="t-tag">&lt;/h1&gt;</span>
+<span class="t-tag">&lt;p&gt;</span>Byenveni sou DRLNX SECURITY.<span class="t-tag">&lt;/p&gt;</span>
+<span class="t-tag">&lt;a</span> <span class="t-attr">href</span>=<span class="t-str">"https://example.org"</span><span class="t-tag">&gt;</span>Vizite sit la<span class="t-tag">&lt;/a&gt;</span>
+<span class="t-tag">&lt;img</span> <span class="t-attr">src</span>=<span class="t-str">"logo.png"</span> <span class="t-attr">alt</span>=<span class="t-str">"Logo"</span><span class="t-tag">&gt;</span></pre>
+  <p><code>&lt;h1&gt;</code> = gwo tit · <code>&lt;p&gt;</code> = paragraf · <code>&lt;a href=""&gt;</code> = lyen · <code>&lt;img src=""&gt;</code> = imaj.</p>
+  <h3>2. CSS — Cascading Style Sheets (koulè ak konsepsyon)</h3>
+  <pre class="code"><span class="t-tag">body</span> { <span class="t-attr">background</span>: <span class="t-str">black</span>; <span class="t-attr">color</span>: <span class="t-str">green</span>; }</pre>
+  <h3>3. JavaScript (entèaktivite)</h3>
+  <pre class="code"><span class="t-kw">alert</span>(<span class="t-str">"Bonjour"</span>); <span class="t-com">// afiche yon mesaj</span></pre>
+  <p>Yon fichye <code class="inline">.html</code> se yon fichye tèks navigatè w la li depi anwo rive anba pou konstwi paj la.</p>
+  <div class="callout keep"><strong>✓ POU SONJE</strong>HTML = estrikti · CSS = koulè/design · JavaScript = entèaktivite.</div>
+  <div class="callout warn"><strong>✕ ERÈ POU PA JANM FÈ</strong>Pa janm kole kòd JavaScript enkoni nan konsòl navigatè w la.</div>
+</article>
+<article class="step-card" id="etape-3">
+  <div class="step-head"><div><div class="step-num">ETAP 03 / 05</div><h2>Kijan yon sit web fonksyone ?</h2></div></div>
+  <p><strong>Navigatè</strong> → mande <strong>DNS</strong> → jwenn <strong>Adrès IP</strong> → kontakte <strong>Sèvè web</strong> → resevwa HTML/CSS/JS.</p>
+</article>
+<article class="step-card" id="etape-4">
+  <div class="step-head"><div><div class="step-num">ETAP 04 / 05</div><h2>Metye &amp; Kòd Etik</h2></div></div>
+  <p>Analis SOC, Pentester, Enjenyè Rezo/Cloud, Repons a Ensidan. Toujou mande otorizasyon ekri anvan nenpòt tès.</p>
+</article>
+</div>
+
+    <section class="cta-box" id="etape-5">
+      <h2 data-fr>🎯 Prêt pour le Quiz de Validation ?</h2>
+      <h2 data-ht style="display:none">🎯 Pare pou Quiz Validasyon an ?</h2>
+      <p data-fr>Le quiz s'ouvre dans une page d'examen plein écran séparée et anti-triche : 5 questions tirées au hasard dans la banque de 50 questions du Module 01, 30s par question.</p>
+      <p data-ht style="display:none">Quiz la ap ouvri nan yon paj egzamen ekran konplè anti-trich ki separe : 5 kesyon o aza nan bank 50 kesyon Modil 01 la, 30s pa kesyon.</p>
+      <div class="cta-actions">
+        <button type="button" class="btn js-start-quiz">
+          <span data-fr>J'AI COMPRIS, JE PASSE AU QUIZ →</span>
+          <span data-ht style="display:none">MWEN KONPRANN, MWEN PASE NAN QUIZ LA →</span>
+        </button>
+        <button type="button" class="btn sec js-start-quiz">
+          <span data-fr>🛡️ QUIZ DU MODULE 01</span>
+          <span data-ht style="display:none">🛡️ QUIZ MODIL 01</span>
+        </button>
+        <a class="btn sec" href="./index.html#apprentissage">
+          <span data-fr>← RETOUR AUX MODULES</span>
+          <span data-ht style="display:none">← TOUNEN NAN MODIL YO</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mfoot">
+    DRLNX SECURITY — Croix-des-Bouquets, Haïti · WhatsApp : <a href="https://wa.me/18092508472" target="_blank" rel="noopener noreferrer">+1 (809) 250-8472</a> · 100% Éthique &amp; Légal
+  </footer>
+
+  <script>
+(() => {
+  "use strict";
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.scrollTo(0, 0);
+  window.addEventListener("load", () => window.scrollTo(0, 0));
+
+  const STORE_KEY = "drlnx_academy_v1";
+  const LANG_KEY = "drlnx_lang";
+  const MOD_ID = "m1";
+  const PREV_MOD = null;
+
+  let st = { unlockedModules: ["m1"], completedModules: [], stepProgress: { m1:0,m2:0,m3:0,m4:0,m5:0 }, scoreTotal: 0, solvedChallenges: [] };
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (raw && typeof raw === "object") {
+      st.unlockedModules = Array.isArray(raw.unlockedModules) ? raw.unlockedModules : ["m1"];
+      st.completedModules = Array.isArray(raw.completedModules) ? raw.completedModules : [];
+      if (raw.stepProgress) st.stepProgress = { ...st.stepProgress, ...raw.stepProgress };
+      st.scoreTotal = Number(raw.scoreTotal || 0);
+      st.solvedChallenges = Array.isArray(raw.solvedChallenges) ? raw.solvedChallenges : [];
+    }
+  } catch {}
+
+  // Verrouillage strict : redirige vers Apprentissage si le module précédent n'est pas terminé
+  if (PREV_MOD) {
+    const prevDone = st.completedModules.includes(PREV_MOD) || (st.stepProgress[PREV_MOD] || 0) >= 5;
+    const isUnlocked = st.unlockedModules.includes(MOD_ID) || prevDone;
+    if (!isUnlocked) {
+      window.location.replace("./index.html?locked=1#apprentissage");
+      return;
+    }
+  }
+
+  const RANKS = [
+    { min:0, max:50, fr:"DÉBUTANT", ht:"DEBUTAN", icon:"🟢" },
+    { min:51, max:150, fr:"APPRENTI", ht:"APRANTI", icon:"🔵" },
+    { min:151, max:300, fr:"HACKER JUNIOR", ht:"HACKER JUNIOR", icon:"⚡" },
+    { min:301, max:500, fr:"HACKER CONFIRMÉ", ht:"HACKER KONFIME", icon:"🛡️" },
+    { min:501, max:999999, fr:"EXPERT DRLNX", ht:"EKSPÈ DRLNX", icon:"👑" },
+  ];
+  const getRank = (s) => RANKS.find(r => s >= r.min && s <= r.max) || RANKS[0];
+
+  let lang = "fr";
+  try { if (localStorage.getItem(LANG_KEY) === "ht") lang = "ht"; } catch {}
+
+  const updateTop = () => {
+    const done = Math.min(5, st.stepProgress[MOD_ID] || 0);
+    const pct = Math.round((done / 5) * 100);
+    const score = st.scoreTotal || 0;
+    const rank = getRank(score);
+    const bar = document.getElementById("mTopBar");
+    if (bar) bar.style.width = pct + "%";
+    const sEl = document.getElementById("mStepTxt");
+    if (sEl) sEl.textContent = lang === "ht" ? (done + "/5 etap") : (done + "/5 étapes");
+    const rEl = document.getElementById("mRankTxt");
+    if (rEl) rEl.textContent = rank.icon + " " + rank[lang];
+    const pEl = document.getElementById("mScoreTxt");
+    if (pEl) pEl.textContent = score + " PTS";
+    document.querySelectorAll(".step-chip[data-step]").forEach((ch) => {
+      ch.classList.toggle("done", Number(ch.dataset.step) < done);
+    });
+  };
+
+  const applyLang = (next) => {
+    lang = next === "ht" ? "ht" : "fr";
+    document.documentElement.lang = lang;
+    document.getElementById("btnFr").classList.toggle("active", lang === "fr");
+    document.getElementById("btnHt").classList.toggle("active", lang === "ht");
+    document.querySelectorAll("[data-fr]").forEach((el) => {
+      el.style.display = lang === "fr" ? "" : "none";
+    });
+    document.querySelectorAll("[data-ht]").forEach((el) => {
+      el.style.display = lang === "ht" ? "" : "none";
+    });
+    try { localStorage.setItem(LANG_KEY, lang); } catch {}
+    updateTop();
+  };
+
+  document.getElementById("btnFr").addEventListener("click", () => applyLang("fr"));
+  document.getElementById("btnHt").addEventListener("click", () => applyLang("ht"));
+
+  // Lancer la page quiz séparée plein écran anti-triche
+  document.querySelectorAll(".js-start-quiz").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextStep = Math.min(4, st.stepProgress[MOD_ID] || 0);
+      window.location.href = "./index.html?startExam=" + MOD_ID + "&step=" + nextStep + "#apprentissage";
+    });
+  });
+
+  // Mini-outils interactifs Module 05 (Base64 & César)
+  const b64Btn = document.getElementById("b64DecodeBtn");
+  if (b64Btn) {
+    b64Btn.addEventListener("click", () => {
+      const v = (document.getElementById("b64Input").value || "").trim();
+      const out = document.getElementById("b64Out");
+      try { out.textContent = "→ " + atob(v); } catch { out.textContent = "⚠ Base64 invalide"; }
+    });
+  }
+  const cBtn = document.getElementById("caesarDecodeBtn");
+  if (cBtn) {
+    cBtn.addEventListener("click", () => {
+      const v = (document.getElementById("caesarInput").value || "").trim();
+      const shift = Number(document.getElementById("caesarShift").value || 3);
+      const res = v.replace(/[a-zA-Z]/g, (c) => {
+        const base = c <= "Z" ? 65 : 97;
+        return String.fromCharCode(((c.charCodeAt(0) - base - shift + 260) % 26) + base);
+      });
+      document.getElementById("caesarOut").textContent = "→ " + res;
+    });
+  }
+
+  applyLang(lang);
+})();
+</script>
+</body>
+</html>

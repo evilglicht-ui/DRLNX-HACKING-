@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050807" />
+  <title>DRLNX SECURITY — MODULE 03 : Phishing & Ingénierie Sociale</title>
+  <style>
+:root {
+  --bg: #050807; --bg2: #08110e; --panel: #0a1411; --panel2: #0d1c17;
+  --green: #00ff66; --green-soft: rgba(0,255,102,0.12); --green-glow: rgba(0,255,102,0.34);
+  --blue: #28bfff; --red: #ff3155; --amber: #ffbf3f;
+  --text: #e6fff1; --muted: #84aa99; --line: rgba(0,255,102,0.22);
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono);
+  line-height: 1.72; overflow-x: hidden;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(0,255,102,0.07), transparent 36%),
+    radial-gradient(circle at 88% 72%, rgba(40,191,255,0.06), transparent 34%);
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+
+/* Barre supérieure fixe */
+.mtop {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(5, 8, 7, 0.94); border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+.mtop-in {
+  max-width: 1120px; margin: 0 auto; padding: 12px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 13px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--green);
+  font-size: 11px; font-weight: 800; white-space: nowrap;
+  transition: border-color 0.16s, background-color 0.16s;
+}
+.back-btn:hover { border-color: var(--green); background: var(--green-soft); }
+.mtop-mid { flex: 1; min-width: 220px; }
+.mtop-title { font-size: 13px; font-weight: 900; color: var(--green); letter-spacing: 0.06em; }
+.mtop-meta { font-size: 10px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; margin-top: 2px; }
+.mtop-meta strong { color: var(--blue); }
+.mtop-bar { height: 5px; border-radius: 99px; background: var(--bg2); border: 1px solid var(--line); margin-top: 6px; overflow: hidden; }
+.mtop-bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), var(--blue)); transition: width 0.35s ease; }
+.mtop-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.lang-sw { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--panel); gap: 2px; }
+.lang-b { border: none; background: transparent; color: var(--muted); font-size: 10px; font-weight: 900; padding: 5px 8px; border-radius: 6px; }
+.lang-b.active { background: var(--green); color: #02160a; }
+.wa-b {
+  padding: 7px 11px; border-radius: 8px; background: var(--green); color: #02160a;
+  font-size: 10px; font-weight: 900; white-space: nowrap;
+}
+
+/* Conteneur principal */
+.wrap { width: min(960px, calc(100% - 32px)); margin: 0 auto; padding: 34px 0 80px; }
+.hero-box {
+  background: linear-gradient(155deg, var(--panel), var(--panel2));
+  border: 1px solid var(--line); border-radius: 16px; padding: 28px 26px; margin-bottom: 28px;
+}
+.eyebrow {
+  display: inline-block; font-size: 10px; letter-spacing: 0.16em; font-weight: 800;
+  color: var(--blue); text-transform: uppercase; margin-bottom: 8px;
+}
+.hero-box h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.15; color: var(--text); }
+.hero-box h1 span { color: var(--green); }
+.hero-box p { margin: 0; color: var(--muted); font-size: 13px; max-width: 720px; }
+.step-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.step-chip {
+  font-size: 10px; font-weight: 800; padding: 6px 11px; border-radius: 99px;
+  border: 1px solid var(--line); background: var(--bg2); color: var(--muted);
+}
+.step-chip.done { background: var(--green-soft); color: var(--green); border-color: rgba(0,255,102,0.45); }
+.step-chip:hover { border-color: var(--blue); color: var(--blue); }
+
+/* Étapes longues */
+.step-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+  padding: 26px 26px; margin-bottom: 24px;
+}
+.step-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 18px; }
+.step-num { font-size: 10px; font-weight: 900; letter-spacing: 0.16em; color: var(--green); }
+.step-card h2 { margin: 4px 0 0; font-size: clamp(18px, 2.8vw, 24px); color: var(--text); }
+.step-card h3 { margin: 22px 0 10px; font-size: 15px; color: var(--blue); }
+.step-card p { margin: 0 0 12px; font-size: 13px; color: var(--text); }
+.step-card ul, .step-card ol { margin: 8px 0 14px 20px; padding: 0; font-size: 13px; color: var(--text); }
+.step-card li { margin-bottom: 6px; }
+.muted { color: var(--muted); }
+
+/* Blocs de code colorés */
+pre.code {
+  margin: 12px 0 14px; padding: 16px 18px; border-radius: 12px;
+  background: #020504; border: 1px solid rgba(40,191,255,0.35);
+  color: #d6ffe8; font-size: 12px; line-height: 1.7; overflow-x: auto;
+}
+code.inline {
+  background: rgba(40,191,255,0.12); border: 1px solid rgba(40,191,255,0.28);
+  color: #8be2ff; padding: 1px 6px; border-radius: 5px; font-size: 12px;
+}
+.t-tag { color: #00ff66; font-weight: 700; }
+.t-attr { color: #28bfff; }
+.t-str { color: #ffbf3f; }
+.t-kw { color: #ff6b8b; font-weight: 700; }
+.t-com { color: #618273; font-style: italic; }
+
+/* Table d'explication ligne par ligne */
+.line-tbl { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 12px; }
+.line-tbl th, .line-tbl td { border: 1px solid var(--line); padding: 9px 11px; text-align: left; vertical-align: top; }
+.line-tbl th { background: rgba(0,255,102,0.08); color: var(--green); font-size: 11px; }
+.line-tbl td code { color: #8be2ff; }
+
+/* Encadrés pédagogiques */
+.callout {
+  border-radius: 12px; padding: 15px 17px; margin: 16px 0; font-size: 12px; line-height: 1.65;
+}
+.callout strong { display: block; font-size: 11px; letter-spacing: 0.12em; margin-bottom: 5px; }
+.callout.keep { background: rgba(0,255,102,0.07); border-left: 3px solid var(--green); border: 1px solid rgba(0,255,102,0.3); }
+.callout.keep strong { color: var(--green); }
+.callout.warn { background: rgba(255,49,85,0.08); border-left: 3px solid var(--red); border: 1px solid rgba(255,49,85,0.38); }
+.callout.warn strong { color: var(--red); }
+.callout.legal { background: rgba(40,191,255,0.07); border: 1px solid rgba(40,191,255,0.35); }
+.callout.legal strong { color: var(--blue); }
+
+/* Cartes exemples email (Module 03) */
+.email-sample {
+  background: #040907; border: 1px solid rgba(255,49,85,0.35); border-radius: 12px;
+  padding: 14px 16px; margin: 12px 0; font-size: 12px;
+}
+.email-sample .eh { color: #ff6b8b; font-weight: 800; font-size: 11px; margin-bottom: 4px; }
+.email-sample .ef { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+
+/* Mini décodeur interactif (Module 05) */
+.decoder-box {
+  background: #040a08; border: 1px solid var(--blue); border-radius: 12px;
+  padding: 16px; margin: 14px 0;
+}
+.decoder-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.decoder-in {
+  flex: 1; min-width: 190px; background: var(--bg); color: var(--text);
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 12px var(--mono);
+}
+.decoder-out { margin-top: 10px; font-size: 12px; color: var(--green); min-height: 18px; word-break: break-all; }
+
+/* CTA bas de page */
+.cta-box {
+  background: linear-gradient(150deg, #071911, #0a1411);
+  border: 2px solid var(--green); border-radius: 16px; padding: 28px 24px;
+  text-align: center; box-shadow: 0 0 38px rgba(0,255,102,0.14);
+}
+.cta-box h2 { margin: 0 0 8px; color: var(--green); font-size: clamp(20px, 3vw, 26px); }
+.cta-box p { margin: 0 auto 20px; max-width: 560px; color: var(--muted); font-size: 13px; }
+.cta-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 20px; border-radius: 10px; border: 1px solid var(--green);
+  background: var(--green); color: #02160a; font-size: 12px; font-weight: 900;
+  transition: transform 0.16s, box-shadow 0.16s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 0 24px var(--green-glow); }
+.btn.sec { background: transparent; color: var(--green); }
+.mfoot {
+  border-top: 1px solid var(--line); padding: 20px 16px; text-align: center;
+  font-size: 11px; color: var(--muted);
+}
+.mfoot a { color: var(--green); }
+
+@media (max-width: 640px) {
+  .mtop-in { padding: 10px 12px; }
+  .step-card, .hero-box, .cta-box { padding: 18px 14px; }
+  .line-tbl { display: block; overflow-x: auto; }
+  .wa-b .lbl { display: none; }
+}
+</style>
+</head>
+<body>
+  <header class="mtop">
+    <div class="mtop-in">
+      <a class="back-btn" href="./index.html#apprentissage">
+        <span data-fr>← RETOUR AUX MODULES</span>
+        <span data-ht style="display:none">← TOUNEN NAN MODIL YO</span>
+      </a>
+      <div class="mtop-mid">
+        <div class="mtop-title">
+          <span data-fr>MODULE 03 · Phishing & Ingénierie Sociale</span>
+          <span data-ht style="display:none">MODIL 03 · Phishing & Enjenyè Sosyal</span>
+        </div>
+        <div class="mtop-meta">
+          <span id="mStepTxt">0/5 étapes</span>
+          <span>24 min</span>
+          <span><strong id="mRankTxt">🟢 DÉBUTANT</strong></span>
+          <span><strong id="mScoreTxt">0 PTS</strong></span>
+        </div>
+        <div class="mtop-bar"><i id="mTopBar"></i></div>
+      </div>
+      <div class="mtop-tools">
+        <div class="lang-sw">
+          <button type="button" class="lang-b active" id="btnFr">FR</button>
+          <button type="button" class="lang-b" id="btnHt">HT</button>
+        </div>
+        <a class="wa-b" href="https://wa.me/18092508472?text=Bonjour%20DRLNX%20SECURITY%2C%20j'ai%20une%20question%20sur%20le%20Module%2003" target="_blank" rel="noopener noreferrer">💬 <span class="lbl">WhatsApp</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-box">
+      <span class="eyebrow">DRLNX ACADEMY · MODULE 03 · 24 min</span>
+      <h1>
+        <span data-fr>Phishing & Ingénierie Sociale</span>
+        <span data-ht style="display:none">Phishing & Enjenyè Sosyal</span>
+      </h1>
+      <p data-fr>Apprends à lire le code HTML d'un faux email, repérer une fausse URL et analyser 5 exemples concrets de phishing.</p>
+      <p data-ht style="display:none">Aprann li kòd HTML fo imèl, repere fo URL epi analize 5 egzanp reyèl.</p>
+      <div class="step-chips" data-fr><a class="step-chip" data-step="0" href="#etape-1">01 Lien HTML caché</a><a class="step-chip" data-step="1" href="#etape-2">02 Vraie vs fausse URL</a><a class="step-chip" data-step="2" href="#etape-3">03 5 faux emails</a><a class="step-chip" data-step="3" href="#etape-4">04 Défense</a><a class="step-chip" data-step="4" href="#etape-5">05 Quiz</a></div>
+      <div class="step-chips" data-ht style="display:none"><a class="step-chip" data-step="0" href="#etape-1">01 Lyen HTML kache</a><a class="step-chip" data-step="1" href="#etape-2">02 Vrè vs fo URL</a><a class="step-chip" data-step="2" href="#etape-3">03 5 fo imèl</a><a class="step-chip" data-step="3" href="#etape-4">04 Defans</a><a class="step-chip" data-step="4" href="#etape-5">05 Quiz</a></div>
+    </section>
+
+    <div data-fr>
+<article class="step-card" id="etape-1">
+  <div class="step-head"><div><div class="step-num">ÉTAPE 01 / 05</div><h2>Le code caché d'un faux email HTML</h2></div></div>
+  <p>Dans un email HTML, le texte affiché à l'écran peut être totalement différent de l'adresse réelle vers laquelle le lien t'envoie :</p>
+  <pre class="code"><span class="t-tag">&lt;a</span> <span class="t-attr">href</span>=<span class="t-str">"http://faux-site.com/vol-connexion"</span><span class="t-tag">&gt;</span>
+  https://www.mabanque-officielle.com/securite
+<span class="t-tag">&lt;/a&gt;</span></pre>
+  <p><strong>Piège classique :</strong> l'utilisateur lit <code class="inline">mabanque-officielle.com</code>, mais au clic, le navigateur suit l'attribut <code class="inline">href</code> (<code class="inline">faux-site.com</code>) ! Sur ordinateur, survole toujours le lien sans cliquer pour voir l'URL réelle en bas à gauche.</p>
+</article>
+
+<article class="step-card" id="etape-2">
+  <div class="step-head"><div><div class="step-num">ÉTAPE 02 / 05</div><h2>Vraie URL vs Fausse URL &amp; En-têtes</h2></div></div>
+  <ul>
+    <li><strong>Sous-domaine trompeur :</strong> <code class="inline">paypal.com.verif-alerte.xyz</code> → le VRAI domaine est juste avant le dernier slash : <strong>verif-alerte.xyz</strong> !</li>
+    <li><strong>Typosquatting :</strong> <code class="inline">drlnx-secuirty.com</code> (« uir » inversés) ou remplacer un <code class="inline">l</code> par un <code class="inline">1</code>.</li>
+    <li><strong>En-tête email :</strong> vérifie <code class="inline">From</code>, <code class="inline">Return-Path</code> et les résultats <strong>SPF / DKIM / DMARC</strong> qui authentifient le serveur d'expédition.</li>
+  </ul>
+</article>
+
+<article class="step-card" id="etape-3">
+  <div class="step-head"><div><div class="step-num">ÉTAPE 03 / 05</div><h2>5 faux emails réels à analyser</h2></div></div>
+  <div class="email-sample"><div class="eh">EXEMPLE 1 — Fausse Banque (Urgence)</div><div class="ef">From: alertes@banque-verif.xyz | Objet: Compte bloqué dans 2h !</div>« Cliquez immédiatement ici pour confirmer votre code PIN. » → <strong>Drapeaux rouges :</strong> domaine <code>.xyz</code>, urgence artificielle, demande de code PIN.</div>
+  <div class="email-sample"><div class="eh">EXEMPLE 2 — Fausse Livraison</div><div class="ef">From: colis@suivi-express-ht.top | Lien: bit.ly/3xFake</div>« Payez 2 USD de frais de douane pour libérer votre colis. » → <strong>Drapeaux rouges :</strong> lien raccourci masquant la vraie URL, extension <code>.top</code>.</div>
+  <div class="email-sample"><div class="eh">EXEMPLE 3 — Spear Phishing (RH / Virement)</div><div class="ef">From: directeur.gene@gmail.com | Objet: Virement confidentiel</div>« Je suis en réunion, fais ce virement urgent sans m'appeler. » → <strong>Drapeaux rouges :</strong> Gmail personnel au lieu du domaine pro, interdiction d'appeler (vérification hors-bande).</div>
+  <div class="email-sample"><div class="eh">EXEMPLE 4 — Faux Support Technique</div><div class="ef">From: support@micr0soft-help.net | Pièce jointe: Facture_Urgente.exe</div>« Activité suspecte détectée, ouvrez le fichier joint. » → <strong>Drapeaux rouges :</strong> zéro à la place du « o », exécutable <code>.exe</code> piégé.</div>
+  <div class="email-sample"><div class="eh">EXEMPLE 5 — Quishing (QR code piégé)</div><div class="ef">Affiche ou email PDF avec QR code : « Scannez pour activer la 2FA »</div>Redirige vers une page clonée vol de mot de passe. → <strong>Réflexe :</strong> inspecte toujours le domaine affiché avant d'ouvrir le lien d'un QR code.</div>
+</article>
+
+<article class="step-card" id="etape-4">
+  <div class="step-head"><div><div class="step-num">ÉTAPE 04 / 05</div><h2>Autres formes &amp; Réflexes défensifs</h2></div></div>
+  <p>Le <strong>vishing</strong> se fait par appel téléphonique, le <strong>smishing</strong> par SMS. Face à toute demande urgente, ne clique pas : ouvre manuellement l'application officielle ou rappelle sur un numéro officiel connu.</p>
+  <div class="callout keep"><strong>✓ À RETENIR</strong>Vérifie toujours la vraie destination <code class="inline">href="..."</code>, le vrai domaine racine, et ne transmets jamais un code 2FA ou un mot de passe par email, SMS ou téléphone.</div>
+  <div class="callout warn"><strong>✕ ERREUR À NE JAMAIS FAIRE</strong>Ne te fie jamais au cadenas HTTPS seul : les sites de phishing récents ont eux aussi un certificat HTTPS gratuit !</div>
+</article>
+</div>
+    <div data-ht style="display:none">
+<article class="step-card" id="etape-1">
+  <div class="step-head"><div><div class="step-num">ETAP 01 / 05</div><h2>Kòd kache yon fo imèl HTML</h2></div></div>
+  <pre class="code"><span class="t-tag">&lt;a</span> <span class="t-attr">href</span>=<span class="t-str">"http://faux-site.com"</span><span class="t-tag">&gt;</span>mabanque.com<span class="t-tag">&lt;/a&gt;</span></pre>
+  <p>Tèks ou wè a kapab diferan de vrè adrès kote <code>href</code> la pral voye w la !</p>
+</article>
+<article class="step-card" id="etape-2">
+  <div class="step-head"><div><div class="step-num">ETAP 02 / 05</div><h2>Vrè URL vs Fo URL</h2></div></div>
+  <p>Gade vrè domèn nan anvan premye <code>/</code> la (ex. <code>paypal.com.verif.xyz</code> = <strong>verif.xyz</strong>).</p>
+</article>
+<article class="step-card" id="etape-3">
+  <div class="step-head"><div><div class="step-num">ETAP 03 / 05</div><h2>5 fo imèl pou analize</h2></div></div>
+  <ul><li>Fo bank (.xyz + ijans)</li><li>Fo livrezon (lyen kout)</li><li>Spear phishing (Gmail pèsonèl pou virement)</li><li>Fo sipò (<code>micr0soft</code> + <code>.exe</code>)</li><li>Quishing (QR code pyeje)</li></ul>
+</article>
+<article class="step-card" id="etape-4">
+  <div class="step-head"><div><div class="step-num">ETAP 04 / 05</div><h2>Refleks defansif</h2></div></div>
+  <div class="callout keep"><strong>✓ POU SONJE</strong>Pa janm klike nan ijans : verifye sou kanal ofisyèl la anvan.</div>
+  <div class="callout warn"><strong>✕ ERÈ POU PA JANM FÈ</strong>Pa panse yon sit an sekirite jis paske li gen HTTPS.</div>
+</article>
+</div>
+
+    <section class="cta-box" id="etape-5">
+      <h2 data-fr>🎯 Prêt pour le Quiz de Validation ?</h2>
+      <h2 data-ht style="display:none">🎯 Pare pou Quiz Validasyon an ?</h2>
+      <p data-fr>Le quiz s'ouvre dans une page d'examen plein écran séparée et anti-triche : 5 questions tirées au hasard dans la banque de 50 questions du Module 03, 30s par question.</p>
+      <p data-ht style="display:none">Quiz la ap ouvri nan yon paj egzamen ekran konplè anti-trich ki separe : 5 kesyon o aza nan bank 50 kesyon Modil 03 la, 30s pa kesyon.</p>
+      <div class="cta-actions">
+        <button type="button" class="btn js-start-quiz">
+          <span data-fr>J'AI COMPRIS, JE PASSE AU QUIZ →</span>
+          <span data-ht style="display:none">MWEN KONPRANN, MWEN PASE NAN QUIZ LA →</span>
+        </button>
+        <button type="button" class="btn sec js-start-quiz">
+          <span data-fr>🛡️ QUIZ DU MODULE 03</span>
+          <span data-ht style="display:none">🛡️ QUIZ MODIL 03</span>
+        </button>
+        <a class="btn sec" href="./index.html#apprentissage">
+          <span data-fr>← RETOUR AUX MODULES</span>
+          <span data-ht style="display:none">← TOUNEN NAN MODIL YO</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mfoot">
+    DRLNX SECURITY — Croix-des-Bouquets, Haïti · WhatsApp : <a href="https://wa.me/18092508472" target="_blank" rel="noopener noreferrer">+1 (809) 250-8472</a> · 100% Éthique &amp; Légal
+  </footer>
+
+  <script>
+(() => {
+  "use strict";
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.scrollTo(0, 0);
+  window.addEventListener("load", () => window.scrollTo(0, 0));
+
+  const STORE_KEY = "drlnx_academy_v1";
+  const LANG_KEY = "drlnx_lang";
+  const MOD_ID = "m3";
+  const PREV_MOD = "m2";
+
+  let st = { unlockedModules: ["m1"], completedModules: [], stepProgress: { m1:0,m2:0,m3:0,m4:0,m5:0 }, scoreTotal: 0, solvedChallenges: [] };
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (raw && typeof raw === "object") {
+      st.unlockedModules = Array.isArray(raw.unlockedModules) ? raw.unlockedModules : ["m1"];
+      st.completedModules = Array.isArray(raw.completedModules) ? raw.completedModules : [];
+      if (raw.stepProgress) st.stepProgress = { ...st.stepProgress, ...raw.stepProgress };
+      st.scoreTotal = Number(raw.scoreTotal || 0);
+      st.solvedChallenges = Array.isArray(raw.solvedChallenges) ? raw.solvedChallenges : [];
+    }
+  } catch {}
+
+  // Verrouillage strict : redirige vers Apprentissage si le module précédent n'est pas terminé
+  if (PREV_MOD) {
+    const prevDone = st.completedModules.includes(PREV_MOD) || (st.stepProgress[PREV_MOD] || 0) >= 5;
+    const isUnlocked = st.unlockedModules.includes(MOD_ID) || prevDone;
+    if (!isUnlocked) {
+      window.location.replace("./index.html?locked=1#apprentissage");
+      return;
+    }
+  }
+
+  const RANKS = [
+    { min:0, max:50, fr:"DÉBUTANT", ht:"DEBUTAN", icon:"🟢" },
+    { min:51, max:150, fr:"APPRENTI", ht:"APRANTI", icon:"🔵" },
+    { min:151, max:300, fr:"HACKER JUNIOR", ht:"HACKER JUNIOR", icon:"⚡" },
+    { min:301, max:500, fr:"HACKER CONFIRMÉ", ht:"HACKER KONFIME", icon:"🛡️" },
+    { min:501, max:999999, fr:"EXPERT DRLNX", ht:"EKSPÈ DRLNX", icon:"👑" },
+  ];
+  const getRank = (s) => RANKS.find(r => s >= r.min && s <= r.max) || RANKS[0];
+
+  let lang = "fr";
+  try { if (localStorage.getItem(LANG_KEY) === "ht") lang = "ht"; } catch {}
+
+  const updateTop = () => {
+    const done = Math.min(5, st.stepProgress[MOD_ID] || 0);
+    const pct = Math.round((done / 5) * 100);
+    const score = st.scoreTotal || 0;
+    const rank = getRank(score);
+    const bar = document.getElementById("mTopBar");
+    if (bar) bar.style.width = pct + "%";
+    const sEl = document.getElementById("mStepTxt");
+    if (sEl) sEl.textContent = lang === "ht" ? (done + "/5 etap") : (done + "/5 étapes");
+    const rEl = document.getElementById("mRankTxt");
+    if (rEl) rEl.textContent = rank.icon + " " + rank[lang];
+    const pEl = document.getElementById("mScoreTxt");
+    if (pEl) pEl.textContent = score + " PTS";
+    document.querySelectorAll(".step-chip[data-step]").forEach((ch) => {
+      ch.classList.toggle("done", Number(ch.dataset.step) < done);
+    });
+  };
+
+  const applyLang = (next) => {
+    lang = next === "ht" ? "ht" : "fr";
+    document.documentElement.lang = lang;
+    document.getElementById("btnFr").classList.toggle("active", lang === "fr");
+    document.getElementById("btnHt").classList.toggle("active", lang === "ht");
+    document.querySelectorAll("[data-fr]").forEach((el) => {
+      el.style.display = lang === "fr" ? "" : "none";
+    });
+    document.querySelectorAll("[data-ht]").forEach((el) => {
+      el.style.display = lang === "ht" ? "" : "none";
+    });
+    try { localStorage.setItem(LANG_KEY, lang); } catch {}
+    updateTop();
+  };
+
+  document.getElementById("btnFr").addEventListener("click", () => applyLang("fr"));
+  document.getElementById("btnHt").addEventListener("click", () => applyLang("ht"));
+
+  // Lancer la page quiz séparée plein écran anti-triche
+  document.querySelectorAll(".js-start-quiz").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextStep = Math.min(4, st.stepProgress[MOD_ID] || 0);
+      window.location.href = "./index.html?startExam=" + MOD_ID + "&step=" + nextStep + "#apprentissage";
+    });
+  });
+
+  // Mini-outils interactifs Module 05 (Base64 & César)
+  const b64Btn = document.getElementById("b64DecodeBtn");
+  if (b64Btn) {
+    b64Btn.addEventListener("click", () => {
+      const v = (document.getElementById("b64Input").value || "").trim();
+      const out = document.getElementById("b64Out");
+      try { out.textContent = "→ " + atob(v); } catch { out.textContent = "⚠ Base64 invalide"; }
+    });
+  }
+  const cBtn = document.getElementById("caesarDecodeBtn");
+  if (cBtn) {
+    cBtn.addEventListener("click", () => {
+      const v = (document.getElementById("caesarInput").value || "").trim();
+      const shift = Number(document.getElementById("caesarShift").value || 3);
+      const res = v.replace(/[a-zA-Z]/g, (c) => {
+        const base = c <= "Z" ? 65 : 97;
+        return String.fromCharCode(((c.charCodeAt(0) - base - shift + 260) % 26) + base);
+      });
+      document.getElementById("caesarOut").textContent = "→ " + res;
+    });
+  }
+
+  applyLang(lang);
+})();
+</script>
+</body>
+</html>
