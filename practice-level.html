@@ -179,6 +179,7 @@
   <script src="./music.js"></script>
   <script src="./keys.js"></script>
   <script src="./practice-data.js"></script>
+  <script src="./practice-sim.js"></script>
   <script>
     (() => {
       "use strict";
@@ -362,78 +363,30 @@
         };
       };
 
-      // ---- ÉTAPE 3 : SIMULATION PRATIQUE (inclut les 30 messages WhatsApp du Niveau 4 !) ----
+      // ---- ÉTAPE 3 : NOUVEAU SIMULATEUR DE CONVERSATION & TERMINAL EN DIRECT ----
       const renderSimulation = (box) => {
-        const msgs = lv.simMessages;
-        let idx = 0;
-        const results = [];
-        const isWa = lv.simType === "whatsapp30";
-
-        const drawSim = () => {
-          if (idx >= msgs.length) {
-            const good = results.filter(r => r.ok).length;
-            const pct = Math.round((good / msgs.length) * 100);
-            const passed = pct >= 60;
+        if (!window.DRLNXPracticeSim) {
+          box.innerHTML = `<article class="card"><p>Erreur : simulateur indisponible.</p></article>`;
+          return;
+        }
+        window.DRLNXPracticeSim.mount(box, lv, lang, {
+          onPass: () => {
             const st = Keys.getArenaStore();
-            if (passed && !st.simDone.includes(levelNum)) {
+            if (!st.simDone.includes(levelNum)) {
               st.simDone.push(levelNum);
               Keys.saveArenaStore(st);
               awardXpAndBadges(20);
               if (Sounds) Sounds.accessGranted();
               spawnConfetti();
             }
-            box.innerHTML = `
-              <article class="card">
-                <span class="eyebrow">${lang==="ht"?"RAPÒ SIMILASYON":"RAPPORT DE SIMULATION"}</span>
-                <h1>${passed ? "✅" : "⚠️"} ${good} / ${msgs.length} (${pct}%)</h1>
-                <p style="color:var(--muted)">${isWa ? (lang==="ht"?"Similasyon 30 mesaj WhatsApp fiktif fini ! (+20 XP si reyisi)":"Simulation des 30 messages WhatsApp fictifs terminée ! Aucun vrai message n'a été envoyé. (+20 XP si ≥ 60%)") : (lang==="ht"?"Similasyon laboratwa fini !":"Simulation de laboratoire terminée ! (+20 XP si ≥ 60%)")}</p>
-                <div class="sim-report">
-                  ${results.slice(0, 12).map((r,i)=>`<div class="rep-row ${r.ok?"ok":"ko"}">${r.ok?"✅":"❌"} #${i+1} <strong>${esc(r.choice)}</strong> — ${esc(r.tip)}</div>`).join("")}
-                  ${results.length > 12 ? `<p style="color:var(--muted);font-size:11px;">... (${results.length} décisions enregistrées au total)</p>` : ""}
-                </div>
-                <div class="actions">
-                  <button type="button" class="btn" id="goExamBtn">${lang==="ht"?"PASE NAN EGZAMEN FINAL LA →":"PASSER À L'EXAMEN FINAL (ÉTAPE 4) →"}</button>
-                  <button type="button" class="btn sec" id="retrySimBtn">↺ ${lang==="ht"?"REKÒMANSE":"RECOMMENCER"}</button>
-                </div>
-              </article>`;
-            document.getElementById("goExamBtn").onclick = () => { activeStep = 4; renderStep(); };
-            document.getElementById("retrySimBtn").onclick = () => { idx = 0; results.length = 0; drawSim(); };
-            return;
-          }
-
-          const cur = msgs[idx];
-          box.innerHTML = `
-            <div class="sim-shell">
-              <div class="sim-hdr">
-                <strong>${isWa ? "💬 WHATSAPP LAB (FICTIF)" : "⌬ LAB SIMULATION (FICTIF)"}</strong>
-                <span>${idx + 1} / ${msgs.length}</span>
-              </div>
-              <div class="sim-wa-feed" id="simFeed">
-                <div class="wa-bubble"><div class="from">${esc(cur.from)}</div>${esc(cur.text)}</div>
-                ${results.length ? `<div class="wa-bubble sys">${lang==="ht"?"Dènye aksyon anrejistre":"Dernière action enregistrée"} : ${esc(results[results.length-1].choice)}</div>` : ""}
-              </div>
-              <div class="sim-decisions">
-                <button type="button" class="sim-act" data-act="ignore">🙈 ${lang==="ht"?"Inyore":"Ignorer"}</button>
-                <button type="button" class="sim-act danger" data-act="block">🚫 ${lang==="ht"?"Bloke":"Bloquer"}</button>
-                <button type="button" class="sim-act danger" data-act="report">🚨 ${lang==="ht"?"Siyale":"Signaler"}</button>
-                <button type="button" class="sim-act" data-act="reply">💬 ${lang==="ht"?"Reponn":"Répondre"}</button>
-                <button type="button" class="sim-act" data-act="protect">🛡️ ${lang==="ht"?"Pwoteje enfò":"Protéger ses infos"}</button>
-              </div>
-            </div>
-            <p style="font-size:11px;color:var(--muted);margin-top:10px;text-align:center;">
-              ${lang==="ht"?"Similasyon 100% fiktif — okenn vre mesaj pa voye. Pa gen repons ki bay pandan egzèsis la.":"Simulation 100% fictive en laboratoire — aucun vrai message n'est envoyé. Aucune réponse n'est révélée pendant l'exercice."}
-            </p>`;
-          box.querySelectorAll("[data-act]").forEach((btn) => {
-            btn.onclick = () => {
-              const act = btn.dataset.act;
-              results.push({ choice: act.toUpperCase(), ok: act === cur.best, tip: cur.tip });
-              idx++;
-              if (Sounds) Sounds.click();
-              drawSim();
-            };
-          });
-        };
-        drawSim();
+            renderStepper();
+          },
+          onExam: () => {
+            activeStep = 4;
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            renderStep();
+          },
+        });
       };
 
       // ---- ÉTAPE 4 : EXAMEN FINAL ANTI-TRICHE (70% min pour obtenir la CLÉ !) ----
@@ -599,6 +552,7 @@
       };
 
       const renderStep = () => {
+        if (window.DRLNXPracticeSim) window.DRLNXPracticeSim.stop();
         refreshTop();
         renderStepper();
         const box = document.getElementById("stepContent");
