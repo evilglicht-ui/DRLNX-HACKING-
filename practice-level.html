@@ -19,8 +19,8 @@
     body.exam-lock{overflow:hidden!important;height:100vh!important;width:100vw!important;user-select:none;-webkit-user-select:none;touch-action:none}
     a{color:inherit;text-decoration:none} button,select{font:inherit;cursor:pointer}
 
-    .topbar{position:sticky;top:0;z-index:40;width:100%;max-width:100%;box-sizing:border-box;overflow:visible;background:rgba(5,8,7,.95);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
-    .top-in{width:100%;max-width:1120px;box-sizing:border-box;overflow:visible;margin:0 auto;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .topbar{position:sticky;top:0;z-index:40;width:100%;max-width:100%;height:64px;box-sizing:border-box;overflow:visible;background:rgba(5,8,7,.95);border-bottom:1px solid var(--line);backdrop-filter:blur(10px);display:flex;align-items:center}
+    .top-in{width:100%;max-width:1120px;height:64px;box-sizing:border-box;overflow:visible;margin:0 auto;padding-left:14px;padding-right:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}
     .back-b{padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--green2);font-size:11px;font-weight:800;white-space:nowrap}
     .back-b:hover{border-color:var(--green2);background:var(--green-soft)}
     .top-mid{flex:1;min-width:180px}
@@ -120,29 +120,8 @@
 <body>
   <header class="topbar">
     <div class="top-in">
-      <a class="back-b" href="./index.html#practice-arena">← PRACTICE ARENA</a>
-      <div class="top-mid">
-        <div class="top-title" id="topLvlTitle">NIVEAU 01</div>
-        <div class="top-meta">
-          <span id="topCat">BEGINNER</span>
-          <span><strong id="topXp">0 XP</strong></span>
-          <span><strong id="topGrade">Cyber Rookie</strong></span>
-          <span id="topKeys">🔑 0/100</span>
-        </div>
-      </div>
-      <div class="top-tools">
-        <div class="lang-sw">
-          <button type="button" class="lang-b active" id="btnFr">FR</button>
-          <button type="button" class="lang-b" id="btnHt">HT</button>
-        </div>
-        <button type="button" class="snd-b js-sound-toggle" aria-label="Son">🔇</button>
-        <select class="snd-sel js-sound-mode" aria-label="Volume">
-          <option value="loud">Fort</option>
-          <option value="soft">Doux</option>
-          <option value="mute">Muet</option>
-        </select>
-        <a class="wa-b" href="https://wa.me/18092508472" target="_blank" rel="noopener noreferrer">💬 <span class="lbl">WhatsApp</span></a>
-      </div>
+      <a class="back-b" href="./index.html#practice-arena" style="border:none;background:transparent;padding:0;font-size:16px;font-weight:900;letter-spacing:.12em;">🛡️ DRLNX<span style="color:var(--red);">_</span></a>
+      <div class="top-tools" style="gap:8px;overflow:visible;"></div>
     </div>
   </header>
 
@@ -179,6 +158,7 @@
   <script src="./music.js"></script>
   <script src="./keys.js"></script>
   <script src="./profile.js"></script>
+  <script src="./settings.js"></script>
   <script src="./practice-data.js"></script>
   <script src="./practice-sim.js"></script>
   <script>
@@ -203,7 +183,7 @@
       }
 
       let lang = "fr";
-      try { if (localStorage.getItem("drlnx_lang") === "ht") lang = "ht"; } catch {}
+      try { const _sl = localStorage.getItem("drlnx_lang"); if (_sl === "fr" || _sl === "ht" || _sl === "en" || _sl === "es") lang = _sl; } catch {}
 
       const spawnConfetti = () => {
         const colors = ["#00ff66", "#28bfff", "#ffbf3f", "#e6fff1"];
@@ -225,13 +205,14 @@
       const refreshTop = () => {
         const st = Keys.getArenaStore();
         const g = Data.getGrade(st.xp);
-        document.getElementById("topLvlTitle").textContent = `${lang === "ht" ? "NIVO" : "NIVEAU"} ${String(levelNum).padStart(2,"0")} — ${lv.title[lang]}`;
-        document.getElementById("topCat").textContent = lv.catLabel;
-        document.getElementById("topXp").textContent = `${st.xp} XP`;
-        document.getElementById("topGrade").textContent = `${g.icon} ${g.label}`;
-        document.getElementById("topKeys").textContent = `🔑 ${Keys.getUnlockedKeysCount()}/100`;
-        document.getElementById("btnFr").classList.toggle("active", lang === "fr");
-        document.getElementById("btnHt").classList.toggle("active", lang === "ht");
+        const tl = document.getElementById("topLvlTitle");
+        if (tl) tl.textContent = `${lang === "ht" ? "NIVO" : lang === "en" ? "Level" : lang === "es" ? "Nivel" : "NIVEAU"} ${String(levelNum).padStart(2,"0")} — ${lv.title[lang] || lv.title.fr}`;
+        const tc = document.getElementById("topCat"); if (tc) tc.textContent = lv.catLabel;
+        const tx = document.getElementById("topXp"); if (tx) tx.textContent = `${st.xp} XP`;
+        const tg = document.getElementById("topGrade"); if (tg) tg.textContent = `${g.icon} ${g.label}`;
+        const tk = document.getElementById("topKeys"); if (tk) tk.textContent = `🔑 ${Keys.getUnlockedKeysCount()}/100`;
+        const bf = document.getElementById("btnFr"); if (bf) bf.classList.toggle("active", lang === "fr");
+        const bh = document.getElementById("btnHt"); if (bh) bh.classList.toggle("active", lang === "ht");
       };
 
       const awardXpAndBadges = (addXp) => {
@@ -629,8 +610,17 @@
         else renderExamIntro(box);
       };
 
-      document.getElementById("btnFr").onclick = () => { lang = "fr"; try{localStorage.setItem("drlnx_lang","fr");}catch{} renderStep(); };
-      document.getElementById("btnHt").onclick = () => { lang = "ht"; try{localStorage.setItem("drlnx_lang","ht");}catch{} renderStep(); };
+      const _bf = document.getElementById("btnFr"); if (_bf) _bf.onclick = () => { lang = "fr"; try{localStorage.setItem("drlnx_lang","fr");}catch{} renderStep(); };
+      const _bh = document.getElementById("btnHt"); if (_bh) _bh.onclick = () => { lang = "ht"; try{localStorage.setItem("drlnx_lang","ht");}catch{} renderStep(); };
+      window.DRLNXApplyLang = (next) => {
+        lang = (next === "ht" || next === "en" || next === "es") ? next : "fr";
+        document.documentElement.lang = lang;
+        try { localStorage.setItem("drlnx_lang", lang); } catch {}
+        renderStep();
+      };
+      window.addEventListener("drlnx:langchange", (ev) => {
+        if (ev.detail && ev.detail.lang && ev.detail.lang !== lang) window.DRLNXApplyLang(ev.detail.lang);
+      });
 
       renderStep();
     })();

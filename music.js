@@ -1,98 +1,173 @@
 /* ============================================================================
-   DRLNX SECURITY — MUSIQUE D'AMBIANCE CYBER CALME (100% Web Audio API, 0 MP3)
-   Style : Lo-fi cyber / ambient terminal · 70 BPM · Boucle infinie sans coupure
-   Muet par défaut · Volume 0% à 30% max (défaut 12%) · Compatible GitHub Pages
+   DRLNX SECURITY — MUSIQUE D'AMBIANCE CYBER + BIBLIOTHÈQUE MP3 (IndexedDB)
+   Par défaut : musique calme 70 BPM (Web Audio API, 0 MP3 externe)
+   Supporte les fichiers MP3 personnels de l'utilisateur sauvegardés en IndexedDB
+   Volume 0% à 100% (défaut 12%) · Lecture continue entre pages · GitHub Pages OK
    ============================================================================ */
 (() => {
   "use strict";
 
   const KEY_ACTIVE = "musiqueActive";
-  const KEY_VOL = "musiqueVolume"; // 0..30 (%)
-  const MAX_PCT = 30;
+  const KEY_VOL = "musiqueVolume"; // 0..100 (%)
+  const KEY_TRACK = "drlnx_custom_track_id";
+  const KEY_TRACK_TIME = "drlnx_custom_track_time";
+  const DB_NAME = "drlnx_music_db";
+  const STORE_NAME = "tracks";
+
+  const MAX_PCT = 100;
   const DEFAULT_PCT = 12;
   const BPM = 70;
-  const BEAT = 60 / BPM;          // ~0.857s
-  const BAR = BEAT * 4;           // ~3.428s
-  const FADE_IN_SEC = 2.0;        // Fade-in doux 2s
-  const FADE_OUT_SEC = 1.0;       // Fade-out doux 1s
+  const BEAT = 60 / BPM;
+  const BAR = BEAT * 4;
+  const FADE_IN_SEC = 2.0;
+  const FADE_OUT_SEC = 1.0;
 
   const reducedMotion = () =>
     Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  // Lecture préférences sauvegardées (MUET par défaut)
+  // Préférences sauvegardées
   let musicActive = false;
   let volPct = DEFAULT_PCT;
+  let currentTrackId = "default";
 
   try {
-    const savedActive = window.localStorage.getItem(KEY_ACTIVE);
-    if (savedActive === "true") musicActive = true;
-    const savedVol = Number(window.localStorage.getItem(KEY_VOL));
-    if (Number.isFinite(savedVol) && savedVol >= 0 && savedVol <= MAX_PCT) {
-      volPct = Math.round(savedVol);
-    }
+    if (window.localStorage.getItem(KEY_ACTIVE) === "true") musicActive = true;
+    const sv = Number(window.localStorage.getItem(KEY_VOL));
+    if (Number.isFinite(sv) && sv >= 0 && sv <= MAX_PCT) volPct = Math.round(sv);
+    const tid = window.localStorage.getItem(KEY_TRACK);
+    if (tid) currentTrackId = tid;
   } catch { /* ignore */ }
 
   const savePrefs = () => {
     try {
       window.localStorage.setItem(KEY_ACTIVE, musicActive ? "true" : "false");
       window.localStorage.setItem(KEY_VOL, String(volPct));
+      window.localStorage.setItem(KEY_TRACK, currentTrackId || "default");
     } catch { /* ignore */ }
   };
 
-  // Vérifie si le son global est coupé
+  // ---------------- IndexedDB pour sauvegarder les MP3 personnels ----------------
+  const openDb = () =>
+    new Promise((resolve, reject) => {
+      if (!window.indexedDB) { reject(new Error("IndexedDB unavailable")); return; }
+      const req = window.indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+
+  const dbPutTrack = async (record) => {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put(record);
+      tx.oncomplete = () => resolve(record);
+      tx.onerror = () => reject(tx.error);
+    });
+  };
+
+  const dbGetTrack = async (id) => {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const req = tx.objectStore(STORE_NAME).get(id);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  };
+
+  const dbListTracks = async () => {
+    try {
+      const db = await openDb();
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => {
+          const rows = (req.result || []).map((r) => ({ id: r.id, name: r.name, addedAt: r.addedAt || 0 }));
+          rows.sort((a, b) => a.addedAt - b.addedAt);
+          resolve(rows);
+        };
+        req.onerror = () => resolve([]);
+      });
+    } catch { return []; }
+  };
+
+  const dbDeleteTrack = async (id) => {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  };
+
+  const dbClearTracks = async () => {
+    try {
+      const db = await openDb();
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch { /* ignore */ }
+  };
+
+  // ---------------- Helpers son global / mode concentration ----------------
   const isGlobalSoundMuted = () => {
     try {
       if (window.DRLNXSounds && typeof window.DRLNXSounds.isActive === "function") {
         return !window.DRLNXSounds.isActive();
       }
-      const raw = window.localStorage.getItem("sonActive");
-      if (raw === "false") return true;
-      const mode = window.localStorage.getItem("sonVolume");
-      if (mode === "mute") return true;
+      if (window.localStorage.getItem("sonActive") === "false") return true;
+      if (window.localStorage.getItem("sonVolume") === "mute") return true;
     } catch { /* ignore */ }
     return false;
   };
 
-  // Mode concentration : Quiz / Simulation / Practice Arena
   const isFocusMode = () => {
     const path = (window.location.pathname || "").toLowerCase();
     if (path.includes("practice-level")) return true;
-    if (document.body && (document.body.classList.contains("exam-open") || document.body.classList.contains("sim-open"))) {
-      return true;
-    }
+    if (document.body && (document.body.classList.contains("exam-active") || document.body.classList.contains("sim-open"))) return true;
     const exam = document.getElementById("examPage");
-    if (exam && (exam.classList.contains("open") || exam.classList.contains("active"))) return true;
+    if (exam && exam.classList.contains("active")) return true;
     const sim = document.getElementById("page-simulation");
     if (sim && (sim.classList.contains("open") || sim.classList.contains("active"))) return true;
-    const arena = document.getElementById("page-practice-arena");
-    if (arena && arena.classList.contains("active")) return true;
     return false;
   };
 
-  // Audio graph (créé paresseusement uniquement sur clic utilisateur)
+  // ---------------- Moteur Web Audio (musique calme par défaut) ----------------
   let ctx = null;
   let mixBus = null;
   let toneFilter = null;
   let masterGain = null;
-  let isPlaying = false;
-  let userUnlocked = false;
-  let pausedForHidden = false;
-  let pausedForGlobalMute = false;
+  let isPlayingSynth = false;
   let schedulerTimer = null;
   let stopTimer = null;
   let barIndex = 0;
   let nextBarTime = 0;
-  let activeNodes = new Set();
+  const activeNodes = new Set();
 
-  // Progression ambiante douce : Am9 -> Fmaj7 -> Cmaj9 -> Em7 (en Hz)
+  // ---------------- Moteur HTMLAudio (MP3 personnel en boucle) ----------------
+  let customAudioEl = null;
+  let customObjUrl = null;
+  let isPlayingCustom = false;
+  let userUnlocked = false;
+  let pausedForHidden = false;
+  let pausedForGlobalMute = false;
+
   const PROGRESSION = [
-    { bass: 55.00, pad: [110.00, 164.81, 196.00, 246.94], piano: [329.63, 392.00, 493.88, 523.25] }, // Am9
-    { bass: 43.65, pad: [87.31,  130.81, 164.81, 220.00], piano: [261.63, 329.63, 392.00, 440.00] }, // Fmaj7
-    { bass: 65.41, pad: [130.81, 196.00, 246.94, 293.66], piano: [392.00, 493.88, 587.33, 659.25] }, // Cmaj9
-    { bass: 82.41, pad: [82.41,  123.47, 146.83, 196.00], piano: [293.66, 329.63, 392.00, 493.88] }, // Em7
+    { bass: 55.00, pad: [110.00, 164.81, 196.00, 246.94], piano: [329.63, 392.00, 493.88, 523.25] },
+    { bass: 43.65, pad: [87.31,  130.81, 164.81, 220.00], piano: [261.63, 329.63, 392.00, 440.00] },
+    { bass: 65.41, pad: [130.81, 196.00, 246.94, 293.66], piano: [392.00, 493.88, 587.33, 659.25] },
+    { bass: 82.41, pad: [82.41,  123.47, 146.83, 196.00], piano: [293.66, 329.63, 392.00, 493.88] },
   ];
-
-  // Motifs espacés (en beats dans la mesure, volontairement clairsemés et calmes)
   const PIANO_PATTERNS = [
     [{ b: 0.5, i: 1, v: 0.28 }, { b: 2.5, i: 3, v: 0.22 }],
     [{ b: 1.0, i: 2, v: 0.25 }, { b: 3.0, i: 0, v: 0.20 }],
@@ -100,25 +175,14 @@
     [{ b: 1.5, i: 3, v: 0.21 }, { b: 3.25, i: 1, v: 0.18 }],
   ];
 
-  const computeTargetGain = () => {
+  // Courbe douce : 12% reste très calme, 100% confortable
+  const computeSynthGain = () => {
     const base = Math.max(0, Math.min(MAX_PCT, volPct)) / 100;
     if (base <= 0) return 0.0001;
-    // Légèrement plus calme en mode concentration (Quiz / Simulation / Practice Arena)
-    const focusFactor = isFocusMode() ? 0.85 : 1.0;
-    return Math.max(0.0001, base * focusFactor);
+    const focus = isFocusMode() ? 0.85 : 1.0;
+    return Math.max(0.0001, base * 0.45 * focus);
   };
-
-  const applyFocusTone = () => {
-    if (!ctx || !toneFilter || !masterGain || !isPlaying) return;
-    const now = ctx.currentTime;
-    const cutoff = isFocusMode() ? 1150 : 1680;
-    try {
-      toneFilter.frequency.cancelScheduledValues(now);
-      toneFilter.frequency.setTargetAtTime(cutoff, now, 0.45);
-      masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setTargetAtTime(computeTargetGain(), now, 0.35);
-    } catch { /* ignore */ }
-  };
+  const computeAudioVol = () => Math.max(0, Math.min(1, (volPct / 100) * (isFocusMode() ? 0.85 : 1.0)));
 
   const ensureCtx = () => {
     if (ctx) return ctx;
@@ -128,22 +192,17 @@
       ctx = new AC();
       mixBus = ctx.createGain();
       mixBus.gain.value = 1.0;
-
       toneFilter = ctx.createBiquadFilter();
       toneFilter.type = "lowpass";
       toneFilter.frequency.value = isFocusMode() ? 1150 : 1680;
       toneFilter.Q.value = 0.5;
-
       masterGain = ctx.createGain();
       masterGain.gain.value = 0.0001;
-
       mixBus.connect(toneFilter);
       toneFilter.connect(masterGain);
       masterGain.connect(ctx.destination);
       return ctx;
-    } catch {
-      return null;
-    }
+    } catch { return null; }
   };
 
   const trackNode = (node) => {
@@ -155,10 +214,7 @@
   };
 
   const clearScheduler = () => {
-    if (schedulerTimer) {
-      window.clearTimeout(schedulerTimer);
-      schedulerTimer = null;
-    }
+    if (schedulerTimer) { window.clearTimeout(schedulerTimer); schedulerTimer = null; }
   };
 
   const stopAllNodes = () => {
@@ -169,35 +225,24 @@
     activeNodes.clear();
   };
 
-  // Génère une mesure (pad doux + basse très légère + notes piano espacées)
   const scheduleBar = (t0, chord, pattern) => {
     if (!ctx || !mixBus) return;
-    const overlap = 0.9; // chevauchement doux pour transition sans coupure
-    const dur = BAR + overlap;
-
-    // 1. Pad doux (4 voix sine/triangle très feutrées)
+    const dur = BAR + 0.9;
     chord.pad.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
       osc.type = idx % 2 === 0 ? "sine" : "triangle";
       osc.frequency.setValueAtTime(freq, t0);
-      // Micro-détune chaleureux lo-fi
       osc.detune.setValueAtTime((idx - 1.5) * 4.5, t0);
-
       const peak = idx === 0 ? 0.14 : 0.075;
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.linearRampToValueAtTime(peak, t0 + 1.15);
       g.gain.setValueAtTime(peak, t0 + BAR - 0.35);
       g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
-
-      osc.connect(g);
-      g.connect(mixBus);
-      osc.start(t0);
-      osc.stop(t0 + dur + 0.05);
+      osc.connect(g); g.connect(mixBus);
+      osc.start(t0); osc.stop(t0 + dur + 0.05);
       trackNode(osc);
     });
-
-    // 2. Basse très légère (onde sine pure sans attaque brusque)
     const bass = ctx.createOscillator();
     const bg = ctx.createGain();
     bass.type = "sine";
@@ -206,353 +251,299 @@
     bg.gain.linearRampToValueAtTime(0.18, t0 + 0.9);
     bg.gain.setValueAtTime(0.16, t0 + BAR - 0.4);
     bg.gain.linearRampToValueAtTime(0.0001, t0 + dur);
-    bass.connect(bg);
-    bg.connect(mixBus);
-    bass.start(t0);
-    bass.stop(t0 + dur + 0.05);
+    bass.connect(bg); bg.connect(mixBus);
+    bass.start(t0); bass.stop(t0 + dur + 0.05);
     trackNode(bass);
-
-    // 3. Petites notes piano espacées (type Rhodes / cloche terminal feutrée)
     pattern.forEach((step) => {
-      const noteFreq = chord.piano[step.i % chord.piano.length];
+      const freq = chord.piano[step.i % chord.piano.length];
       const nt = t0 + step.b * BEAT;
-      const ndur = 2.6;
-
       const osc = ctx.createOscillator();
       const harm = ctx.createOscillator();
       const ng = ctx.createGain();
       const hg = ctx.createGain();
-
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(noteFreq, nt);
-      harm.type = "triangle";
-      harm.frequency.setValueAtTime(noteFreq * 2, nt);
-
+      osc.type = "sine"; osc.frequency.setValueAtTime(freq, nt);
+      harm.type = "triangle"; harm.frequency.setValueAtTime(freq * 2, nt);
       ng.gain.setValueAtTime(0.0001, nt);
       ng.gain.linearRampToValueAtTime(step.v, nt + 0.045);
-      ng.gain.exponentialRampToValueAtTime(0.0001, nt + ndur);
-
+      ng.gain.exponentialRampToValueAtTime(0.0001, nt + 2.6);
       hg.gain.setValueAtTime(0.0001, nt);
       hg.gain.linearRampToValueAtTime(step.v * 0.16, nt + 0.025);
       hg.gain.exponentialRampToValueAtTime(0.0001, nt + 0.9);
-
-      osc.connect(ng);
-      harm.connect(hg);
-      ng.connect(mixBus);
-      hg.connect(mixBus);
-
-      osc.start(nt);
-      harm.start(nt);
-      osc.stop(nt + ndur + 0.05);
-      harm.stop(nt + 0.95);
-      trackNode(osc);
-      trackNode(harm);
+      osc.connect(ng); harm.connect(hg);
+      ng.connect(mixBus); hg.connect(mixBus);
+      osc.start(nt); harm.start(nt);
+      osc.stop(nt + 2.65); harm.stop(nt + 0.95);
+      trackNode(osc); trackNode(harm);
     });
   };
 
-  // Boucle de planification légère (faible conso batterie sur mobile)
   const runScheduler = () => {
     clearScheduler();
-    if (!isPlaying || !ctx || document.hidden) return;
-    const lookahead = 1.6;
-    while (nextBarTime < ctx.currentTime + lookahead) {
+    if (!isPlayingSynth || !ctx || document.hidden) return;
+    while (nextBarTime < ctx.currentTime + 1.6) {
       const chord = PROGRESSION[barIndex % PROGRESSION.length];
       const pat = PIANO_PATTERNS[(barIndex + Math.floor(barIndex / PROGRESSION.length)) % PIANO_PATTERNS.length];
       scheduleBar(nextBarTime, chord, pat);
       nextBarTime += BAR;
       barIndex += 1;
     }
-    const checkEvery = window.innerWidth <= 768 ? 650 : 420;
-    schedulerTimer = window.setTimeout(runScheduler, checkEvery);
+    schedulerTimer = window.setTimeout(runScheduler, window.innerWidth <= 768 ? 650 : 420);
   };
 
-  const startPlayback = (fadeSec = FADE_IN_SEC) => {
-    if (stopTimer) {
-      window.clearTimeout(stopTimer);
-      stopTimer = null;
-    }
-    if (document.hidden) {
-      pausedForHidden = true;
-      return;
-    }
-    if (isGlobalSoundMuted()) {
-      pausedForGlobalMute = true;
-      return;
-    }
+  const startSynth = (fadeSec = FADE_IN_SEC) => {
+    stopCustomAudio(false);
+    if (stopTimer) { window.clearTimeout(stopTimer); stopTimer = null; }
+    if (document.hidden) { pausedForHidden = true; return; }
+    if (isGlobalSoundMuted()) { pausedForGlobalMute = true; return; }
     const c = ensureCtx();
     if (!c) return;
-    if (c.state === "suspended") {
-      c.resume().catch(() => {});
-    }
+    if (c.state === "suspended") c.resume().catch(() => {});
     const now = c.currentTime;
-    const target = computeTargetGain();
-
     masterGain.gain.cancelScheduledValues(now);
-    const curVal = Math.max(0.0001, masterGain.gain.value || 0.0001);
-    masterGain.gain.setValueAtTime(curVal, now);
-    masterGain.gain.linearRampToValueAtTime(target, now + Math.max(0.05, fadeSec));
-
-    toneFilter.frequency.cancelScheduledValues(now);
+    masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value || 0.0001), now);
+    masterGain.gain.linearRampToValueAtTime(computeSynthGain(), now + Math.max(0.05, fadeSec));
     toneFilter.frequency.setTargetAtTime(isFocusMode() ? 1150 : 1680, now, 0.35);
-
-    if (!isPlaying) {
-      isPlaying = true;
-      pausedForHidden = false;
-      pausedForGlobalMute = false;
+    if (!isPlayingSynth) {
+      isPlayingSynth = true;
       nextBarTime = now + 0.05;
       runScheduler();
-    } else {
-      pausedForHidden = false;
-      pausedForGlobalMute = false;
-      if (!schedulerTimer) runScheduler();
-    }
-    syncUI();
+    } else if (!schedulerTimer) runScheduler();
+    pausedForHidden = false;
+    pausedForGlobalMute = false;
   };
 
-  const stopPlayback = (fadeSec = FADE_OUT_SEC, suspendAfter = true) => {
+  const stopSynth = (fadeSec = FADE_OUT_SEC, suspendAfter = true) => {
     clearScheduler();
-    if (!ctx || !masterGain) {
-      isPlaying = false;
-      syncUI();
-      return;
-    }
+    if (!ctx || !masterGain) { isPlayingSynth = false; return; }
     const now = ctx.currentTime;
     masterGain.gain.cancelScheduledValues(now);
-    const curVal = Math.max(0.0001, masterGain.gain.value || 0.0001);
-    masterGain.gain.setValueAtTime(curVal, now);
+    masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value || 0.0001), now);
     masterGain.gain.linearRampToValueAtTime(0.0001, now + Math.max(0.05, fadeSec));
-
     if (stopTimer) window.clearTimeout(stopTimer);
     stopTimer = window.setTimeout(() => {
       stopTimer = null;
-      isPlaying = false;
+      isPlayingSynth = false;
       stopAllNodes();
-      if (suspendAfter && ctx && ctx.state === "running") {
-        ctx.suspend().catch(() => {});
-      }
-      syncUI();
-    }, Math.round(fadeSec * 1000) + 80);
+      if (suspendAfter && ctx && ctx.state === "running") ctx.suspend().catch(() => {});
+    }, Math.round(fadeSec * 1000) + 60);
   };
 
-  const isAudible = () => musicActive && isPlaying && !isGlobalSoundMuted() && volPct > 0;
-
-  // Injection CSS légère pour le contrôle musique (identique noir / vert néon)
-  const injectStyles = () => {
-    if (document.getElementById("drlnx-music-style")) return;
-    const style = document.createElement("style");
-    style.id = "drlnx-music-style";
-    style.textContent = `
-      .music-ctl-group{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;overflow:visible}
-      .music-toggle-btn{
-        width:38px;height:38px;min-width:38px;padding:0;border-radius:8px;box-sizing:border-box;
-        border:1px solid rgba(0,255,102,.28);background:var(--panel,#0b1512);
-        color:#00ff66;font-size:15px;line-height:1;cursor:pointer;flex-shrink:0;
-        display:inline-flex;align-items:center;justify-content:center;
-        transition:border-color .18s,box-shadow .18s,opacity .18s;
-      }
-      .music-toggle-btn:hover{border-color:#00ff66;box-shadow:0 0 12px rgba(0,255,102,.28)}
-      .music-toggle-btn.is-on{
-        border-color:#00ff66;background:rgba(0,255,102,.12);
-        box-shadow:0 0 14px rgba(0,255,102,.22);
-      }
-      .music-vol-wrap{display:inline-flex;align-items:center;gap:4px}
-      .music-vol-slider{
-        -webkit-appearance:none;appearance:none;width:54px;height:4px;
-        border-radius:99px;background:rgba(0,255,102,.22);outline:none;cursor:pointer;
-      }
-      .music-vol-slider::-webkit-slider-thumb{
-        -webkit-appearance:none;appearance:none;width:11px;height:11px;
-        border-radius:50%;background:#00ff66;border:1px solid #04130b;cursor:pointer;
-        box-shadow:0 0 6px rgba(0,255,102,.55);
-      }
-      .music-vol-slider::-moz-range-thumb{
-        width:11px;height:11px;border-radius:50%;background:#00ff66;
-        border:1px solid #04130b;cursor:pointer;
-      }
-      .music-vol-pct{font-size:9px;font-weight:800;color:#83a797;min-width:24px;text-align:right;font-variant-numeric:tabular-nums}
-      body.light .music-toggle-btn{background:#fff;color:#008c43;border-color:rgba(0,120,55,.32)}
-      body.light .music-vol-slider{background:rgba(0,120,55,.22)}
-      body.light .music-vol-slider::-webkit-slider-thumb{background:#008c43}
-      @media(max-width:1024px){
-        .music-vol-pct{display:none}
-        .music-vol-slider{width:46px}
-      }
-      @media(max-width:560px){
-        .music-vol-wrap{display:none}
-        .music-toggle-btn{width:38px;height:38px;min-width:38px;padding:0;font-size:15px}
-      }
-    `;
-    document.head.appendChild(style);
-  };
-
-  const syncUI = () => {
-    const active = musicActive && !isGlobalSoundMuted();
-    document.querySelectorAll(".js-music-toggle").forEach((btn) => {
-      btn.textContent = active ? "🎵" : "🔇";
-      btn.classList.toggle("is-on", active);
-      btn.setAttribute("aria-pressed", active ? "true" : "false");
-      btn.setAttribute(
-        "title",
-        active
-          ? `Musique cyber active (${volPct}%) — cliquer pour couper`
-          : isGlobalSoundMuted() && musicActive
-            ? "Son global muet — réactivez le son pour la musique"
-            : `Musique cyber muette — cliquer pour activer (${volPct}%)`
-      );
-    });
-    document.querySelectorAll(".js-music-vol").forEach((sl) => {
-      if (Number(sl.value) !== volPct) sl.value = String(volPct);
-      sl.setAttribute("title", `Volume musique : ${volPct}% (max 30%)`);
-    });
-    document.querySelectorAll(".js-music-pct").forEach((el) => {
-      el.textContent = `${volPct}%`;
-    });
-  };
-
-  const mountControls = () => {
-    injectStyles();
-    if (document.querySelector(".music-ctl-group")) {
-      syncUI();
-      return;
+  const stopCustomAudio = (forgetTime = false) => {
+    isPlayingCustom = false;
+    if (customAudioEl) {
+      try {
+        if (!forgetTime) window.localStorage.setItem(KEY_TRACK_TIME, String(customAudioEl.currentTime || 0));
+        else window.localStorage.removeItem(KEY_TRACK_TIME);
+        customAudioEl.pause();
+      } catch { /* ignore */ }
     }
-    const anchor =
-      document.querySelector(".snd-ctl-group") ||
-      document.querySelector(".js-sound-toggle");
-    if (!anchor || !anchor.parentElement) return;
+  };
 
-    const group = document.createElement("div");
-    group.className = "music-ctl-group";
-    group.innerHTML =
-      `<button type="button" class="music-toggle-btn js-music-toggle" aria-label="Musique ambiance" aria-pressed="false">🔇</button>` +
-      `<span class="music-vol-wrap">` +
-      `<input type="range" class="music-vol-slider js-music-vol" min="0" max="${MAX_PCT}" step="1" value="${volPct}" aria-label="Volume musique">` +
-      `<span class="music-vol-pct js-music-pct">${volPct}%</span>` +
-      `</span>`;
+  const startCustomAudio = async (trackId) => {
+    stopSynth(0.4, true);
+    if (document.hidden) { pausedForHidden = true; return false; }
+    if (isGlobalSoundMuted()) { pausedForGlobalMute = true; return false; }
+    try {
+      const rec = await dbGetTrack(trackId);
+      if (!rec || !rec.blob) {
+        currentTrackId = "default";
+        savePrefs();
+        startSynth(FADE_IN_SEC);
+        return false;
+      }
+      if (!customAudioEl) {
+        customAudioEl = new Audio();
+        customAudioEl.loop = true;
+        customAudioEl.preload = "auto";
+        customAudioEl.addEventListener("timeupdate", () => {
+          try { window.localStorage.setItem(KEY_TRACK_TIME, String(customAudioEl.currentTime || 0)); } catch { /* ignore */ }
+        });
+      }
+      if (customAudioEl.dataset.trackId !== trackId) {
+        if (customObjUrl) URL.revokeObjectURL(customObjUrl);
+        customObjUrl = URL.createObjectURL(rec.blob);
+        customAudioEl.src = customObjUrl;
+        customAudioEl.dataset.trackId = trackId;
+        const savedT = Number(window.localStorage.getItem(KEY_TRACK_TIME) || 0);
+        if (Number.isFinite(savedT) && savedT > 0) {
+          customAudioEl.addEventListener("loadedmetadata", () => {
+            try { if (savedT < customAudioEl.duration) customAudioEl.currentTime = savedT; } catch { /* ignore */ }
+          }, { once: true });
+        }
+      }
+      customAudioEl.volume = computeAudioVol();
+      await customAudioEl.play();
+      isPlayingCustom = true;
+      pausedForHidden = false;
+      pausedForGlobalMute = false;
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
-    // Si le bouton son est dans .snd-sel (practice-level.html), insère après le select volume
-    const nextSel = anchor.nextElementSibling && anchor.nextElementSibling.classList.contains("js-sound-mode")
-      ? anchor.nextElementSibling
-      : anchor;
-    nextSel.insertAdjacentElement("afterend", group);
-    syncUI();
+  const startActiveTrack = (fadeSec = FADE_IN_SEC) => {
+    if (currentTrackId && currentTrackId !== "default") {
+      startCustomAudio(currentTrackId);
+    } else {
+      startSynth(fadeSec);
+    }
+  };
+
+  const stopAllMusic = (fadeSec = FADE_OUT_SEC) => {
+    stopSynth(fadeSec, true);
+    stopCustomAudio(false);
+  };
+
+  const notifyListeners = () => {
+    window.dispatchEvent(new CustomEvent("drlnx:musicchange"));
   };
 
   const api = {
     isActive: () => musicActive,
-    isPlaying: () => isAudible(),
+    isPlaying: () => (isPlayingSynth || isPlayingCustom) && musicActive && !isGlobalSoundMuted() && volPct > 0,
     getVolume: () => volPct,
+    getCurrentTrackId: () => currentTrackId || "default",
 
     setVolume: (pct) => {
-      const clamped = Math.max(0, Math.min(MAX_PCT, Math.round(Number(pct) || 0)));
-      volPct = clamped;
+      volPct = Math.max(0, Math.min(MAX_PCT, Math.round(Number(pct) || 0)));
       savePrefs();
-      if (ctx && masterGain && isPlaying) {
+      if (ctx && masterGain && isPlayingSynth) {
         const now = ctx.currentTime;
         masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setTargetAtTime(computeTargetGain(), now, 0.12);
+        masterGain.gain.setTargetAtTime(computeSynthGain(), now, 0.1);
       }
-      syncUI();
+      if (customAudioEl) customAudioEl.volume = computeAudioVol();
+      notifyListeners();
     },
 
-    toggle: () => {
+    setActive: (on) => {
       userUnlocked = true;
-      if (musicActive && !pausedForGlobalMute) {
-        musicActive = false;
-        savePrefs();
-        stopPlayback(FADE_OUT_SEC, true);
-        syncUI();
-      } else {
-        // Si le son global était coupé, on réactive aussi le son pour respecter le clic explicite sur 🎵
-        if (isGlobalSoundMuted()) {
-          if (window.DRLNXSounds && typeof window.DRLNXSounds.setVolumeMode === "function") {
-            window.DRLNXSounds.setVolumeMode("soft");
-          }
+      musicActive = Boolean(on);
+      if (musicActive) {
+        if (isGlobalSoundMuted() && window.DRLNXSounds && window.DRLNXSounds.setVolumeMode) {
+          window.DRLNXSounds.setVolumeMode("soft");
         }
-        musicActive = true;
-        pausedForGlobalMute = false;
-        if (volPct === 0) volPct = DEFAULT_PCT;
+        if (volPct <= 0) volPct = DEFAULT_PCT;
         savePrefs();
-        startPlayback(FADE_IN_SEC);
-        syncUI();
+        startActiveTrack(FADE_IN_SEC);
+      } else {
+        savePrefs();
+        stopAllMusic(FADE_OUT_SEC);
       }
+      notifyListeners();
     },
 
-    // Appelé automatiquement par sounds.js quand le bouton SON change
+    toggle: () => api.setActive(!(musicActive && !pausedForGlobalMute)),
+
+    // Gestion MP3 personnels (IndexedDB)
+    addCustomTrack: async (file) => {
+      const id = "trk_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      const record = { id, name: file.name || "Track.mp3", blob: file, addedAt: Date.now() };
+      await dbPutTrack(record);
+      return { id: record.id, name: record.name, addedAt: record.addedAt };
+    },
+    listCustomTracks: dbListTracks,
+    deleteCustomTrack: async (id) => {
+      await dbDeleteTrack(id);
+      if (currentTrackId === id) {
+        currentTrackId = "default";
+        savePrefs();
+        stopCustomAudio(true);
+        if (musicActive && userUnlocked && !isGlobalSoundMuted()) startSynth(FADE_IN_SEC);
+      }
+      notifyListeners();
+    },
+    playCustomTrack: async (id) => {
+      userUnlocked = true;
+      currentTrackId = id;
+      musicActive = true;
+      try { window.localStorage.removeItem(KEY_TRACK_TIME); } catch { /* ignore */ }
+      savePrefs();
+      if (isGlobalSoundMuted() && window.DRLNXSounds && window.DRLNXSounds.setVolumeMode) {
+        window.DRLNXSounds.setVolumeMode("soft");
+      }
+      await startCustomAudio(id);
+      notifyListeners();
+    },
+    useDefaultTrack: () => {
+      userUnlocked = true;
+      currentTrackId = "default";
+      musicActive = true;
+      try { window.localStorage.removeItem(KEY_TRACK_TIME); } catch { /* ignore */ }
+      savePrefs();
+      if (isGlobalSoundMuted() && window.DRLNXSounds && window.DRLNXSounds.setVolumeMode) {
+        window.DRLNXSounds.setVolumeMode("soft");
+      }
+      stopCustomAudio(true);
+      startSynth(FADE_IN_SEC);
+      notifyListeners();
+    },
+    clearAllTracks: async () => {
+      stopCustomAudio(true);
+      currentTrackId = "default";
+      await dbClearTracks();
+      notifyListeners();
+    },
+
     onGlobalSoundChange: (sonActive) => {
       if (!sonActive) {
-        if (musicActive || isPlaying) {
+        if (musicActive || isPlayingSynth || isPlayingCustom) {
           pausedForGlobalMute = true;
-          stopPlayback(FADE_OUT_SEC, true);
+          stopAllMusic(FADE_OUT_SEC);
         }
       } else if (pausedForGlobalMute && musicActive && userUnlocked && !document.hidden) {
         pausedForGlobalMute = false;
-        startPlayback(FADE_IN_SEC);
+        startActiveTrack(FADE_IN_SEC);
       }
-      syncUI();
+      notifyListeners();
     },
 
-    // Adapte le filtre si on entre/sort de Quiz, Simulation ou Practice Arena
     refreshFocusMode: () => {
-      applyFocusTone();
+      if (ctx && toneFilter && masterGain && isPlayingSynth) {
+        const now = ctx.currentTime;
+        toneFilter.frequency.setTargetAtTime(isFocusMode() ? 1150 : 1680, now, 0.45);
+        masterGain.gain.setTargetAtTime(computeSynthGain(), now, 0.35);
+      }
+      if (customAudioEl) customAudioEl.volume = computeAudioVol();
     },
   };
 
   window.DRLNXMusic = api;
 
-  // Interactions déléguées (aucun bip fort quand on contrôle la musique)
-  document.addEventListener("click", (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest(".js-music-toggle") : null;
-    if (btn) {
-      e.preventDefault();
-      api.toggle();
-    }
-  });
-
-  document.addEventListener("input", (e) => {
-    const sl = e.target;
-    if (sl && sl.classList && sl.classList.contains("js-music-vol")) {
-      api.setVolume(sl.value);
-    }
-  });
-
-  // Si l'utilisateur avait activé la musique avant un refresh :
-  // reprend doucement après son PREMIER clic sur le site (sauf prefers-reduced-motion ou son muet).
-  const onFirstGesture = (e) => {
+  // Reprend doucement après le 1er clic si musique active avant refresh
+  const onFirstGesture = () => {
     if (userUnlocked) return;
-    const isMusicUI = e.target && e.target.closest && e.target.closest(".music-ctl-group");
-    if (isMusicUI) return;
     userUnlocked = true;
     if (musicActive && !reducedMotion() && !isGlobalSoundMuted() && !document.hidden) {
-      startPlayback(FADE_IN_SEC);
+      startActiveTrack(FADE_IN_SEC);
     }
   };
   document.addEventListener("pointerdown", onFirstGesture, { capture: true, once: true });
 
-  // Pause automatique quand l'onglet est caché (économie batterie mobile)
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      if (isPlaying || schedulerTimer) {
+      if (isPlayingSynth || isPlayingCustom || schedulerTimer) {
         pausedForHidden = true;
-        stopPlayback(0.35, true);
+        stopAllMusic(0.35);
       }
     } else if (pausedForHidden && musicActive && userUnlocked && !isGlobalSoundMuted()) {
       pausedForHidden = false;
-      startPlayback(1.6);
+      startActiveTrack(1.5);
     }
   });
 
-  // Nettoyage à la sortie de page
   window.addEventListener("pagehide", () => {
     clearScheduler();
+    if (customAudioEl) {
+      try { window.localStorage.setItem(KEY_TRACK_TIME, String(customAudioEl.currentTime || 0)); } catch { /* ignore */ }
+    }
     stopAllNodes();
   });
 
-  // Observe les transitions Quiz / Simulation pour adapter la douceur du son
   const watchFocusOverlays = () => {
-    const observer = new MutationObserver(() => applyFocusTone());
-    if (document.body) {
-      observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    }
+    const observer = new MutationObserver(() => api.refreshFocusMode());
+    if (document.body) observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     ["examPage", "page-simulation", "page-practice-arena"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el, { attributes: true, attributeFilter: ["class"] });
@@ -560,12 +551,8 @@
   };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      mountControls();
-      watchFocusOverlays();
-    });
+    document.addEventListener("DOMContentLoaded", watchFocusOverlays);
   } else {
-    mountControls();
     watchFocusOverlays();
   }
 })();

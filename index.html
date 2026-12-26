@@ -238,13 +238,14 @@
     /* ---- NAVBAR FIXE ---- */
     .topbar {
       position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-      width: 100%; max-width: 100%; box-sizing: border-box; overflow: visible;
+      width: 100%; max-width: 100%; height: 64px; box-sizing: border-box; overflow: visible;
       background: var(--nav-bg); border-bottom: 1px solid var(--line);
       backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      display: flex; align-items: center;
     }
     .nav {
-      width: 100%; max-width: 1220px; box-sizing: border-box; margin: 0 auto;
-      padding: 12px 14px 12px 16px; overflow: visible;
+      width: 100%; max-width: 1220px; height: 64px; box-sizing: border-box; margin: 0 auto;
+      padding-left: 14px; padding-right: 14px; overflow: visible;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .brand {
@@ -253,7 +254,7 @@
       text-shadow: 0 0 14px var(--green-soft); white-space: nowrap; flex-shrink: 0;
     }
     .brand .u { color: var(--red); animation: blink 1s steps(2) infinite; }
-    .brand-ht { font-size: 9px; padding: 2px 5px; border: 1px solid var(--line); border-radius: 4px; color: var(--blue); }
+    .brand-ht { font-size: 9px; padding: 2px 5px; border: 1px solid var(--line); border-radius: 4px; color: var(--blue); display: none; }
     .nav-links { display: flex; align-items: center; gap: 8px; }
     .nav-link {
       border: 1px solid transparent; background: transparent; color: var(--muted);
@@ -910,16 +911,9 @@
       .sim-win-prog { left: 12px; right: 12px; width: auto; bottom: 72px; }
     }
     @media (max-width: 520px) {
-      .nav {
-        flex-wrap: wrap; row-gap: 8px; padding: 8px 14px 8px 10px;
-        width: 100%; max-width: 100%; box-sizing: border-box; overflow: visible;
-      }
-      .nav-tools {
-        width: 100%; justify-content: space-between; gap: 6px;
-        padding-right: 0; overflow: visible;
-      }
-      .nav-links { top: 96px; }
-      main { padding-top: 108px; }
+      .nav { padding-left: 14px; padding-right: 14px; height: 64px; flex-wrap: nowrap; }
+      .nav-tools { gap: 8px; overflow: visible; }
+      main { padding-top: 76px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -1580,48 +1574,13 @@
   <div class="scan-laser" aria-hidden="true"></div>
   <div class="pointer-glow" id="pointerGlow" aria-hidden="true"></div>
 
-  <!-- NAVBAR FIXE (5 pages + FR|HT + thème + WhatsApp) -->
+  <!-- NAVBAR SIMPLIFIÉE (Logo + Profil rond + Paramètres) -->
   <header class="topbar">
     <nav class="nav" aria-label="Navigation principale">
       <a href="#accueil" class="brand" data-page-link="accueil">
-        🛡️ DRLNX<span class="u">_</span><span class="brand-ht">HT</span>
+        🛡️ DRLNX<span class="u">_</span>
       </a>
-
-      <div class="nav-links" id="navLinks">
-        <button type="button" class="nav-link active" data-page-link="accueil" data-i18n="navHome">Accueil</button>
-        <button type="button" class="nav-link" data-page-link="apprentissage" data-i18n="navLearn">Apprentissage</button>
-        <button type="button" class="nav-link" data-page-link="defis" data-i18n="navChallenges">Défis</button>
-        <button type="button" class="nav-link" data-page-link="jeux" data-i18n="navGames">JEUX 🎮</button>
-        <button type="button" class="nav-link" data-page-link="practice-arena" data-i18n="navArena">⌬ PRACTICE ARENA</button>
-        <button type="button" class="nav-link" data-page-link="services" data-i18n="navServices">Services</button>
-        <button type="button" class="nav-link" data-page-link="contact" data-i18n="navContact">Contact</button>
-      </div>
-
-      <div class="nav-tools">
-        <div class="lang-switch" role="group" aria-label="Langue">
-          <button type="button" class="lang-btn active" id="langFr">FR</button>
-          <button type="button" class="lang-btn" id="langHt">HT</button>
-        </div>
-        <div class="snd-ctl-group">
-          <button type="button" class="icon-btn js-sound-toggle" id="navSoundBtn" aria-label="Son">🔇</button>
-          <select class="snd-sel-nav js-sound-mode" aria-label="Volume son">
-            <option value="loud">Fort</option>
-            <option value="soft" selected>Doux</option>
-            <option value="mute">Muet</option>
-          </select>
-        </div>
-        <button type="button" class="icon-btn" id="themeToggle" aria-label="Changer le thème">🌙</button>
-        <a
-          class="wa-nav-btn"
-          href="https://wa.me/18092508472?text=Bonjour%20DRLNX%20SECURITY%2C%20je%20veux%20en%20savoir%20plus%20sur%20la%20formation"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="WhatsApp +1 (809) 250-8472"
-        >💬 <span class="lbl">WhatsApp</span></a>
-        <button type="button" class="burger" id="burgerBtn" aria-label="Menu" aria-expanded="false">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
+      <div class="nav-tools" style="gap:8px;overflow:visible;"></div>
     </nav>
   </header>
 
@@ -2170,6 +2129,7 @@
   <script src="./music.js"></script>
   <script src="./keys.js"></script>
   <script src="./profile.js"></script>
+  <script src="./settings.js"></script>
   <script src="./practice-data.js"></script>
   <script>
     if ("scrollRestoration" in history) {
@@ -2382,6 +2342,176 @@
           arenaLead: "100 vrè nivo nan 5 kategori (Beginner → Master). Chak nivo gen 4 etap : Aprann, Egzanp, Similasyon pratik ak Egzamen final anti-trich (70% min) pou jwenn KLE a.",
           arenaLvlLbl: "NIVO AKTYÈL", arenaGradeLbl: "GRAD",
           arenaCertsTitle: "Sètifika kategori (debloke lè 20/20 nivo fini)",
+        },
+        en: {
+          loaderStatus: "INITIALIZING SYSTEM",
+          navHome: "Home", navLearn: "Learning Center", navChallenges: "Challenges", navGames: "GAMES 🎮", navArena: "⌬ PRACTICE ARENA", navServices: "Services", navContact: "Contact",
+          badgeLegal: "🛡️ 100% Legal", badgeEthics: "⚖️ 100% Ethical", badgeHaiti: "🇭🇹 Haiti & International",
+          heroSub: "Ethical & practical cybersecurity academy",
+          heroDesc: "Learn to protect systems, networks and data through 5 real modules, 25 progressive challenges and an official ranking system.",
+          homeStartBtn: "🎓 Start Courses", homeGameBtn: "🎮 PLAY - 100 QUESTIONS", homeArenaBtn: "⌬ ENTER PRACTICE ARENA", homeWaBtn: "💬 Chat on WhatsApp",
+          statStudents: "Students trained", statChallenges: "Progressive challenges (5 modules)", statEthics: "Ethical & Legal",
+          hubLearnTitle: "Learning Center", hubLearnDesc: "5 complete modules: Basics, Passwords, Phishing, Wi-Fi Networks and Web Security.",
+          hubDefisTitle: "Challenges / CTF", hubDefisDesc: "5 progressive levels per module, ranking system and official DRLNX certificate.",
+          hubServicesTitle: "Services", hubServicesDesc: "Ethical pentesting, network security, data protection and custom training.",
+          hubContactTitle: "Contact", hubContactDesc: "Direct contact form or WhatsApp chat: +1 (809) 250-8472.",
+          hubOpen: "Open page →",
+          learnEyebrow: "DRLNX Academy · 5 Locked Modules", learnTitle: "<span>Learning Center</span>",
+          learnLead: "Choose your unlocked module to open its dedicated full training page (20–25 min). Complete all 5 quizzes of a module to unlock the next one.",
+          keepLabel: "KEY TAKEAWAY", avoidLabel: "MISTAKE TO AVOID", legalLabel: "LEGALITY: Never test without permission",
+          exLabel: "REAL EXAMPLE", quizLabel: "VALIDATION QUIZ",
+          goChallengeBtn: "Go to Module Challenges →",
+          defisEyebrow: "Progressive Training", defisTitle: "<span>Challenges</span> Arena",
+          defisLead: "Pass each level to unlock the next. Complete all 5 modules + Expert levels to generate your certificate.",
+          rankLabel: "CURRENT RANK", scoreLabel: "Score:", solvedLabel: "Challenges:", modsLabel: "Modules completed:",
+          certDownloadShort: "🎓 DOWNLOAD MY CERTIFICATE", resetBtn: "↺ Reset",
+          verifyBtn: "VERIFY", lockedMsg: "🔒 Complete the previous level first to unlock this challenge.",
+          lessonTitle: "SECURITY LESSON", accessGranted: "ACCESS GRANTED ✅", accessDenied: "ACCESS DENIED ❌",
+          srvEyebrow: "Professional Solutions", srvTitle: "Our <span>Services</span>",
+          srvLead: "Click a service to view its full details, estimated duration and request a quote on WhatsApp.",
+          srvBack: "← Back to services", srvWhat: "What is it?", srvWho: "Who is it for?", srvSteps: "Key steps", srvDuration: "Estimated duration", srvPrice: "Price",
+          srvPriceVal: "Custom quote - Contact us", srvAskBtn: "Request this service",
+          contactEyebrow: "Let's talk about your project", contactTitle: "<span>Contact</span> Us",
+          contactLead: "Questions about the academy, a security audit or custom training? Message us via the form or directly on WhatsApp.",
+          waCardTitle: "💬 Direct WhatsApp", waCardDesc: "Click the number or button below to chat directly with DRLNX.",
+          contactLocLabel: "Location", contactGitLabel: "Code & Projects", contactEthicsLabel: "Commitment", contactEthicsVal: "100% Ethical & Legal Hacking",
+          formHeading: "Send a message", labelName: "Name", labelEmail: "Email", labelMsg: "Message",
+          phName: "Your full name", phMsg: "Describe your request...", sendBtn: "📨 SEND",
+          footerCopy: "© 2026 <strong style='color:var(--green)'>DRLNX SECURITY</strong> - Ethical Hacking Only · Proudly based in Haiti",
+          certTitle: "🎓 DRLNX CERTIFICATE 2026", certDesc: "Congrats! You completed all modules and Expert levels. Enter your name:",
+          formOk: "[OK] Message sent", formErrFill: "Please fill out all fields.", formErrEmail: "Invalid email address.",
+          phrases: ["Understand threats. Strengthen defenses.", "5 real modules • 25 progressive challenges.", "100% legal & ethical — Haiti."],
+          rankUpTitle: "CONGRATULATIONS, YOU REACHED RANK",
+          statusDone: "✓ Completed", statusInProgress: "In progress",
+          modUnlockedNote: "+5 challenge levels unlocked for this module",
+          modDoneToast: "Module completed!",
+          levelPrefix: "Level", validatedBadge: "✓ VALIDATED",
+          inputPh: "Enter your answer...",
+          seeDetails: "View details →",
+          scale1: "0–50: BEGINNER", scale2: "51–150: APPRENTICE", scale3: "151–300: JUNIOR HACKER", scale4: "301–500: PRO HACKER", scale5: "501+: DRLNX EXPERT",
+          continueBtn: "CONTINUE →", rankUpSub: "Keep up your progress!",
+          resetToast: "Progress reset.",
+          certSavedToast: "Certificate downloaded!",
+          formErrNet: "Network error, please try again.",
+          launchSimBtn: "▶ LAUNCH HACKING SIMULATION",
+          simCtaTitle: "Full-screen visual demo mode",
+          simCtaDesc: "100% visual educational simulation — no real hacking.",
+          acadQuizLabel: "Quiz passed:", acadModLabel: "Modules unlocked:",
+          resetAcademyBtn: "↺ Reset my progress",
+          modLockedText: "COMPLETE PREVIOUS MODULE TO UNLOCK",
+          modStartBtn: "Start", modContinueBtn: "CONTINUE", modReviewBtn: "REVIEW MODULE",
+          modLockedBtn: "🔒 LOCKED",
+          modUnlockedBanner: "MODULE UNLOCKED 🔓",
+          soundOn: "🔊 Sound: ON", soundOff: "🔇 Sound: OFF",
+          stepLabel: "STEP",
+          stepNames: ["Theory", "Real Examples", "Legal Defense", "Takeaway", "Quiz"],
+          stepReadBtn: "🛡️ Start Quiz (Full Screen)",
+          quizProgressText: "Quiz:",
+          quizNextBtn: "NEXT QUESTION →",
+          quizStepPassed: "🎉 Step passed (5/5 Quiz)!",
+          quizNextStepBtn: "GO TO NEXT STEP →",
+          quizAllModDone: "🏆 Module complete! Next module unlocked.",
+          quizPickOne: "Please select an answer before verifying.",
+          rereadTitle: "⚠️ 3 consecutive errors — Review the lesson",
+          rereadDesc: "Take a moment to carefully review this step before restarting the 5 Quiz questions.",
+          rereadBtn: "📖 I reviewed the step — Restart Quiz",
+          legalLine: "Only test on your own lab, your own device, or with written permission.",
+          gameEyebrow: "Defensive Quiz · 5 Packs",
+          gameTitle: "GAMES — <span>100 Questions</span>",
+          gameLead: "100 real questions from the 5 Learning Center modules. Each 20-question pack unlocks once its module is completed.",
+          gameScoreLbl: "TOTAL SCORE", gameLevelLbl: "PLAYER Level", gameUnlockedLbl: "MODULES UNLOCKED",
+          gameUnlockHint: "Complete modules in Learning Center", gameResetBtn: "↺ Reset game", gameBackPacks: "← View all 5 packs",
+          arenaEyebrow: "Progressive Lab · 100 Locked Levels",
+          arenaTitle: "⌬ Practice <span>Arena</span>",
+          arenaLead: "100 real levels across 5 categories (Beginner → Master). Each Level has 4 steps: Learning, Examples, Realistic Simulation and Final Quiz (70% min) for the KEY.",
+          arenaLvlLbl: "CURRENT Level", arenaGradeLbl: "GRADE",
+          arenaCertsTitle: "Category certificates (unlocked at 20/20 levels)",
+          settingsLabel: "Settings", profileLabel: "Profile",
+        },
+        es: {
+          loaderStatus: "INICIALIZANDO SISTEMA",
+          navHome: "Inicio", navLearn: "Centro de Aprendizaje", navChallenges: "Desafíos", navGames: "JUEGOS 🎮", navArena: "⌬ PRACTICE ARENA", navServices: "Servicios", navContact: "Contacto",
+          badgeLegal: "🛡️ 100% Legal", badgeEthics: "⚖️ 100% Ético", badgeHaiti: "🇭🇹 Haití e Internacional",
+          heroSub: "Academia de ciberseguridad ética y práctica",
+          heroDesc: "Aprende a proteger sistemas, redes y datos con 5 módulos reales, 25 desafíos progresivos y un sistema oficial de rangos.",
+          homeStartBtn: "🎓 Comenzar Cursos", homeGameBtn: "🎮 JUGAR - 100 PREGUNTAS", homeArenaBtn: "⌬ ENTRAR A PRACTICE ARENA", homeWaBtn: "💬 Hablar por WhatsApp",
+          statStudents: "Estudiantes formados", statChallenges: "Desafíos progresivos (5 módulos)", statEthics: "Ético y Legal",
+          hubLearnTitle: "Centro de Aprendizaje", hubLearnDesc: "5 módulos completos: Bases, Contraseñas, Phishing, Redes Wi-Fi y Seguridad Web.",
+          hubDefisTitle: "Desafíos / CTF", hubDefisDesc: "5 niveles progresivos por módulo, sistema de rangos y certificado oficial DRLNX.",
+          hubServicesTitle: "Servicios", hubServicesDesc: "Pentest ético, seguridad de red, protección de datos y formación a medida.",
+          hubContactTitle: "Contacto", hubContactDesc: "Formulario directo o chat por WhatsApp: +1 (809) 250-8472.",
+          hubOpen: "Abrir página →",
+          learnEyebrow: "Academia DRLNX · 5 Módulos Bloqueados", learnTitle: "<span>Centro de Aprendizaje</span>",
+          learnLead: "Elige tu módulo desbloqueado para abrir su página completa de formación (20–25 min). Completa los 5 cuestionarios para desbloquear el siguiente.",
+          keepLabel: "PARA RECORDAR", avoidLabel: "ERROR A EVITAR", legalLabel: "LEGALIDAD: Nunca pruebes sin permiso",
+          exLabel: "EJEMPLO REAL", quizLabel: "Cuestionario de validación",
+          goChallengeBtn: "Ir a los Desafíos del Módulo →",
+          defisEyebrow: "Entrenamiento Progresivo", defisTitle: "Arena de <span>Desafíos</span>",
+          defisLead: "Supera cada Nivel para desbloquear el siguiente. Completa los 5 módulos + niveles Experto para generar tu certificado.",
+          rankLabel: "RANGO ACTUAL", scoreLabel: "Puntaje:", solvedLabel: "Desafíos:", modsLabel: "Módulos leídos:",
+          certDownloadShort: "🎓 DESCARGAR MI CERTIFICADO", resetBtn: "↺ Reiniciar",
+          verifyBtn: "VERIFICAR", lockedMsg: "🔒 Completa primero el Nivel anterior para desbloquear este desafío.",
+          lessonTitle: "LECCIÓN DE SEGURIDAD", accessGranted: "ACCESS GRANTED ✅", accessDenied: "ACCESS DENIED ❌",
+          srvEyebrow: "Soluciones Profesionales", srvTitle: "Nuestros <span>Servicios</span>",
+          srvLead: "Haz clic en un servicio para ver detalles, duración estimada y pedir presupuesto por WhatsApp.",
+          srvBack: "← Volver a servicios", srvWhat: "¿Qué es?", srvWho: "¿Para quién?", srvSteps: "Pasos clave", srvDuration: "Duración estimada", srvPrice: "Precio",
+          srvPriceVal: "A cotizar - Contáctanos", srvAskBtn: "Solicitar este servicio",
+          contactEyebrow: "Hablemos de tu proyecto", contactTitle: "<span>Contáctanos</span>",
+          contactLead: "¿Preguntas sobre la academia, una auditoría o formación? Escríbenos por el formulario o WhatsApp.",
+          waCardTitle: "💬 WhatsApp Directo", waCardDesc: "Haz clic en el número o botón para hablar directamente con DRLNX.",
+          contactLocLabel: "Ubicación", contactGitLabel: "Código y Proyectos", contactEthicsLabel: "Compromiso", contactEthicsVal: "100% Hacking Ético y Legal",
+          formHeading: "Enviar un mensaje", labelName: "Nombre", labelEmail: "Correo", labelMsg: "Mensaje",
+          phName: "Tu nombre completo", phMsg: "Explica tu solicitud...", sendBtn: "📨 ENVIAR",
+          footerCopy: "© 2026 <strong style='color:var(--green)'>DRLNX SECURITY</strong> - Solo Hacking Ético · Orgullosamente en Haití",
+          certTitle: "🎓 CERTIFICADO DRLNX 2026", certDesc: "¡Felicidades! Completaste todos los módulos y niveles Experto. Escribe tu nombre:",
+          formOk: "[OK] Mensaje enviado", formErrFill: "Completa todos los campos.", formErrEmail: "Correo inválido.",
+          phrases: ["Comprende las amenazas. Refuerza las defensas.", "5 módulos reales • 25 desafíos progresivos.", "100% legal y ético — Haití."],
+          rankUpTitle: "FELICIDADES, SUBISTE AL RANGO",
+          statusDone: "✓ Completado", statusInProgress: "En curso",
+          modUnlockedNote: "+5 niveles de desafíos desbloqueados para este módulo",
+          modDoneToast: "¡Módulo completado!",
+          levelPrefix: "Nivel", validatedBadge: "✓ VALIDADO",
+          inputPh: "Escribe tu respuesta...",
+          seeDetails: "Ver detalles →",
+          scale1: "0–50: PRINCIPIANTE", scale2: "51–150: APRENDIZ", scale3: "151–300: HACKER JUNIOR", scale4: "301–500: HACKER CONFIRMADO", scale5: "501+: EXPERTO DRLNX",
+          continueBtn: "CONTINUAR →", rankUpSub: "¡Sigue avanzando!",
+          resetToast: "Progreso reiniciado.",
+          certSavedToast: "¡Certificado descargado!",
+          formErrNet: "Error de red, inténtalo de nuevo.",
+          launchSimBtn: "▶ INICIAR SIMULACIÓN HACKING",
+          simCtaTitle: "Modo demostración visual en pantalla completa",
+          simCtaDesc: "Simulación educativa 100% visual — sin hacking real.",
+          acadQuizLabel: "Cuestionario aprobados:", acadModLabel: "Módulos desbloqueados:",
+          resetAcademyBtn: "↺ Reiniciar mi progreso",
+          modLockedText: "COMPLETA EL MÓDULO ANTERIOR PARA DESBLOQUEAR",
+          modStartBtn: "Comenzar", modContinueBtn: "CONTINUAR", modReviewBtn: "REPASAR MÓDULO",
+          modLockedBtn: "🔒 BLOQUEADO",
+          modUnlockedBanner: "MÓDULO DESBLOQUEADO 🔓",
+          soundOn: "🔊 Sonido: ON", soundOff: "🔇 Sonido: OFF",
+          stepLabel: "PASO",
+          stepNames: ["Teoría", "Ejemplos reales", "Defensa legal", "Para recordar", "Cuestionario"],
+          stepReadBtn: "🛡️ Comenzar Cuestionario (Pantalla Completa)",
+          quizProgressText: "Cuestionario:",
+          quizNextBtn: "SIGUIENTE PREGUNTA →",
+          quizStepPassed: "🎉 ¡Paso aprobado (5/5 Cuestionario)!",
+          quizNextStepBtn: "IR AL SIGUIENTE PASO →",
+          quizAllModDone: "🏆 ¡Módulo completo! Siguiente módulo desbloqueado.",
+          quizPickOne: "Selecciona una respuesta antes de verificar.",
+          rereadTitle: "⚠️ 3 errores seguidos — Repasa la lección",
+          rereadDesc: "Repasa con atención este paso antes de reiniciar el Cuestionario de 5 preguntas.",
+          rereadBtn: "📖 Repasé el paso — Reiniciar Cuestionario",
+          legalLine: "Prueba solo en tu propio laboratorio, tu dispositivo o con permiso por escrito.",
+          gameEyebrow: "Cuestionario Defensivo · 5 Packs",
+          gameTitle: "JUEGOS — <span>100 Preguntas</span>",
+          gameLead: "100 preguntas reales de los 5 módulos del Centro de Aprendizaje. Cada pack se desbloquea al completar su módulo.",
+          gameScoreLbl: "PUNTAJE TOTAL", gameLevelLbl: "Nivel DEL JUGADOR", gameUnlockedLbl: "MÓDULOS DESBLOQUEADOS",
+          gameUnlockHint: "Completa los módulos en el Centro de Aprendizaje", gameResetBtn: "↺ Reiniciar juego", gameBackPacks: "← Ver los 5 packs",
+          arenaEyebrow: "Laboratorio Progresivo · 100 Niveles Bloqueados",
+          arenaTitle: "⌬ Practice <span>Arena</span>",
+          arenaLead: "100 niveles reales en 5 categorías (Beginner → Master). Cada Nivel tiene 4 pasos: Aprendizaje, Ejemplos, Simulación realista y Cuestionario final (70% mín.) para la LLAVE.",
+          arenaLvlLbl: "Nivel ACTUAL", arenaGradeLbl: "GRADO",
+          arenaCertsTitle: "Certificados por categoría (desbloqueados con 20/20 niveles)",
+          settingsLabel: "Ajustes", profileLabel: "Perfil",
         },
       };
 
@@ -3501,7 +3631,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       try {
         migrateState(JSON.parse(window.localStorage.getItem(STORE_KEY) || "null"));
         const sl = window.localStorage.getItem(LANG_KEY);
-        if (sl === "fr" || sl === "ht") currentLang = sl;
+        if (sl === "fr" || sl === "ht" || sl === "en" || sl === "es") currentLang = sl;
       } catch { /* ignore */ }
 
       const saveState = () => {
@@ -3520,6 +3650,10 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       const getScore = () => getChallengeScore() + (state.scoreTotal || 0);
 
       const t = (k) => (UI[currentLang] && UI[currentLang][k]) || UI.fr[k] || k;
+      const tr = (obj) => {
+        if (!obj || typeof obj !== "object") return obj || "";
+        return obj[currentLang] !== undefined ? obj[currentLang] : (obj.fr !== undefined ? obj.fr : (obj.ht !== undefined ? obj.ht : ""));
+      };
 
       /* ---------- SON BIP DOUX (WEB AUDIO API) + OVERLAYS ---------- */
       let audioCtx = null;
@@ -3764,9 +3898,8 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         activePage = page;
         $$(".page").forEach((el) => el.classList.toggle("active", el.id === "page-" + page));
         $$("#navLinks .nav-link").forEach((btn) => btn.classList.toggle("active", btn.dataset.pageLink === page));
-        $("#navLinks").classList.remove("open");
-        $("#burgerBtn").classList.remove("open");
-        $("#burgerBtn").setAttribute("aria-expanded", "false");
+        const nl = $("#navLinks"); if (nl) nl.classList.remove("open");
+        const bb = $("#burgerBtn"); if (bb) { bb.classList.remove("open"); bb.setAttribute("aria-expanded", "false"); }
         if (updateHash && window.location.hash !== "#" + page) {
           window.history.replaceState(null, "", "#" + page);
         }
@@ -3852,7 +3985,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         const rank = getRank(score);
         const rIdx = RANKS.indexOf(rank);
         const rankEl = $("#acadRankBadge");
-        if (rankEl) rankEl.textContent = `${rank.icon} ${rank[currentLang]}`;
+        if (rankEl) rankEl.textContent = `${rank.icon} ${tr(rank)}`;
         const scEl = $("#acadScoreVal");
         if (scEl) scEl.textContent = `${score} pts`;
         const qEl = $("#acadQuizVal");
@@ -3872,7 +4005,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         if (checkRankPopup && rIdx > state.highestRankIdx) {
           state.highestRankIdx = rIdx;
           saveState();
-          $("#rankModalTitle").textContent = `${t("rankUpTitle")} ${rank[currentLang]}`;
+          $("#rankModalTitle").textContent = `${t("rankUpTitle")} ${tr(rank)}`;
           $("#rankModalText").textContent = `${rank.icon} ${score} pts — ${t("rankUpSub")}`;
           $("#rankModal").classList.add("open");
           spawnConfetti();
@@ -3910,7 +4043,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
             <div class="spot-card mod-lock-card ${unlocked ? (done ? "done" : "unlocked") : "locked"} ${isCur ? "active" : ""}">
               <div class="lock-icon ${m.id === lastUnlockedAnimMod ? "unlock-anim" : ""}">${icon}</div>
               <div class="m-num">MODULE ${m.num} · ${m.duration} · ${stepsDone}/5 ${currentLang === "ht" ? "etap" : "étapes"} ${unlocked ? (done ? "✅" : "🔑") : ""}</div>
-              <h3>${m.title[currentLang]}</h3>
+              <h3>${tr(m.title)}</h3>
               ${!unlocked
                 ? `<div class="m-lock-msg">${currentLang === "ht" ? `BLOKE · Fini Modil ${prevModNum}` : `VERROUILLÉ · Termine le Module ${prevModNum} pour débloquer`}</div>`
                 : `<button type="button" class="m-btn" data-open-mod="${m.id}">${btnLabel}</button>`}
@@ -3939,7 +4072,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         const mod = MODULES.find((m) => m.id === activeModId) || MODULES[0];
         const stepsDone = state.stepProgress[mod.id] || 0;
         const stepAlreadyPassed = activeStepIdx < stepsDone;
-        const stepNames = UI[currentLang].stepNames || UI.fr.stepNames;
+        const stepNames = (UI[currentLang] && UI[currentLang].stepNames || UI.fr.stepNames) || UI.fr.stepNames;
         ensureQuizSession(mod.id, activeStepIdx);
 
         const view = $("#moduleView");
@@ -3986,7 +4119,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
           <div class="mod-head">
             <div>
               <span class="eyebrow">MODULE ${mod.num} · ${mod.duration}</span>
-              <h2>${mod.title[currentLang]}</h2>
+              <h2>${tr(mod.title)}</h2>
             </div>
             <span class="mod-pill">${stepsDone >= 5 ? t("statusDone") : `${stepsDone}/5 · ${t("statusInProgress")}`}</span>
           </div>
@@ -4004,7 +4137,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
           </div>
 
           <div class="step-body">
-            ${stepObj[currentLang]}
+            ${tr(stepObj)}
             <div class="legal-reminder" style="${quizSession.readingDone || stepAlreadyPassed ? "" : "display:none;"}">⚖️ ${t("legalLine")}</div>
             ${quizHtml}
           </div>
@@ -4114,7 +4247,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
                     lastUnlockedAnimMod = nextMod.id;
                     const ban = $("#modUnlockBanner");
                     if (ban) {
-                      ban.textContent = `${t("modUnlockedBanner")} — MODULE ${nextMod.num} : ${nextMod.title[currentLang]}`;
+                      ban.textContent = `${t("modUnlockedBanner")} — MODULE ${nextMod.num} : ${tr(nextMod.title)}`;
                       ban.classList.remove("show");
                       void ban.offsetWidth;
                       ban.classList.add("show");
@@ -4207,7 +4340,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         $("#scoreVal").textContent = String(score);
         $("#solvedVal").textContent = `${state.solvedChallenges.length} / 25`;
         $("#modsVal").textContent = `${state.completedModules.length} / 5`;
-        $("#rankBadge").textContent = `${rank.icon} ${rank[currentLang]}`;
+        $("#rankBadge").textContent = `${rank.icon} ${tr(rank)}`;
         const pct = Math.min(100, (score / 1050) * 100);
         $("#rankFill").style.width = pct + "%";
 
@@ -4217,7 +4350,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         if (triggerPopup && rIdx > state.highestRankIdx) {
           state.highestRankIdx = rIdx;
           saveState();
-          $("#rankModalTitle").textContent = `${t("rankUpTitle")} ${rank[currentLang]}`;
+          $("#rankModalTitle").textContent = `${t("rankUpTitle")} ${tr(rank)}`;
           $("#rankModalText").textContent = `${rank.icon} ${score} pts — ${t("rankUpSub")}`;
           $("#rankModal").classList.add("open");
           spawnConfetti();
@@ -4231,7 +4364,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
           const solvedCount = CHALLENGES[m.id].filter((c) => state.solvedChallenges.includes(`${m.id}_l${c.lvl}`)).length;
           return `<button type="button" class="mod-tab ${m.id === activeDefiModId ? "active" : ""} ${solvedCount === 5 ? "done" : ""}" data-dmod="${m.id}">
             <span>MODULE ${m.num} · ${solvedCount}/5</span>
-            <strong>${m.title[currentLang]}</strong>
+            <strong>${tr(m.title)}</strong>
           </button>`;
         }).join("");
 
@@ -4343,10 +4476,10 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
           grid.innerHTML = SERVICES.map((s) => `
             <button type="button" class="spot-card srv-card" data-sid="${s.id}">
               <div class="srv-emoji">${s.emoji}</div>
-              <h3>${s.name[currentLang]}</h3>
-              <p>${s.short[currentLang]}</p>
+              <h3>${tr(s.name)}</h3>
+              <p>${tr(s.short)}</p>
               <div class="srv-meta">
-                <span>${s.duration[currentLang]}</span>
+                <span>${tr(s.duration)}</span>
                 <span>${t("seeDetails")}</span>
               </div>
             </button>`).join("");
@@ -4367,19 +4500,19 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
           detail.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
               <button type="button" class="btn secondary" id="backServicesBtn">${t("srvBack")}</button>
-              <span class="mod-pill">${s.duration[currentLang]}</span>
+              <span class="mod-pill">${tr(s.duration)}</span>
             </div>
             <div style="display:flex; align-items:center; gap:14px;">
               <span style="font-size:40px;">${s.emoji}</span>
-              <h2 style="margin:0; font-size:clamp(24px,3.5vw,34px); color:var(--green);">${s.name[currentLang]}</h2>
+              <h2 style="margin:0; font-size:clamp(24px,3.5vw,34px); color:var(--green);">${tr(s.name)}</h2>
             </div>
             <div class="srv-detail-grid">
-              <div class="srv-box"><h4>${t("srvWhat")}</h4><p style="margin:0; color:var(--muted);">${s.what[currentLang]}</p></div>
-              <div class="srv-box"><h4>${t("srvWho")}</h4><p style="margin:0; color:var(--muted);">${s.who[currentLang]}</p></div>
+              <div class="srv-box"><h4>${t("srvWhat")}</h4><p style="margin:0; color:var(--muted);">${tr(s.what)}</p></div>
+              <div class="srv-box"><h4>${t("srvWho")}</h4><p style="margin:0; color:var(--muted);">${tr(s.who)}</p></div>
             </div>
             <div class="srv-box">
               <h4>${t("srvSteps")}</h4>
-              <ol>${s.steps[currentLang].map((st) => `<li>${st}</li>`).join("")}</ol>
+              <ol>${(tr(s.steps)||[]).map((st) => `<li>${st}</li>`).join("")}</ol>
             </div>
             <div class="srv-price-bar">
               <div>
@@ -4559,7 +4692,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       /* ---------- HERO TYPED ---------- */
       let hIdx = 0, cIdx = 0, hDel = false, hTimer = null;
       const tickHero = () => {
-        const list = UI[currentLang].phrases;
+        const list = (UI[currentLang] && UI[currentLang].phrases || UI.fr.phrases);
         const s = list[hIdx % list.length];
         $("#heroTyped").textContent = s.slice(0, cIdx);
         if (!hDel && cIdx < s.length) { cIdx++; hTimer = window.setTimeout(tickHero, 42); }
@@ -4569,19 +4702,29 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       };
       const startHeroTyped = () => {
         window.clearTimeout(hTimer);
-        if (reducedMotion) { $("#heroTyped").textContent = UI[currentLang].phrases[0]; return; }
+        if (reducedMotion) { $("#heroTyped").textContent = (UI[currentLang] && UI[currentLang].phrases || UI.fr.phrases)[0]; return; }
         hIdx = 0; cIdx = 0; hDel = false; tickHero();
       };
 
-      /* ---------- LANGUE FR / HT ---------- */
+      /* ---------- LANGUE FR / HT / EN / ES ---------- */
       const applyLang = (lang) => {
-        currentLang = lang === "ht" ? "ht" : "fr";
+        currentLang = (lang === "ht" || lang === "en" || lang === "es") ? lang : "fr";
         document.documentElement.lang = currentLang;
-        $("#langFr").classList.toggle("active", currentLang === "fr");
-        $("#langHt").classList.toggle("active", currentLang === "ht");
-        $$("[data-i18n]").forEach((el) => { if (UI[currentLang][el.dataset.i18n] !== undefined) el.textContent = UI[currentLang][el.dataset.i18n]; });
-        $$("[data-i18n-html]").forEach((el) => { if (UI[currentLang][el.dataset.i18nHtml] !== undefined) el.innerHTML = UI[currentLang][el.dataset.i18nHtml]; });
-        $$("[data-i18n-ph]").forEach((el) => { if (UI[currentLang][el.dataset.i18nPh] !== undefined) el.placeholder = UI[currentLang][el.dataset.i18nPh]; });
+        const lfr = $("#langFr"); if (lfr) lfr.classList.toggle("active", currentLang === "fr");
+        const lht = $("#langHt"); if (lht) lht.classList.toggle("active", currentLang === "ht");
+        const dict = UI[currentLang] || UI.fr;
+        $$("[data-i18n]").forEach((el) => {
+          const val = dict[el.dataset.i18n] !== undefined ? dict[el.dataset.i18n] : UI.fr[el.dataset.i18n];
+          if (val !== undefined) el.textContent = val;
+        });
+        $$("[data-i18n-html]").forEach((el) => {
+          const val = dict[el.dataset.i18nHtml] !== undefined ? dict[el.dataset.i18nHtml] : UI.fr[el.dataset.i18nHtml];
+          if (val !== undefined) el.innerHTML = val;
+        });
+        $$("[data-i18n-ph]").forEach((el) => {
+          const val = dict[el.dataset.i18nPh] !== undefined ? dict[el.dataset.i18nPh] : UI.fr[el.dataset.i18nPh];
+          if (val !== undefined) el.placeholder = val;
+        });
         startHeroTyped();
         if (activePage === "apprentissage") renderModules();
         if (activePage === "defis") renderDefis();
@@ -4590,27 +4733,37 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         if (activePage === "jeux") renderJeux();
         try { window.localStorage.setItem(LANG_KEY, currentLang); } catch { /* ignore */ }
       };
+      window.DRLNXApplyLang = applyLang;
+      window.DRLNXNavigate = navigate;
 
-      $("#langFr").addEventListener("click", () => { applyLang("fr"); showToast("Langue : Français"); });
-      $("#langHt").addEventListener("click", () => { applyLang("ht"); showToast("Lang : Kreyòl Ayisyen"); });
+      const _lfr = $("#langFr"); if (_lfr) _lfr.addEventListener("click", () => { applyLang("fr"); showToast("Langue : Français"); });
+      const _lht = $("#langHt"); if (_lht) _lht.addEventListener("click", () => { applyLang("ht"); showToast("Lang : Kreyòl Ayisyen"); });
 
       /* ---------- THÈME, BURGER, SPOTLIGHT, MATRIX, PARTICULES ---------- */
       const applyTheme = (light) => {
         document.body.classList.toggle("light", light);
-        $("#themeToggle").textContent = light ? "☀️" : "🌙";
+        const tt = $("#themeToggle"); if (tt) tt.textContent = light ? "☀️" : "🌙";
       };
       try { applyTheme(window.localStorage.getItem(THEME_KEY) === "light"); } catch { applyTheme(false); }
-      $("#themeToggle").addEventListener("click", () => {
-        const next = !document.body.classList.contains("light");
-        applyTheme(next);
-        try { window.localStorage.setItem(THEME_KEY, next ? "light" : "dark"); } catch { /* ignore */ }
-      });
+      const _ttBtn = $("#themeToggle");
+      if (_ttBtn) {
+        _ttBtn.addEventListener("click", () => {
+          const next = !document.body.classList.contains("light");
+          applyTheme(next);
+          try { window.localStorage.setItem(THEME_KEY, next ? "light" : "dark"); } catch { /* ignore */ }
+        });
+      }
 
-      $("#burgerBtn").addEventListener("click", () => {
-        const open = $("#navLinks").classList.toggle("open");
-        $("#burgerBtn").classList.toggle("open", open);
-        $("#burgerBtn").setAttribute("aria-expanded", String(open));
-      });
+      const _bBtn = $("#burgerBtn");
+      if (_bBtn) {
+        _bBtn.addEventListener("click", () => {
+          const nl = $("#navLinks");
+          if (!nl) return;
+          const open = nl.classList.toggle("open");
+          _bBtn.classList.toggle("open", open);
+          _bBtn.setAttribute("aria-expanded", String(open));
+        });
+      }
 
       const bindSpotlights = () => {
         $$(".spot-card").forEach((c) => {
@@ -5313,7 +5466,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
                   <span class="game-pack-num">PACK 0${packNum} · Q${qStart}–${qEnd}</span>
                   <span class="game-pack-badge">🔒 ${currentLang === "ht" ? "BLOKE" : "VERROUILLÉ"}</span>
                 </div>
-                <h3>${escHtml(mod.title[currentLang])}</h3>
+                <h3>${escHtml(tr(mod.title))}</h3>
                 <div class="game-pack-lock-icon" aria-hidden="true">🔒</div>
                 <p class="game-pack-lock-msg">${msg}</p>
                 <button type="button" class="btn secondary js-go-mod" data-mod="${mid}">${btnTxt}</button>
@@ -5326,8 +5479,8 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
                 <span class="game-pack-num">PACK 0${packNum} · Q${qStart}–${qEnd}</span>
                 <span class="game-pack-badge">${isComplete ? "✅ 20/20" : `🔓 ${doneCount}/20`}</span>
               </div>
-              <h3>${escHtml(mod.title[currentLang])}</h3>
-              <p class="game-pack-meta">${escHtml(mod.short[currentLang])}</p>
+              <h3>${escHtml(tr(mod.title))}</h3>
+              <p class="game-pack-meta">${escHtml(tr(mod.short))}</p>
               <div class="game-pack-bar"><i style="width:${pct}%"></i></div>
               <button type="button" class="btn ${isComplete ? "secondary" : ""} js-play-pack" data-mod="${mid}">
                 ${isComplete
@@ -5826,7 +5979,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
               nextModUnlocked = nextMod;
               const ban = $("#modUnlockBanner");
               if (ban) {
-                ban.textContent = `${t("modUnlockedBanner")} — MODULE ${nextMod.num} : ${nextMod.title[currentLang]}`;
+                ban.textContent = `${t("modUnlockedBanner")} — MODULE ${nextMod.num} : ${tr(nextMod.title)}`;
                 ban.classList.remove("show");
                 void ban.offsetWidth;
                 ban.classList.add("show");
@@ -6277,7 +6430,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
 
         $("#arenaBadgesRow").innerHTML = Data.BADGES.map((b) => {
           const earned = Keys.isValidPracticeKey(b.level);
-          return `<span class="arena-badge-chip ${earned ? "earned" : ""}">${earned ? b.icon : "🔒"} ${b[currentLang]} (Niv.${b.level})</span>`;
+          return `<span class="arena-badge-chip ${earned ? "earned" : ""}">${earned ? b.icon : "🔒"} ${tr(b)} (Niv.${b.level})</span>`;
         }).join("");
 
         // Onglets des 5 catégories (verrouillés tant que la catégorie précédente n'est pas 100% terminée)
@@ -6312,7 +6465,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
             return `
               <article class="arena-card locked">
                 <div class="ac-top"><span>NIV. ${String(lv.level).padStart(2, "0")}</span><span>🔒 VERROUILLÉ</span></div>
-                <h4>${escHtml(lv.title[currentLang])}</h4>
+                <h4>${escHtml(tr(lv.title))}</h4>
                 <div class="ac-status">${currentLang === "ht" ? `Fini Nivo ${lv.level - 1} pou debloke` : `Termine le Niveau ${lv.level - 1} pour débloquer`}</div>
               </article>`;
           }
@@ -6320,14 +6473,14 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
             return `
               <article class="arena-card done">
                 <div class="ac-top"><span>NIV. ${String(lv.level).padStart(2, "0")}</span><span>✅ TERMINÉ</span></div>
-                <h4>${escHtml(lv.title[currentLang])}</h4>
+                <h4>${escHtml(tr(lv.title))}</h4>
                 <a class="ac-btn" href="./practice-level.html?level=${lv.level}">${currentLang === "ht" ? "REVIZE" : "REVOIR"}</a>
               </article>`;
           }
           return `
             <article class="arena-card unlocked">
               <div class="ac-top"><span>NIV. ${String(lv.level).padStart(2, "0")}</span><span>🔑</span></div>
-              <h4>${escHtml(lv.title[currentLang])}</h4>
+              <h4>${escHtml(tr(lv.title))}</h4>
               <a class="ac-btn" href="./practice-level.html?level=${lv.level}">COMMENCER 🔓</a>
             </article>`;
         }).join("");

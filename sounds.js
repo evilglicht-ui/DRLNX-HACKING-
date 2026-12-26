@@ -7,7 +7,8 @@
 
   const KEY_ACTIVE = "sonActive";
   const KEY_VOL = "sonVolume"; // "loud" | "soft" | "mute"
-  const MAX_VOL = 0.30; // Jamais au-dessus de 30%
+  const KEY_PCT = "sonVolumePct"; // 0..100
+  const MAX_VOL = 0.35; // Plafond doux anti-saturation
   const reducedMotion = () =>
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -26,13 +27,16 @@
   };
 
   let explicitlyMuted = false;
-  let volMode = "soft"; // "loud" (0.30) | "soft" (0.14) | "mute" (0)
+  let volMode = "soft"; // "loud" | "soft" | "mute"
+  let volPct = 45;      // 0..100 (défaut doux 45%)
   let unlockedByUser = false;
   let sonActive = false;
 
   try {
     const savedActive = window.localStorage.getItem(KEY_ACTIVE);
     const savedVol = window.localStorage.getItem(KEY_VOL);
+    const savedPct = Number(window.localStorage.getItem(KEY_PCT));
+    if (Number.isFinite(savedPct) && savedPct >= 0 && savedPct <= 100) volPct = Math.round(savedPct);
     if (savedVol === "loud" || savedVol === "soft" || savedVol === "mute") volMode = savedVol;
     if (savedActive === "false" || volMode === "mute") {
       explicitlyMuted = true;
@@ -43,8 +47,8 @@
   } catch { /* ignore */ }
 
   const getMasterGain = () => {
-    if (!sonActive || volMode === "mute") return 0;
-    return volMode === "loud" ? MAX_VOL : 0.14;
+    if (!sonActive || volMode === "mute" || volPct <= 0) return 0;
+    return (volPct / 100) * MAX_VOL;
   };
 
   const ensureCtx = () => {
@@ -67,6 +71,7 @@
     try {
       window.localStorage.setItem(KEY_ACTIVE, sonActive ? "true" : "false");
       window.localStorage.setItem(KEY_VOL, volMode);
+      window.localStorage.setItem(KEY_PCT, String(volPct));
     } catch { /* ignore */ }
   };
 
@@ -141,6 +146,29 @@
   const api = {
     isActive: () => sonActive,
     getVolumeMode: () => volMode,
+    getVolumePct: () => volPct,
+    setVolumePct: (pct) => {
+      const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+      volPct = clamped;
+      if (clamped === 0) {
+        sonActive = false;
+        volMode = "mute";
+        explicitlyMuted = true;
+      } else {
+        sonActive = true;
+        volMode = clamped >= 65 ? "loud" : "soft";
+        explicitlyMuted = false;
+        ensureCtx();
+      }
+      savePrefs();
+      syncButtons();
+      if (window.DRLNXMusic && typeof window.DRLNXMusic.onGlobalSoundChange === "function") {
+        window.DRLNXMusic.onGlobalSoundChange(sonActive);
+      }
+    },
+    setActive: (on) => {
+      api.setVolumeMode(on ? (volMode === "mute" ? "soft" : volMode) : "mute");
+    },
     setVolumeMode: (mode) => {
       if (mode === "mute") {
         volMode = "mute";
@@ -149,6 +177,7 @@
         api.stopSimAudio();
       } else if (mode === "soft" || mode === "loud") {
         volMode = mode;
+        if (volPct <= 0) volPct = mode === "loud" ? 80 : 45;
         sonActive = true;
         explicitlyMuted = false;
         ensureCtx();

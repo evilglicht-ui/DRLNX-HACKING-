@@ -142,10 +142,10 @@
 
   const getLang = () => {
     try {
-      return window.localStorage.getItem("drlnx_lang") === "ht" ? "ht" : "fr";
-    } catch {
-      return "fr";
-    }
+      const v = window.localStorage.getItem("drlnx_lang");
+      if (v === "fr" || v === "ht" || v === "en" || v === "es") return v;
+    } catch { /* ignore */ }
+    return "fr";
   };
 
   const UI = {
@@ -220,6 +220,78 @@
       saveNamePrompt: "Nouvo non hacker :",
       openAria: "Louvri pwofil cyber mwen",
       locked: "BLOKE",
+    },
+    en: {
+      createTitle: "CREATE YOUR CYBER PROFILE",
+      createSub: "Customize your DRLNX SECURITY identity (saved locally on your device).",
+      usernameLabel: "Your Hacker Name / Username",
+      usernamePh: "e.g. DRLNX_Kid, Shadow509, CyberQueen",
+      addPhoto: "📸 ADD MY PHOTO",
+      pickRandom: "🎲 SKIP / PICK FOR ME",
+      createBtn: "✅ CREATE MY PROFILE",
+      needName: "Enter a username (at least 2 characters).",
+      changePhoto: "✏️ CHANGE PHOTO",
+      randomAvatar: "🎲 RANDOM AVATAR",
+      changeName: "✏️ CHANGE NAME",
+      grade: "Current Rank",
+      level: "LEVEL",
+      xpNext: "to next level",
+      keys: "Keys earned",
+      streak: "Streak",
+      days: "day(s) in a row",
+      badges: "🏆 Achievements / Badges",
+      certs: "📜 Earned Certificates",
+      download: "DOWNLOAD",
+      stats: "📊 Statistics",
+      simsOk: "Simulations passed",
+      examsOk: "Exams passed",
+      errors: "Errors",
+      playTime: "Play time",
+      bestScore: "Best score",
+      resetBtn: "🔄 START OVER",
+      resetConfirm: "Are you sure? You will lose all your XP",
+      closeBtn: "❌ CLOSE",
+      profileTitle: "CYBER PROFILE",
+      certIssuedTo: "Certificate issued to:",
+      saveNamePrompt: "New hacker name:",
+      openAria: "Open my cyber profile",
+      locked: "LOCKED",
+    },
+    es: {
+      createTitle: "CREA TU PERFIL CYBER",
+      createSub: "Personaliza tu identidad DRLNX SECURITY (guardada localmente en tu dispositivo).",
+      usernameLabel: "Tu Nombre Hacker / Usuario",
+      usernamePh: "ej: DRLNX_Kid, Shadow509, CyberQueen",
+      addPhoto: "📸 AÑADIR MI FOTO",
+      pickRandom: "🎲 OMITIR / ELIGE POR MÍ",
+      createBtn: "✅ CREAR MI PERFIL",
+      needName: "Escribe un nombre (mínimo 2 caracteres).",
+      changePhoto: "✏️ CAMBIAR FOTO",
+      randomAvatar: "🎲 AVATAR ALEATORIO",
+      changeName: "✏️ CAMBIAR NOMBRE",
+      grade: "Rango actual",
+      level: "NIVEL",
+      xpNext: "para el siguiente nivel",
+      keys: "Claves obtenidas",
+      streak: "Racha",
+      days: "día(s) seguidos",
+      badges: "🏆 Logros / Insignias",
+      certs: "📜 Certificados obtenidos",
+      download: "DESCARGAR",
+      stats: "📊 Estadísticas",
+      simsOk: "Simulaciones superadas",
+      examsOk: "Exámenes aprobados",
+      errors: "Errores",
+      playTime: "Tiempo de juego",
+      bestScore: "Mejor puntuación",
+      resetBtn: "🔄 REINICIAR",
+      resetConfirm: "¿Estás seguro? Perderás todo tu XP",
+      closeBtn: "❌ CERRAR",
+      profileTitle: "PERFIL CYBER",
+      certIssuedTo: "Certificado entregado a:",
+      saveNamePrompt: "Nuevo nombre hacker:",
+      openAria: "Abrir mi perfil cyber",
+      locked: "BLOQUEADO",
     },
   };
 
@@ -861,18 +933,18 @@
     },
   };
 
-  // Re-synchronise si la langue FR | HT change
+  // Re-synchronise si la langue FR | HT | EN | ES change
+  const refreshLangView = () => {
+    syncNavButton();
+    if (modalEl && modalEl.classList.contains("open")) {
+      if (readProfile()) openProfileModal();
+      else openCreateModal();
+    }
+  };
+  window.addEventListener("drlnx:langchange", refreshLangView);
   document.addEventListener("click", (e) => {
     const t = e.target && e.target.closest ? e.target.closest("#langFr,#langHt,#btnFr,#btnHt") : null;
-    if (t) {
-      window.setTimeout(() => {
-        syncNavButton();
-        if (modalEl && modalEl.classList.contains("open")) {
-          if (readProfile()) openProfileModal();
-          else openCreateModal();
-        }
-      }, 30);
-    }
+    if (t) window.setTimeout(refreshLangView, 30);
   });
 
   if (document.readyState === "loading") {
