@@ -155,6 +155,9 @@
       }
       savePrefs();
       syncButtons();
+      if (window.DRLNXMusic && typeof window.DRLNXMusic.onGlobalSoundChange === "function") {
+        window.DRLNXMusic.onGlobalSoundChange(sonActive);
+      }
       if (sonActive) api.click();
     },
     toggle: () => {
@@ -279,8 +282,8 @@
 
   // Premier clic : déverrouille Web Audio API (si pas explicitement coupé avant)
   const firstGesture = (e) => {
-    const isSoundToggle = e.target && e.target.closest && e.target.closest(".js-sound-toggle, .js-sound-mode");
-    if (!isSoundToggle) api.unlockFromGesture();
+    const isCtl = e.target && e.target.closest && e.target.closest(".js-sound-toggle, .js-sound-mode, .music-ctl-group");
+    if (!isCtl) api.unlockFromGesture();
   };
   document.addEventListener("pointerdown", firstGesture, { capture: true, once: true });
 
@@ -301,6 +304,9 @@
       if (!el) return;
       if (el.classList.contains("js-sound-toggle")) {
         api.toggle();
+        return;
+      }
+      if (el.closest(".music-ctl-group")) {
         return;
       }
       if (el.id === "langFr" || el.id === "langHt" || el.id === "btnFr" || el.id === "btnHt") {
