@@ -418,7 +418,8 @@
     s.id = "drlnx-profile-style";
     s.textContent = `
       .prof-nav-btn{
-        position:relative;width:38px;height:38px;border-radius:50%;padding:0;
+        position:relative;width:40px;height:40px;min-width:40px;min-height:40px;
+        border-radius:50%;padding:0;margin-right:4px;box-sizing:border-box;
         border:2px solid #00ff66;background:#07140e;color:#e6fff1;
         cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
         flex-shrink:0;box-shadow:0 0 14px rgba(0,255,102,.38);transition:.18s;overflow:visible;
@@ -499,7 +500,7 @@
         .prof-box{padding:18px}
       }
       @media(max-width:560px){
-        .prof-nav-btn{width:34px;height:34px}
+        .prof-nav-btn{width:40px;height:40px;min-width:40px;min-height:40px;margin-right:4px}
       }
     `;
     document.head.appendChild(s);

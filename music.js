@@ -342,11 +342,11 @@
     const style = document.createElement("style");
     style.id = "drlnx-music-style";
     style.textContent = `
-      .music-ctl-group{display:inline-flex;align-items:center;gap:5px;flex-shrink:0}
+      .music-ctl-group{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;overflow:visible}
       .music-toggle-btn{
-        min-width:34px;height:36px;padding:0 8px;border-radius:8px;
+        width:38px;height:38px;min-width:38px;padding:0;border-radius:8px;box-sizing:border-box;
         border:1px solid rgba(0,255,102,.28);background:var(--panel,#0b1512);
-        color:#00ff66;font-size:14px;line-height:1;cursor:pointer;
+        color:#00ff66;font-size:15px;line-height:1;cursor:pointer;flex-shrink:0;
         display:inline-flex;align-items:center;justify-content:center;
         transition:border-color .18s,box-shadow .18s,opacity .18s;
       }
@@ -379,7 +379,7 @@
       }
       @media(max-width:560px){
         .music-vol-wrap{display:none}
-        .music-toggle-btn{height:32px;min-width:30px;padding:0 6px;font-size:13px}
+        .music-toggle-btn{width:38px;height:38px;min-width:38px;padding:0;font-size:15px}
       }
     `;
     document.head.appendChild(style);
