@@ -203,6 +203,7 @@ code.inline {
           <button type="button" class="lang-b active" id="btnFr">FR</button>
           <button type="button" class="lang-b" id="btnHt">HT</button>
         </div>
+        <button type="button" class="back-btn js-sound-toggle" style="padding:5px 9px;" aria-label="Son">🔇</button>
         <a class="wa-b" href="https://wa.me/18092508472?text=Bonjour%20DRLNX%20SECURITY%2C%20j'ai%20une%20question%20sur%20le%20Module%2005" target="_blank" rel="noopener noreferrer">💬 <span class="lbl">WhatsApp</span></a>
       </div>
     </div>
@@ -360,7 +361,7 @@ code.inline {
   if (PREV_MOD) {
     const prevDone = st.completedModules.includes(PREV_MOD) || (st.stepProgress[PREV_MOD] || 0) >= 5;
     const isUnlocked = st.unlockedModules.includes(MOD_ID) || prevDone;
-    if (!isUnlocked) {
+    if ((window.DRLNXKeys && !window.DRLNXKeys.isModUnlocked(MOD_ID)) || !isUnlocked) {
       window.location.replace("./index.html?locked=1#apprentissage");
       return;
     }
@@ -447,5 +448,7 @@ code.inline {
   applyLang(lang);
 })();
 </script>
+  <script src="./sounds.js"></script>
+  <script src="./keys.js"></script>
 </body>
 </html>

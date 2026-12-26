@@ -26,8 +26,11 @@ export default defineConfig(() => {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
           if (fs.existsSync(distDir)) {
-            for (let i = 1; i <= 5; i++) {
-              const name = `module-0${i}.html`;
+            const extraFiles = [
+              'module-01.html', 'module-02.html', 'module-03.html', 'module-04.html', 'module-05.html',
+              'sounds.js', 'keys.js', 'practice-data.js', 'practice-level.html',
+            ];
+            for (const name of extraFiles) {
               const srcFile = path.resolve(__dirname, name);
               if (fs.existsSync(srcFile)) {
                 fs.copyFileSync(srcFile, path.resolve(distDir, name));

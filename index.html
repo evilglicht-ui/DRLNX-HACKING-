@@ -875,7 +875,7 @@
       .callout-grid-3 { grid-template-columns: 1fr; }
       .services-big-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 820px) {
+    @media (max-width: 1120px) {
       .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
       .scan-laser, .pointer-glow, .brand-ht { display: none; }
       .burger { display: flex; }
@@ -1424,6 +1424,95 @@
       .exam-footer { flex-direction: column; align-items: stretch; }
       .exam-verify-btn { max-width: none; }
     }
+
+    /* ---- PRACTICE ARENA (100 NIVEAUX) & CLÉS DE VERROUILLAGE ---- */
+    .btn.arena-launch {
+      background: linear-gradient(120deg, #00ff00, #00cc55);
+      border-color: #00ff00; color: #021407;
+      box-shadow: 0 0 24px rgba(0, 255, 0, 0.32);
+    }
+    .btn.arena-launch:hover { box-shadow: 0 0 34px rgba(0, 255, 0, 0.55); }
+    .snd-ctl-group { display: inline-flex; align-items: center; gap: 4px; }
+    .snd-sel-nav {
+      height: 36px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--panel); color: var(--text); font-size: 10px; font-weight: 700;
+      padding: 0 6px; cursor: pointer;
+    }
+    .arena-hud {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 20px 0 16px;
+    }
+    .arena-stat {
+      background: rgba(10, 22, 17, 0.88); border: 1px solid var(--line); border-radius: 12px;
+      padding: 13px 14px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .arena-stat .lbl { font-size: 9px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+    .arena-stat .val { font-size: 17px; font-weight: 900; color: #00ff00; }
+    .arena-stat .val.blue { color: var(--blue); }
+    .arena-stat .val.amber { color: #ffbf3f; }
+    .arena-bar-wrap {
+      background: rgba(10, 22, 17, 0.9); border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .arena-bar-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12px; }
+    .arena-badges-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+    .arena-badge-chip {
+      font-size: 10px; font-weight: 800; padding: 5px 10px; border-radius: 99px;
+      border: 1px solid rgba(255,255,255,0.14); color: var(--muted); background: var(--bg2); opacity: 0.65;
+    }
+    .arena-badge-chip.earned { opacity: 1; color: #00ff00; border-color: rgba(0,255,0,0.5); background: rgba(0,255,0,0.1); }
+    .arena-cat-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 18px; }
+    .arena-cat-btn {
+      padding: 11px 10px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--panel); color: var(--muted); font-size: 11px; font-weight: 800;
+      text-align: center; cursor: pointer; transition: 0.18s;
+    }
+    .arena-cat-btn.active { border-color: #00ff00; color: #00ff00; background: rgba(0,255,0,0.1); box-shadow: 0 0 16px rgba(0,255,0,0.18); }
+    .arena-cat-btn.locked { opacity: 0.55; filter: grayscale(1); }
+    .arena-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 24px; }
+    .arena-card {
+      background: rgba(10, 20, 16, 0.92); border: 1px solid var(--line); border-radius: 13px;
+      padding: 16px; display: flex; flex-direction: column; gap: 9px; transition: 0.2s;
+    }
+    .arena-card.unlocked {
+      border-color: rgba(0, 255, 0, 0.65);
+      box-shadow: 0 0 22px rgba(0, 255, 0, 0.14);
+    }
+    .arena-card.unlocked:hover { transform: translateY(-3px); box-shadow: 0 0 30px rgba(0, 255, 0, 0.28); }
+    .arena-card.done { border-color: var(--green); background: linear-gradient(155deg, #0b1c15, #0a1411); }
+    .arena-card.locked {
+      filter: grayscale(1); opacity: 0.58; background: #0d0f0e;
+      border-color: rgba(255,255,255,0.14);
+    }
+    .arena-card .ac-top { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 900; color: var(--blue); }
+    .arena-card.locked .ac-top { color: #8c9691; }
+    .arena-card h4 { margin: 0; font-size: 13px; line-height: 1.35; color: var(--text); min-height: 36px; }
+    .arena-card .ac-status { font-size: 10px; font-weight: 800; color: var(--muted); }
+    .arena-card .ac-btn {
+      margin-top: auto; width: 100%; padding: 9px 10px; border-radius: 8px;
+      border: 1px solid #00ff00; background: #00ff00; color: #02160a;
+      font-size: 11px; font-weight: 900; text-align: center;
+    }
+    .arena-card.done .ac-btn { background: transparent; color: var(--green); border-color: var(--green); }
+    .arena-certs {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px;
+    }
+    .cert-chip {
+      padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
+      text-align: center; font-size: 10px; color: var(--muted);
+    }
+    .cert-chip.ready { border-color: #00ff00; color: #00ff00; background: rgba(0,255,0,0.08); }
+    .mod-lock-card.locked { filter: grayscale(1); opacity: 0.65; }
+    .mod-lock-card.unlocked { border-color: rgba(0,255,0,0.65); box-shadow: 0 0 22px rgba(0,255,0,0.14); }
+    @media (max-width: 1024px) {
+      .arena-hud { grid-template-columns: repeat(2, 1fr); }
+      .arena-cat-tabs { grid-template-columns: repeat(2, 1fr); }
+      .arena-grid { grid-template-columns: repeat(2, 1fr); }
+      .arena-certs { grid-template-columns: repeat(2, 1fr); }
+      .snd-sel-nav { display: none; }
+    }
+    @media (max-width: 560px) {
+      .arena-grid, .arena-cat-tabs, .arena-certs { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -1481,6 +1570,7 @@
         <button type="button" class="nav-link" data-page-link="apprentissage" data-i18n="navLearn">Apprentissage</button>
         <button type="button" class="nav-link" data-page-link="defis" data-i18n="navChallenges">Défis</button>
         <button type="button" class="nav-link" data-page-link="jeux" data-i18n="navGames">JEUX 🎮</button>
+        <button type="button" class="nav-link" data-page-link="practice-arena" data-i18n="navArena">⌬ PRACTICE ARENA</button>
         <button type="button" class="nav-link" data-page-link="services" data-i18n="navServices">Services</button>
         <button type="button" class="nav-link" data-page-link="contact" data-i18n="navContact">Contact</button>
       </div>
@@ -1489,6 +1579,14 @@
         <div class="lang-switch" role="group" aria-label="Langue">
           <button type="button" class="lang-btn active" id="langFr">FR</button>
           <button type="button" class="lang-btn" id="langHt">HT</button>
+        </div>
+        <div class="snd-ctl-group">
+          <button type="button" class="icon-btn js-sound-toggle" id="navSoundBtn" aria-label="Son">🔇</button>
+          <select class="snd-sel-nav js-sound-mode" aria-label="Volume son">
+            <option value="loud">Fort</option>
+            <option value="soft" selected>Doux</option>
+            <option value="mute">Muet</option>
+          </select>
         </div>
         <button type="button" class="icon-btn" id="themeToggle" aria-label="Changer le thème">🌙</button>
         <a
@@ -1538,6 +1636,7 @@
             <div class="hero-cta-row">
               <button type="button" class="btn" data-page-link="apprentissage" data-i18n="homeStartBtn">🎓 COMMENCER LES COURS</button>
               <button type="button" class="btn game-launch" data-page-link="jeux" data-i18n="homeGameBtn">🎮 JOUER - 100 QUESTIONS</button>
+              <button type="button" class="btn arena-launch" data-page-link="practice-arena" data-i18n="homeArenaBtn">⌬ ENTRER DANS PRACTICE ARENA</button>
               <a
                 class="btn wa-big"
                 href="https://wa.me/18092508472?text=Bonjour%20DRLNX%20SECURITY%2C%20je%20veux%20en%20savoir%20plus%20sur%20la%20formation"
@@ -1756,6 +1855,43 @@
           </div>
           <div class="spot-card game-q-card" id="gameQuestionCard"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PAGE PRACTICE ARENA : 100 NIVEAUX (5 CATÉGORIES × 20) + CLÉS
+         ============================================================ -->
+    <section class="page" id="page-practice-arena">
+      <div class="wrap">
+        <span class="eyebrow" data-i18n="arenaEyebrow">Laboratoire Progressif · 100 Niveaux Verrouillés</span>
+        <h2 class="page-title" data-i18n-html="arenaTitle">⌬ Practice <span>Arena</span></h2>
+        <p class="page-lead" data-i18n="arenaLead">
+          100 niveaux réels répartis en 5 catégories (Beginner → Master). Chaque niveau comprend 4 étapes : Learning, Exemples, Simulation pratique et Examen final anti-triche (70% min) pour obtenir la CLÉ.
+        </p>
+
+        <div class="arena-hud">
+          <div class="spot-card arena-stat"><span class="lbl">🔑 CLÉS</span><div class="val amber" id="arenaKeysVal">0 / 100</div></div>
+          <div class="spot-card arena-stat"><span class="lbl" data-i18n="arenaLvlLbl">NIVEAU ACTUEL</span><div class="val" id="arenaCurLvl">1 / 100</div></div>
+          <div class="spot-card arena-stat"><span class="lbl">XP TOTAL</span><div class="val blue" id="arenaXpVal">0 XP</div></div>
+          <div class="spot-card arena-stat"><span class="lbl" data-i18n="arenaGradeLbl">GRADE</span><div class="val" id="arenaGradeVal">Cyber Rookie</div></div>
+          <div class="spot-card arena-stat"><span class="lbl">STREAK</span><div class="val amber" id="arenaStreakVal">0 j</div></div>
+        </div>
+
+        <div class="arena-bar-wrap">
+          <div class="arena-bar-top">
+            <strong style="color:#00ff00;" id="arenaProgTxt">Progression : 0 / 100 (0%)</strong>
+            <span style="color:var(--muted); font-size:11px;" id="arenaCurCatTxt">Catégorie : BEGINNER</span>
+            <button type="button" class="btn arena-launch" id="arenaContinueBtn" style="padding:9px 15px; font-size:11px;">CONTINUE TRAINING →</button>
+          </div>
+          <div class="rank-track"><div class="rank-fill" id="arenaProgFill"></div></div>
+          <div class="arena-badges-row" id="arenaBadgesRow"></div>
+        </div>
+
+        <div class="arena-cat-tabs" id="arenaCatTabs"></div>
+        <div class="arena-grid" id="arenaLevelsGrid"></div>
+
+        <h3 style="margin:26px 0 6px; font-size:15px; color:#00ff00;">🎓 <span data-i18n="arenaCertsTitle">Certificats de catégorie (débloqués à 20/20 niveaux)</span></h3>
+        <div class="arena-certs" id="arenaCertsGrid"></div>
       </div>
     </section>
 
@@ -2008,6 +2144,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="./sounds.js"></script>
+  <script src="./keys.js"></script>
+  <script src="./practice-data.js"></script>
   <script>
     if ("scrollRestoration" in history) {
       history.scrollRestoration = "manual";
@@ -2045,11 +2184,11 @@
       const UI = {
         fr: {
           loaderStatus: "INITIALISATION DU SYSTÈME",
-          navHome: "Accueil", navLearn: "Apprentissage", navChallenges: "Défis", navGames: "JEUX 🎮", navServices: "Services", navContact: "Contact",
+          navHome: "Accueil", navLearn: "Apprentissage", navChallenges: "Défis", navGames: "JEUX 🎮", navArena: "⌬ PRACTICE ARENA", navServices: "Services", navContact: "Contact",
           badgeLegal: "🛡️ 100% Légal", badgeEthics: "⚖️ 100% Éthique", badgeHaiti: "🇭🇹 Haïti & International",
           heroSub: "Académie de cybersécurité éthique & pratique",
           heroDesc: "Apprenez à protéger les systèmes, réseaux et données grâce à 5 modules réels, 25 défis progressifs et un système de rangs officiel.",
-          homeStartBtn: "🎓 COMMENCER LES COURS", homeGameBtn: "🎮 JOUER - 100 QUESTIONS", homeWaBtn: "💬 Discuter sur WhatsApp",
+          homeStartBtn: "🎓 COMMENCER LES COURS", homeGameBtn: "🎮 JOUER - 100 QUESTIONS", homeArenaBtn: "⌬ ENTRER DANS PRACTICE ARENA", homeWaBtn: "💬 Discuter sur WhatsApp",
           statStudents: "Étudiants formés", statChallenges: "Défis progressifs (5 modules)", statEthics: "Éthique et Légal",
           hubLearnTitle: "Apprentissage", hubLearnDesc: "5 modules complets : Bases, Mots de passe, Phishing, Réseaux Wi-Fi et Sécurité Web.",
           hubDefisTitle: "Défis / CTF", hubDefisDesc: "5 niveaux progressifs par module, système de rangs et certificat officiel DRLNX.",
@@ -2126,14 +2265,19 @@
           gameUnlockHint: "Termine les modules dans Apprentissage",
           gameResetBtn: "↺ Réinitialiser le jeu",
           gameBackPacks: "← Voir les 5 packs",
+          arenaEyebrow: "Laboratoire Progressif · 100 Niveaux Verrouillés",
+          arenaTitle: "⌬ Practice <span>Arena</span>",
+          arenaLead: "100 niveaux réels en 5 catégories (Beginner → Master). Chaque niveau a 4 étapes : Learning, Exemples, Simulation pratique et Examen final anti-triche (70% min) pour obtenir la CLÉ.",
+          arenaLvlLbl: "NIVEAU ACTUEL", arenaGradeLbl: "GRADE",
+          arenaCertsTitle: "Certificats de catégorie (débloqués à 20/20 niveaux)",
         },
         ht: {
           loaderStatus: "INISYALIZASYON SISTÈM NAN",
-          navHome: "Akèy", navLearn: "Aprantisaj", navChallenges: "Defi", navGames: "JWÈT 🎮", navServices: "Sèvis", navContact: "Kontak",
+          navHome: "Akèy", navLearn: "Aprantisaj", navChallenges: "Defi", navGames: "JWÈT 🎮", navArena: "⌬ ARÈN PRATIK", navServices: "Sèvis", navContact: "Kontak",
           badgeLegal: "🛡️ 100% Legal", badgeEthics: "⚖️ 100% Etik", badgeHaiti: "🇭🇹 Ayiti & Entènasyonal",
           heroSub: "Akademi sibèsekirite etik & pratik",
           heroDesc: "Aprann pwoteje sistèm, rezo ak done gras ak 5 modil reyèl, 25 defi pwogresif ak yon sistèm ran ofisyèl.",
-          homeStartBtn: "🎓 KÒMANSE KOU YO", homeGameBtn: "🎮 JWE - 100 KESYON", homeWaBtn: "💬 Pale sou WhatsApp",
+          homeStartBtn: "🎓 KÒMANSE KOU YO", homeGameBtn: "🎮 JWE - 100 KESYON", homeArenaBtn: "⌬ ANTRE NAN PRACTICE ARENA", homeWaBtn: "💬 Pale sou WhatsApp",
           statStudents: "Etidyan fòme", statChallenges: "Defi pwogresif (5 modil)", statEthics: "Etik ak Legal",
           hubLearnTitle: "Aprantisaj", hubLearnDesc: "5 modil konplè : Baz, Modpas, Phishing, Rezo Wi-Fi ak Sekirite Web.",
           hubDefisTitle: "Defi / CTF", hubDefisDesc: "5 nivo pwogresif pa modil, sistèm ran ak sètifika ofisyèl DRLNX.",
@@ -2210,6 +2354,11 @@
           gameUnlockHint: "Fini modil yo nan Aprantisaj",
           gameResetBtn: "↺ Rekòmanse jwèt la",
           gameBackPacks: "← Wè 5 pak yo",
+          arenaEyebrow: "Laboratwa Pwogresif · 100 Nivo Bloke",
+          arenaTitle: "⌬ Practice <span>Arena</span>",
+          arenaLead: "100 vrè nivo nan 5 kategori (Beginner → Master). Chak nivo gen 4 etap : Aprann, Egzanp, Similasyon pratik ak Egzamen final anti-trich (70% min) pou jwenn KLE a.",
+          arenaLvlLbl: "NIVO AKTYÈL", arenaGradeLbl: "GRAD",
+          arenaCertsTitle: "Sètifika kategori (debloke lè 20/20 nivo fini)",
         },
       };
 
@@ -3352,6 +3501,11 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       /* ---------- SON BIP DOUX (WEB AUDIO API) + OVERLAYS ---------- */
       let audioCtx = null;
       const playBeep = (ok = true) => {
+        if (window.DRLNXSounds) {
+          if (ok) window.DRLNXSounds.accessGranted();
+          else window.DRLNXSounds.accessDenied();
+          return;
+        }
         if (state.soundMuted) return;
         try {
           if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -3579,18 +3733,19 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
           window.requestAnimationFrame(tickBar);
         }, 1500);
 
-        // Finale (2.2s - 2.5s) : Cadenas ouvert 🔓 + flash vert + ACCESS GRANTED 0.3s -> Accueil
+        // Finale (2.2s - 2.5s) : Cadenas ouvert 🔓 + flash vert + ACCESS GRANTED 0.3s + son boot
         scheduleLoader(() => {
           if (loaderFinished) return;
           setAsciiBar(100);
           loader.classList.add("flash-grant");
           loaderUnlock.classList.add("show");
+          if (window.DRLNXSounds) window.DRLNXSounds.boot();
           scheduleLoader(finishLoader, 300);
         }, 2200);
       }
 
       /* ---------- NAVIGATION SPA (5 PAGES SÉPARÉES) ---------- */
-      const validPages = ["accueil", "apprentissage", "defis", "jeux", "services", "contact"];
+      const validPages = ["accueil", "apprentissage", "defis", "jeux", "practice-arena", "services", "contact"];
       const navigate = (page, updateHash = true, scrollMode = "smooth") => {
         if (!validPages.includes(page)) page = "accueil";
         activePage = page;
@@ -3606,6 +3761,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         if (page === "defis") renderDefis();
         if (page === "services") renderServices();
         if (page === "accueil") animateHomeStats();
+        if (page === "practice-arena") renderPracticeArena();
         if (page === "jeux") renderJeux();
         else stopGameTimer();
         bindSpotlights();
@@ -3736,12 +3892,15 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
             ? t("modContinueBtn")
             : t("modStartBtn");
 
+          const prevModNum = String(Number(m.num) - 1).padStart(2, "0");
           return `
             <div class="spot-card mod-lock-card ${unlocked ? (done ? "done" : "unlocked") : "locked"} ${isCur ? "active" : ""}">
               <div class="lock-icon ${m.id === lastUnlockedAnimMod ? "unlock-anim" : ""}">${icon}</div>
-              <div class="m-num">MODULE ${m.num} · ${m.duration} · ${stepsDone}/5 ${currentLang === "ht" ? "etap" : "étapes"}</div>
+              <div class="m-num">MODULE ${m.num} · ${m.duration} · ${stepsDone}/5 ${currentLang === "ht" ? "etap" : "étapes"} ${unlocked ? (done ? "✅" : "🔑") : ""}</div>
               <h3>${m.title[currentLang]}</h3>
-              <button type="button" class="m-btn" data-open-mod="${m.id}" ${!unlocked ? "disabled" : ""}>${btnLabel}</button>
+              ${!unlocked
+                ? `<div class="m-lock-msg">${currentLang === "ht" ? `BLOKE · Fini Modil ${prevModNum}` : `VERROUILLÉ · Termine le Module ${prevModNum} pour débloquer`}</div>`
+                : `<button type="button" class="m-btn" data-open-mod="${m.id}">${btnLabel}</button>`}
             </div>
           `;
         }).join("");
@@ -4407,6 +4566,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         if (activePage === "apprentissage") renderModules();
         if (activePage === "defis") renderDefis();
         if (activePage === "services") renderServices();
+        if (activePage === "practice-arena") renderPracticeArena();
         if (activePage === "jeux") renderJeux();
         try { window.localStorage.setItem(LANG_KEY, currentLang); } catch { /* ignore */ }
       };
@@ -4638,6 +4798,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
 
       const launchSimulation = () => {
         if (simActive) return;
+        if (window.DRLNXSounds) window.DRLNXSounds.startSimAudio();
         simActive = true;
         simEl.classList.add("active");
         simEl.classList.remove("show-cursor");
@@ -4686,6 +4847,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       const exitSimulation = () => {
         if (!simActive) return;
         simActive = false;
+        if (window.DRLNXSounds) window.DRLNXSounds.stopSimAudio();
         window.clearInterval(simCodeTimer);
         window.clearInterval(simClockTimer);
         window.clearInterval(simWinTimer);
@@ -5362,7 +5524,7 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
           renderGameHud(false);
           const totalDone = getTotalAnswered();
           maybeShowLevelPopup(totalDone);
-          if (totalDone >= 100) launchFallingConfetti(5000);
+          if (totalDone >= 100) { launchFallingConfetti(5000); if (window.DRLNXSounds) window.DRLNXSounds.champion(); }
         } else {
           playBeep(false);
           flashGlitchOverlay();
@@ -5628,6 +5790,8 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
           if (!state.completedModules.includes(mod.id)) {
             state.completedModules.push(mod.id);
           }
+          if (window.DRLNXKeys) window.DRLNXKeys.issueModKey(mod.id);
+          if (window.DRLNXSounds) window.DRLNXSounds.moduleDone();
           const mIdx = MODULES.findIndex((x) => x.id === mod.id);
           if (mIdx >= 0 && mIdx + 1 < MODULES.length) {
             const nextMod = MODULES[mIdx + 1];
@@ -5976,6 +6140,155 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
         e.returnValue = "";
       });
 
+
+      /* ---------- PRACTICE ARENA (100 NIVEAUX + CLÉS + CERTIFICATS) ---------- */
+      let activeArenaCatIdx = 0;
+
+      const drawCategoryCert = (catLabel) => {
+        certMode = "expert";
+        const name = ($("#certName").value.trim() || "CYBER DEFENDER").toUpperCase();
+        const w = certCanvas.width, h = certCanvas.height;
+        certCtx.fillStyle = "#050807";
+        certCtx.fillRect(0, 0, w, h);
+        certCtx.strokeStyle = "#00ff00";
+        certCtx.lineWidth = 4;
+        certCtx.strokeRect(36, 36, w - 72, h - 72);
+        certCtx.textAlign = "center";
+        certCtx.fillStyle = "#28bfff";
+        certCtx.font = "bold 20px monospace";
+        certCtx.fillText("DRLNX SECURITY ACADEMY  •  PRACTICE ARENA", w / 2, 130);
+        certCtx.fillStyle = "#00ff00";
+        certCtx.font = "bold 44px monospace";
+        certCtx.fillText("CERTIFICAT " + catLabel, w / 2, 225);
+        certCtx.fillStyle = "#84aa99";
+        certCtx.font = "22px monospace";
+        certCtx.fillText("Décerné à :", w / 2, 300);
+        certCtx.fillStyle = "#e6fff1";
+        certCtx.font = "bold 52px monospace";
+        certCtx.fillText(name, w / 2, 385);
+        certCtx.fillStyle = "#00ff66";
+        certCtx.font = "24px monospace";
+        certCtx.fillText("20 / 20 Niveaux Validés avec Clés Officielles", w / 2, 470);
+        certCtx.fillStyle = "#28bfff";
+        certCtx.font = "18px monospace";
+        certCtx.fillText(`Délivré le ${new Date().toLocaleDateString("fr-FR")}  •  WhatsApp : +1 (809) 250-8472`, w / 2, 560);
+      };
+
+      const renderPracticeArena = () => {
+        const Keys = window.DRLNXKeys;
+        const Data = window.DRLNXPracticeData;
+        if (!Keys || !Data) return;
+
+        const st = Keys.getArenaStore();
+        // Streak quotidien (+10 XP une fois par jour)
+        const today = new Date().toISOString().slice(0, 10);
+        if (st.lastVisitDay !== today) {
+          st.streak = st.lastVisitDay ? st.streak + 1 : 1;
+          st.lastVisitDay = today;
+          st.xp += 10;
+          Keys.saveArenaStore(st);
+        }
+
+        const keysCount = Keys.getUnlockedKeysCount();
+        const curLvl = Math.min(100, keysCount + 1);
+        const curCatIdx = Math.min(4, Math.floor((curLvl - 1) / 20));
+        const curCat = Data.CATEGORIES[curCatIdx];
+        const grade = Data.getGrade(st.xp);
+        const pct = Math.round((keysCount / 100) * 100);
+
+        $("#arenaKeysVal").textContent = `🔑 ${keysCount} / 100`;
+        $("#arenaCurLvl").textContent = `${curLvl} / 100`;
+        $("#arenaXpVal").textContent = `${st.xp} XP`;
+        $("#arenaGradeVal").textContent = `${grade.icon} ${grade.label}`;
+        $("#arenaStreakVal").textContent = `${st.streak} j`;
+        $("#arenaProgTxt").textContent = currentLang === "ht"
+          ? `Pwogresyon : ${keysCount} / 100 (${pct}%)`
+          : `Progression : ${keysCount} / 100 (${pct}%)`;
+        $("#arenaCurCatTxt").textContent = `${currentLang === "ht" ? "Kategori" : "Catégorie"} : ${curCat.icon} ${curCat.label}`;
+        $("#arenaProgFill").style.width = pct + "%";
+
+        const contBtn = $("#arenaContinueBtn");
+        contBtn.onclick = () => {
+          window.location.href = `./practice-level.html?level=${curLvl}`;
+        };
+
+        $("#arenaBadgesRow").innerHTML = Data.BADGES.map((b) => {
+          const earned = Keys.isValidPracticeKey(b.level);
+          return `<span class="arena-badge-chip ${earned ? "earned" : ""}">${earned ? b.icon : "🔒"} ${b[currentLang]} (Niv.${b.level})</span>`;
+        }).join("");
+
+        // Onglets des 5 catégories (verrouillés tant que la catégorie précédente n'est pas 100% terminée)
+        $("#arenaCatTabs").innerHTML = Data.CATEGORIES.map((c) => {
+          const unlocked = Keys.isCategoryUnlocked(c.idx);
+          const done = Keys.isCategoryDone(c.idx);
+          return `<button type="button" class="arena-cat-btn ${activeArenaCatIdx === c.idx ? "active" : ""} ${!unlocked ? "locked" : ""}" data-acat="${c.idx}">
+            ${done ? "✅" : unlocked ? c.icon : "🔒"} ${c.label}<br><span style="font-size:9px;opacity:.8;">${c.start}–${c.end}</span>
+          </button>`;
+        }).join("");
+
+        $$("[data-acat]", $("#arenaCatTabs")).forEach((b) => {
+          b.onclick = () => {
+            const ci = Number(b.dataset.acat);
+            if (!Keys.isCategoryUnlocked(ci)) {
+              const prevCat = Data.CATEGORIES[ci - 1];
+              Keys.showLockedPopup(`la catégorie ${prevCat.label} (Niveaux ${prevCat.start}–${prevCat.end})`, null);
+              return;
+            }
+            activeArenaCatIdx = ci;
+            renderPracticeArena();
+          };
+        });
+
+        // 20 cartes de la catégorie active (aucun bouton COMMENCER si verrouillé !)
+        const catObj = Data.CATEGORIES[activeArenaCatIdx];
+        const catLevels = Data.LEVELS.slice(catObj.start - 1, catObj.end);
+        $("#arenaLevelsGrid").innerHTML = catLevels.map((lv) => {
+          const done = Keys.isValidPracticeKey(lv.level);
+          const unlocked = Keys.isPracticeUnlocked(lv.level);
+          if (!unlocked) {
+            return `
+              <article class="arena-card locked">
+                <div class="ac-top"><span>NIV. ${String(lv.level).padStart(2, "0")}</span><span>🔒 VERROUILLÉ</span></div>
+                <h4>${escHtml(lv.title[currentLang])}</h4>
+                <div class="ac-status">${currentLang === "ht" ? `Fini Nivo ${lv.level - 1} pou debloke` : `Termine le Niveau ${lv.level - 1} pour débloquer`}</div>
+              </article>`;
+          }
+          if (done) {
+            return `
+              <article class="arena-card done">
+                <div class="ac-top"><span>NIV. ${String(lv.level).padStart(2, "0")}</span><span>✅ TERMINÉ</span></div>
+                <h4>${escHtml(lv.title[currentLang])}</h4>
+                <a class="ac-btn" href="./practice-level.html?level=${lv.level}">${currentLang === "ht" ? "REVIZE" : "REVOIR"}</a>
+              </article>`;
+          }
+          return `
+            <article class="arena-card unlocked">
+              <div class="ac-top"><span>NIV. ${String(lv.level).padStart(2, "0")}</span><span>🔑</span></div>
+              <h4>${escHtml(lv.title[currentLang])}</h4>
+              <a class="ac-btn" href="./practice-level.html?level=${lv.level}">COMMENCER 🔓</a>
+            </article>`;
+        }).join("");
+
+        // Certificats par catégorie (uniquement si 20/20 niveaux terminés avec clés valides)
+        $("#arenaCertsGrid").innerHTML = Data.CATEGORIES.map((c) => {
+          const ready = Keys.isCategoryDone(c.idx);
+          return `
+            <div class="cert-chip ${ready ? "ready" : ""}">
+              <div style="font-size:20px;margin-bottom:4px;">${ready ? "🎓" : "🔒"}</div>
+              <strong>${c.label}</strong>
+              <div style="margin:4px 0 8px;">${ready ? "20/20 ✅" : "20/20 requis"}</div>
+              ${ready ? `<button type="button" class="btn js-dl-cat-cert" data-clabel="${c.label}" style="padding:5px 8px;font-size:9px;">CERTIFICAT</button><br><a href="https://wa.me/18092508472?text=J'ai%20obtenu%20le%20certificat%20DRLNX%20${c.label}%20!" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;color:var(--blue);font-size:9px;">WhatsApp ↗</a>` : ""}
+            </div>`;
+        }).join("");
+
+        $$(".js-dl-cat-cert", $("#arenaCertsGrid")).forEach((b) => {
+          b.onclick = () => {
+            $("#certModal").classList.add("open");
+            drawCategoryCert(b.dataset.clabel);
+          };
+        });
+      };
+
       /* ---------- INITIALISATION ---------- */
       applyLang(currentLang);
       const initialHash = window.location.hash.replace("#", "");
@@ -5985,6 +6298,12 @@ const sql = "SELECT * FROM users WHERE email = ?";</div>
       // Gérer les redirections depuis module-01..05.html (?locked=1 ou ?startExam=m1..m5)
       try {
         const params = new URLSearchParams(window.location.search);
+        if (params.get("arenaLocked")) {
+          const prevN = Number(params.get("arenaLocked"));
+          navigate("practice-arena", false, "instant");
+          if (window.DRLNXKeys) window.DRLNXKeys.showLockedPopup(`le Niveau ${prevN}`, null);
+          window.history.replaceState(null, "", window.location.pathname + "#practice-arena");
+        }
         if (params.get("locked") === "1") {
           navigate("apprentissage", false, "instant");
           const msg = currentLang === "ht"
